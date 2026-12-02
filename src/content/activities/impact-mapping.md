@@ -34,15 +34,15 @@ template:
   caption: Read it left to right as a tree. Every deliverable must trace back through an impact and an actor to the goal.
   cells:
     - title: Goal (why)
-      hint: "Why are we doing this? e.g. online share of weekly shops from 8% to 15%"
+      hint: Why? e.g. online share of shops 8% → 15%
       rows: 4
     - title: Actor (who)
-      hint: Who can help or block the goal? e.g. busy parents
+      hint: Who helps or blocks it? e.g. busy parents
       rows: 2
     - title: Impact (how)
       hint: How must their behaviour change?
     - title: Deliverable (what)
-      hint: What could we build or do to cause that?
+      hint: Features or actions that could cause that
     - title: Impact (how)
       hint: e.g. Reorder their usual basket in two minutes
     - title: Deliverable (what)

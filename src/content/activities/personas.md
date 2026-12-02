@@ -34,7 +34,7 @@ template:
   caption: One card per persona, drafted in pairs and presented to the group.
   cells:
     - title: Nickname and drawing
-      hint: A name, a quick sketch and a quote in their voice
+      hint: Name, sketch and a quote in their words
     - title: Profile
       hint: Who they are, their situation and background
     - title: Behaviour

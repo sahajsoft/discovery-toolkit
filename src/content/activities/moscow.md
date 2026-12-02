@@ -34,16 +34,16 @@ template:
   caption: "Add up the effort in each column: Musts at no more than about 60%, with roughly 20% in Coulds as contingency if estimates slip."
   cells:
     - title: Must have
-      hint: Without it, launching on the date makes no sense
+      hint: Without it, launching on the date is pointless
       rows: 3
     - title: Should have
-      hint: Important, not vital. Painful to leave out, but a workaround exists
+      hint: Painful to leave out, but a workaround exists
       rows: 3
     - title: Could have
-      hint: Wanted, but less missed. The first to drop when time runs short
+      hint: Wanted, but the first to drop
       rows: 3
     - title: Won't have this time
-      hint: Agreed out of this release, written down so it stays out
+      hint: Agreed out of this release, and written down
       rows: 3
     - title: No more than 60% of effort
       hint: Add up the Must estimates

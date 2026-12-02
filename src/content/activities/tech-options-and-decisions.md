@@ -31,18 +31,18 @@ template:
   caption: One architecture decision record per decision, no longer than a page; never edit an accepted record, write a new one that supersedes it.
   cells:
     - title: Title
-      hint: "A short noun phrase, e.g. ADR 004: Read stock live from the chain's system"
+      hint: "Short phrase, e.g. ADR 004: Read stock live"
       span: 3
     - title: Status
       hint: Proposed, accepted, deprecated or superseded
     - title: Context
-      hint: The forces at play, stated as facts, including the options weighed
+      hint: The forces as facts, and the options weighed
       span: 4
     - title: Decision
       hint: Our response, in full sentences starting "We will…"
       span: 4
     - title: Consequences
-      hint: What follows, the good, the bad and the neutral
+      hint: "What follows: good, bad and neutral"
       span: 4
   source:
     name: Documenting Architecture Decisions

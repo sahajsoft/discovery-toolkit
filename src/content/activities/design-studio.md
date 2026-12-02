@@ -33,7 +33,7 @@ template:
   caption: A Crazy 8s sheet for the sketching rounds; fold A4 paper into eight panels and sketch one rough idea per panel, one minute each.
   cells:
     - title: How might we…?
-      hint: e.g. …let a shopper fix a wrong substitution without calling the store?
+      hint: e.g. …let shoppers fix a substitution without calling?
       span: 4
     - title: "1"
       hint: One rough idea, one minute

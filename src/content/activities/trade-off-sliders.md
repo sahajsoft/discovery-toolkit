@@ -34,11 +34,11 @@ template:
     - title: Budget
       hint: We stay within the agreed spend
     - title: Time
-      hint: Live on the agreed date, before the Christmas peak
+      hint: Live on the agreed date, before Christmas
     - title: Quality
       hint: High quality, few defects
     - title: Ease of use
-      hint: One of the other things that matter; add your own
+      hint: Another thing that matters; add your own
   source:
     name: The Agile Inception Deck, trade-off sliders
     author: Jonathan Rasmusson

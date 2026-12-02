@@ -5,6 +5,7 @@
 // and matrix notes; boxes without examples get blank stickies so the wall
 // still reads as a wall. `print` draws the empty template for an A3 sheet.
 import type { CollectionEntry } from 'astro:content';
+import Icon from './Icon.astro';
 
 interface Props {
   template: NonNullable<CollectionEntry<'activities'>['data']['template']>;
@@ -20,9 +21,28 @@ const laneBlank = (lane: number, step: number) => !print && (lane * 2 + step) % 
 const surface = t.kind === 'table' ? 'flipchart' : 'whiteboard';
 // Matrix notes sit in the lower part of their quadrant, clear of its heading.
 const pinY = (y: number) => (y >= 0.5 ? 0.5 + (y - 0.5) * 0.6 : y * 0.6) + 0.04;
+// On phones, canvases (boards and lanes) first show the whole wall shrunk to
+// fit, box titles only, so their shape is visible; a button opens the full-size
+// wall, which scrolls sideways. Without JavaScript the full-size wall shows.
+// Tables and matrices read fine at phone width, so they keep one view.
+const fit = !print && (t.kind === 'board' || t.kind === 'lanes');
 ---
 
-<figure class:list={['wall', surface, `c-${color}`, `kind-${t.kind}`, { print }]}>
+<figure class:list={['wall', surface, `c-${color}`, `kind-${t.kind}`, { print }]} data-view={fit ? 'overview' : undefined}>
+  {
+    fit && (
+      <div class="fit-bar">
+        <p class="fit-note">
+          <span class="when-overview">The whole wall, shrunk to fit your screen.</span>
+          <span class="when-full">Full size: scroll sideways to see it all.</span>
+        </p>
+        <button type="button" class="btn small ghost fit-toggle">
+          <span class="when-overview"><Icon name="maximize-2" /> Open full size</span>
+          <span class="when-full"><Icon name="minimize-2" /> Show the whole wall</span>
+        </button>
+      </div>
+    )
+  }
   <div class="surface">
     <div class="scroller" data-scroll={`${t.kind === 'table' ? 'Flipchart' : 'Template'} (scrolls sideways)`}>
     {
@@ -137,6 +157,29 @@ const pinY = (y: number) => (y >= 0.5 ? 0.5 + (y - 0.5) * 0.6 : y * 0.6) + 0.04;
   {t.caption && <figcaption>{t.caption}</figcaption>}
 </figure>
 
+<script>
+  // Switch a phone-width wall between the shrunk overview and the full-size,
+  // sideways-scrolling wall. The overview styles only apply with scripting on.
+  document.querySelectorAll<HTMLElement>('.wall[data-view]').forEach((wall) => {
+    const button = wall.querySelector<HTMLButtonElement>('.fit-toggle');
+    const scroller = wall.querySelector<HTMLElement>('[data-scroll]');
+    button?.addEventListener('click', () => {
+      const full = wall.dataset.view !== 'full';
+      wall.dataset.view = full ? 'full' : 'overview';
+      if (scroller) {
+        scroller.scrollLeft = 0;
+        // Base.astro makes overflowing regions focusable; undo that when the
+        // overview fits, and let it re-check the full-size wall.
+        if (scroller.scrollWidth - scroller.clientWidth <= 2) {
+          scroller.removeAttribute('tabindex');
+          scroller.removeAttribute('role');
+        }
+      }
+      window.dispatchEvent(new Event('resize'));
+    });
+  });
+</script>
+
 <style>
   /* The wall is a physical object, so it keeps its colours in dark mode too. */
   .wall {
@@ -185,12 +228,13 @@ const pinY = (y: number) => (y >= 0.5 ? 0.5 + (y - 0.5) * 0.6 : y * 0.6) + 0.04;
     color: var(--marker);
   }
   .zone-hint {
-    font: 400 0.92rem/1.25 var(--font-hand);
-    color: var(--marker-soft);
+    /* Legible: the wall's own ink, not the soft marker. */
+    font: 400 var(--text-sm)/1.25 var(--font-hand);
+    color: var(--marker);
   }
   figcaption {
     margin-top: 12px;
-    font-size: 0.9rem;
+    font-size: var(--text-sm);
     color: var(--ink-soft);
   }
 
@@ -202,7 +246,7 @@ const pinY = (y: number) => (y >= 0.5 ? 0.5 + (y - 0.5) * 0.6 : y * 0.6) + 0.04;
     padding: 6px 7px;
     background: var(--note);
     color: #1a2340;
-    font: 400 0.84rem/1.2 var(--font-hand);
+    font: 400 var(--text-xs)/1.2 var(--font-hand);
     box-shadow:
       0 1px 1px rgb(26 35 64 / 0.12),
       0 6px 10px -6px rgb(26 35 64 / 0.45);
@@ -268,12 +312,14 @@ const pinY = (y: number) => (y >= 0.5 ? 0.5 + (y - 0.5) * 0.6 : y * 0.6) + 0.04;
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
     gap: 8px;
+    /* Room for the axis arrowheads, so they are not clipped by the scroller. */
+    padding: 12px 14px 0 0;
   }
   .y-label,
   .x-label {
     display: flex;
     justify-content: space-between;
-    font: 400 0.92rem var(--font-hand);
+    font: 400 var(--text-sm) var(--font-hand);
     color: var(--marker-soft);
   }
   .y-label {
@@ -349,7 +395,7 @@ const pinY = (y: number) => (y >= 0.5 ? 0.5 + (y - 0.5) * 0.6 : y * 0.6) + 0.04;
     margin-right: 0.4em;
     border: 2px solid var(--marker);
     border-radius: 50%;
-    font: 700 0.85rem/1 var(--font-hand);
+    font: 700 var(--text-xs)/1 var(--font-hand);
     vertical-align: 0.05em;
   }
   .step-box {
@@ -366,7 +412,7 @@ const pinY = (y: number) => (y >= 0.5 ? 0.5 + (y - 0.5) * 0.6 : y * 0.6) + 0.04;
     min-width: 560px;
   }
   th {
-    font: 700 0.95rem/1.2 var(--font-hand);
+    font: 700 var(--text-sm)/1.2 var(--font-hand);
     text-align: left;
     color: var(--marker);
     padding: 6px 7px 8px;
@@ -388,11 +434,11 @@ const pinY = (y: number) => (y >= 0.5 ? 0.5 + (y - 0.5) * 0.6 : y * 0.6) + 0.04;
     max-width: 112px;
     min-height: 36px;
     padding: 5px 6px;
-    font-size: 0.8rem;
+    font-size: var(--text-xs);
     text-align: center;
   }
   td .label {
-    font: 700 0.95rem/1.2 var(--font-hand);
+    font: 700 var(--text-sm)/1.2 var(--font-hand);
     color: var(--marker);
     display: block;
     max-width: 112px;
@@ -412,7 +458,7 @@ const pinY = (y: number) => (y >= 0.5 ? 0.5 + (y - 0.5) * 0.6 : y * 0.6) + 0.04;
     min-height: 0;
     margin-bottom: 10px;
     font-weight: 700;
-    font-size: 0.95rem;
+    font-size: var(--text-sm);
   }
   .lane-title,
   .slot {
@@ -441,6 +487,82 @@ const pinY = (y: number) => (y >= 0.5 ? 0.5 + (y - 0.5) * 0.6 : y * 0.6) + 0.04;
     }
     .quads .zone {
       min-height: 120px;
+    }
+  }
+
+  /* Phone overview: the whole canvas at the content width, box titles only.
+     Needs scripting, since only a script can switch to the full-size wall. */
+  .fit-bar {
+    display: none;
+  }
+  .fit-toggle span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5em;
+  }
+  @media (max-width: 640px) and (scripting: enabled) {
+    .fit-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 12px;
+      margin-bottom: 12px;
+    }
+    .fit-note {
+      margin: 0;
+      font-size: var(--text-sm);
+      color: var(--ink-soft);
+    }
+    .wall[data-view='overview'] .when-full,
+    .wall[data-view='full'] .when-overview {
+      display: none;
+    }
+    .wall[data-view='overview'] .surface {
+      padding: 8px;
+      border-width: 6px;
+    }
+    .wall[data-view='overview'] .zone-hint,
+    .wall[data-view='overview'] .stickies,
+    .wall[data-view='overview'] .slot .sticky {
+      display: none;
+    }
+    .wall[data-view='overview'] .zone-title,
+    .wall[data-view='overview'] .lanes .step {
+      font-size: var(--text-xs);
+      line-height: 1.15;
+      hyphens: auto;
+      overflow-wrap: break-word;
+    }
+    .wall[data-view='overview'] .num {
+      width: 1.3em;
+      height: 1.3em;
+      margin-right: 0.2em;
+      border-width: 1.5px;
+    }
+    .wall[data-view='overview'] .grid {
+      min-width: 0;
+      --line: 2px;
+    }
+    .wall[data-view='overview'] .grid .zone {
+      min-height: 52px;
+      padding: 4px 5px;
+    }
+    .wall[data-view='overview'] .lanes {
+      min-width: 0;
+      grid-template-columns: minmax(0, 1.2fr) repeat(var(--steps), minmax(0, 1fr));
+      column-gap: 4px;
+    }
+    .wall[data-view='overview'] .lanes .step {
+      /* Regular weight keeps words like "Receive" whole in a narrow column. */
+      font-weight: 400;
+      padding: 3px;
+      margin-bottom: 6px;
+    }
+    .wall[data-view='overview'] .lane-title,
+    .wall[data-view='overview'] .slot {
+      min-height: 40px;
+      padding: 5px 0;
     }
   }
 

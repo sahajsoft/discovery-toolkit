@@ -33,26 +33,26 @@ template:
   caption: Keep the release to one page. The FAQ can run longer and is where the hard questions live.
   cells:
     - title: Heading
-      hint: Product name and what it does for whom, in one line
+      hint: Product name, what it does, for whom
       span: 2
     - title: External FAQ
-      hint: What customers and the press will ask, such as price and where it works
+      hint: "What people will ask: price, where it works"
       rows: 3
     - title: Subheading
-      hint: Who it is for and what they gain, in one sentence
+      hint: Who it is for and what they gain
       span: 2
     - title: Summary paragraph
-      hint: Where, when, what it is and the main benefit
+      hint: Where, when, what it is, main benefit
       span: 2
     - title: Problem paragraph
       hint: The customer's pain today, in their words
     - title: Solution paragraph
       hint: How the product makes that pain go away
     - title: Internal FAQ
-      hint: Hard questions on costs, risks, dependencies and why it could fail
+      hint: "Hard questions: cost, risks, dependencies, failure"
       rows: 3
     - title: Leader quote
-      hint: Someone from the company on why they built it
+      hint: "Someone from the company: why they built it"
     - title: Customer quote
       hint: A believable customer describing what changed for them
     - title: Getting started

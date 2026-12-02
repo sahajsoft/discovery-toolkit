@@ -41,11 +41,11 @@ template:
     - title: Quick wins
       hint: High value, low effort. Do these first.
     - title: Big bets
-      hint: High value, high effort. Plan them and find a smaller first slice.
+      hint: High value, high effort. Slice them smaller.
     - title: Fill-ins
-      hint: Low value, low effort. Only if cheap and nearby.
+      hint: Low value, low effort. Only when handy.
     - title: Money pits
-      hint: Low value, high effort. Drop them, or ask why they're here.
+      hint: Low value, high effort. Drop, or ask why.
   notes:
     - { text: "Reorder last basket", x: 0.2, y: 0.84 }
     - { text: "Substitutions", x: 0.36, y: 0.64 }

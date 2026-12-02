@@ -37,9 +37,9 @@ template:
     - title: People (small yellow)
       hint: Who triggers the event or cares about it
     - title: Domain events (orange)
-      hint: Something that happened, in the past tense, e.g. Item substituted
+      hint: Something that happened, past tense, e.g. Item substituted
     - title: Systems (wide pink)
-      hint: A tool or partner involved, e.g. the payment provider
+      hint: A tool or partner, e.g. the payment provider
     - title: Hot spots (neon pink, tilted)
       hint: A problem, question or disagreement
     - title: Opportunities (green)

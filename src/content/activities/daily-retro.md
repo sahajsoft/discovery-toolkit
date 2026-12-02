@@ -46,7 +46,7 @@ template:
       hint: Well worth my time
       rows: 2
     - title: What would raise your score?
-      hint: One line on your note; ask anyone at 1 or 2 what would help
+      hint: One line; ask low scorers what would help
       span: 5
   source:
     name: Return on Time Invested (ROTI), from Agile Retrospectives

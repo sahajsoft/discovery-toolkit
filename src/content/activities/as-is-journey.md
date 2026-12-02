@@ -41,9 +41,9 @@ template:
     - title: Thinking
       hint: Questions and thoughts going through their head
     - title: Feeling
-      hint: One line across, high when happy, low when frustrated
+      hint: "A line: high when happy, low when frustrated"
     - title: Pain points
-      hint: Where it hurts, with a quote or number as evidence
+      hint: Where it hurts, with a quote or number
     - title: Opportunities
       hint: Fill this row last
   source:

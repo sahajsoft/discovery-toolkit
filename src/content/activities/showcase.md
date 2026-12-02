@@ -52,7 +52,7 @@ template:
     - title: ""
     - title: 15 min
     - title: "5. Sequencer and MVP canvas"
-      hint: Then estimates, release plan and cost, if you made them
+      hint: Then estimates, release plan and cost, if made
       span: 2
     - title: ""
     - title: 15 min

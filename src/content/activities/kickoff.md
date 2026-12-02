@@ -35,11 +35,11 @@ template:
     - title: Why this initiative
       hint: The sponsor's context and business need. Why now?
     - title: Scope and constraints
-      hint: What is in, what is out, and the fixed limits
+      hint: What is in, what is out, fixed limits
     - title: Agenda
       hint: Sessions, timeboxes and who needs to attend
     - title: Working agreements
-      hint: What will help us work well together this week?
+      hint: What helps us work well together this week?
   source:
     name: Lean Inception kickoff
     author: Paulo Caroli

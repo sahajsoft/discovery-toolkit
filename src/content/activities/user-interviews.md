@@ -35,7 +35,7 @@ template:
   caption: One snapshot per interview, filled in within the hour while memory is fresh.
   cells:
     - title: Name and photo
-      hint: Who they are, with a photo or a quick sketch
+      hint: Who they are, with a photo or sketch
       rows: 2
     - title: Memorable quote
       hint: The sentence that brings their story back
@@ -47,9 +47,9 @@ template:
       hint: Needs, pains and wishes, in their own words
       rows: 2
     - title: Quick facts
-      hint: Context such as how often they shop, and where
+      hint: Context, e.g. how often and where they shop
     - title: Experience map
-      hint: Draw the story they told, one moment per sticky
+      hint: Their story, one moment per sticky
       span: 3
       rows: 2
   source:

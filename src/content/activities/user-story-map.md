@@ -40,9 +40,9 @@ template:
     - Receive the order
   lanes:
     - title: User tasks
-      hint: Short verb phrases in story order, e.g. reuse last week's list
+      hint: Verb phrases in order, e.g. reuse last week's list
     - title: Release 1
-      hint: "Target outcome, e.g. a basic weekly shop arrives before Christmas"
+      hint: Target outcome, e.g. basic weekly shop by Christmas
     - title: Release 2
       hint: Next outcome; sub-tasks, alternatives and exceptions
     - title: Later

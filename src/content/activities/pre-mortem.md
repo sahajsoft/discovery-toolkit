@@ -33,19 +33,19 @@ template:
   caption: Read the headline aloud before anyone writes, and write in silence before anyone speaks.
   cells:
     - title: "The headline: it is a year from now, and the project has failed"
-      hint: "It is next December. FreshCart launched late, customers left, the chain paused it."
+      hint: e.g. FreshCart launched late, lost customers, was paused
       span: 4
     - title: Reasons it failed
-      hint: One reason per note, written in the past tense
+      hint: One reason per note, in the past tense
       rows: 2
     - title: Themes
       hint: Cluster similar reasons and name each group
       rows: 2
     - title: Top risks
-      hint: After dot voting, the five most likely and damaging
+      hint: "After dot voting: the five likeliest and worst"
       rows: 2
     - title: Actions to strengthen the plan
-      hint: What we do now, with an owner and a date
+      hint: What we do now, with owner and date
       rows: 2
   source:
     name: Performing a Project Premortem (Harvard Business Review, 2007)
