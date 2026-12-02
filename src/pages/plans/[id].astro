@@ -15,6 +15,35 @@ const days = plan.data.days.map((day) => ({
   ...day,
   acts: day.sessions.map((s) => d.activityById.get(s.id)!).filter(Boolean),
 }));
+const isPrework = (day: (typeof days)[number]) => day.acts.length > 0 && day.acts.every((a) => a.data.prework);
+const workDays = days.filter((day) => !isPrework(day));
+
+// Daily rituals the plan builder adds around each day, using the same rules as
+// src/pages/planner.astro: an opening ritual, an energiser after lunch on full
+// days, and closing rituals (on the last day only those after its final session).
+const rituals = d.activities.filter((a) => a.data.ritual).sort((x, y) => x.data.sequence - y.data.sequence);
+const slot = (name: string) => rituals.filter((a) => a.data.ritual === name);
+const sum = (list: typeof rituals) => list.reduce((n, a) => n + a.data.duration, 0);
+function ritualMinutes(day: (typeof days)[number]) {
+  const index = workDays.indexOf(day);
+  if (index < 0) return 0;
+  const sessions = day.acts.filter((a) => !a.data.prework);
+  const opening = slot(index === 0 ? 'first-day-start' : 'day-start');
+  let midDay = 0;
+  if (plan.data.mode === 'full') {
+    let t = 9 * 60 + sum(opening);
+    for (const [k, a] of sessions.entries()) {
+      t += (k > 0 ? 10 : 0) + a.data.duration;
+      if (k < sessions.length - 1 && t >= 12 * 60) {
+        midDay = sum(slot('mid-day'));
+        break;
+      }
+    }
+  }
+  const lastSeq = sessions.at(-1)?.data.sequence ?? 0;
+  const closing = slot('day-end').filter((a) => index < workDays.length - 1 || a.data.sequence > lastSeq);
+  return sum(opening) + midDay + sum(closing);
+}
 const outcomes = [
   ...new Set(days.flatMap((day) => day.acts.flatMap((a) => a.data.produces.map((p) => p.id)))),
 ]
@@ -33,32 +62,39 @@ const outcomes = [
     </p>
   </section>
 
-  <section class="wall-wrap" aria-label="Agenda">
-    <ol class="wall">
-      {
-        days.map((day) => {
-          const minutes = day.acts.reduce((n, a) => n + a.data.duration, 0);
-          return (
-            <li class="day">
-              <h2>{day.title}</h2>
-              {day.focus && <p class="focus">{day.focus}</p>}
-              <ol class="notes">
-                {day.acts.map((a, i) => {
-                  const g = d.groupById.get(a.data.group.id)!;
-                  return (
-                    <li class={`note c-${g.data.color}`} style={`--tilt:${((i * 7) % 5) - 2}deg`}>
-                      <a href={url(`/activities/${a.id}`)}>{a.data.title}</a>
-                      <span>{formatMinutes(a.data.duration)}</span>
-                    </li>
-                  );
-                })}
-              </ol>
-              <p class="total muted">{formatMinutes(minutes)}</p>
-            </li>
-          );
-        })
-      }
-    </ol>
+  <section class="wrap wall-section" aria-labelledby="agenda-title">
+    <h2 id="agenda-title" class="visually-hidden">Agenda</h2>
+    <div class="wall-scroll" data-wall tabindex="0" role="region" aria-label="Agenda, day by day (scrolls sideways)">
+      <ol class="wall" style={`--cols:${Math.min(5, Math.max(1, workDays.length))}`}>
+        {
+          days.map((day) => {
+            const minutes = day.acts.reduce((n, a) => n + a.data.duration, 0);
+            const extra = ritualMinutes(day);
+            return (
+              <li class:list={['day', { before: isPrework(day) }]}>
+                <h3>{day.title}</h3>
+                {day.focus && <p class="focus">{day.focus}</p>}
+                <ol class="notes">
+                  {day.acts.map((a, i) => {
+                    const g = d.groupById.get(a.data.group.id)!;
+                    return (
+                      <li class={`note c-${g.data.color}`} style={`--tilt:${((i * 7) % 5) - 2}deg`}>
+                        <a href={url(`/activities/${a.id}`)}>{a.data.title}</a>
+                        <span>{formatMinutes(a.data.duration)}</span>
+                      </li>
+                    );
+                  })}
+                </ol>
+                <p class="total muted">
+                  {formatMinutes(minutes)}
+                  {extra > 0 && <span class="rituals">+ about {formatMinutes(extra)} of daily rituals</span>}
+                </p>
+              </li>
+            );
+          })
+        }
+      </ol>
+    </div>
   </section>
 
   <section class="wrap layout">
@@ -80,6 +116,24 @@ const outcomes = [
   </section>
 </Base>
 
+<script>
+  // Fade the right edge only while there is more of the wall to scroll to, and
+  // only make the wall a tab stop when it actually scrolls.
+  const wall = document.querySelector<HTMLElement>('[data-wall]');
+  if (wall) {
+    const update = () => {
+      const scrolls = wall.scrollWidth > wall.clientWidth + 1;
+      wall.classList.toggle('scrolls', scrolls);
+      wall.classList.toggle('at-end', wall.scrollLeft + wall.clientWidth >= wall.scrollWidth - 2);
+      if (scrolls) wall.tabIndex = 0;
+      else wall.removeAttribute('tabindex');
+      wall.setAttribute('aria-label', scrolls ? 'Agenda, day by day (scrolls sideways)' : 'Agenda, day by day');
+    };
+    new ResizeObserver(update).observe(wall);
+    wall.addEventListener('scroll', update, { passive: true });
+  }
+</script>
+
 <style>
   .intro {
     padding-block: 40px 20px;
@@ -95,23 +149,27 @@ const outcomes = [
     font-size: 1.1rem;
     transform: rotate(-1.5deg);
   }
-  .wall-wrap {
+  /* The wall sits in the text column: five equal day columns, so a two-week
+     plan reads as two weeks. Preparation before day one gets its own row.
+     On narrow screens the wall keeps its shape and scrolls sideways. */
+  .wall-scroll {
     overflow-x: auto;
-    padding: 12px var(--gutter) 28px;
-    max-width: 100vw;
+    padding: 12px 8px 28px;
+    margin-inline: -8px;
+  }
+  .wall-scroll.scrolls:not(.at-end) {
+    mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent);
   }
   .wall {
     list-style: none;
-    margin: 0 auto;
+    margin: 0;
     padding: 0;
-    display: flex;
+    display: grid;
+    grid-template-columns: repeat(var(--cols), minmax(160px, calc((100% - 4 * 14px) / 5)));
     gap: 14px;
-    width: max-content;
-    min-width: min(100%, var(--page));
   }
   .day {
-    width: 210px;
-    flex: none;
+    min-width: 0;
     background: color-mix(in srgb, var(--paper) 70%, transparent);
     border: 1.5px dashed var(--rule);
     border-radius: var(--radius);
@@ -119,7 +177,16 @@ const outcomes = [
     display: flex;
     flex-direction: column;
   }
-  .day h2 {
+  .day.before {
+    grid-column: 1 / -1;
+  }
+  .day.before .focus {
+    min-height: 0;
+  }
+  .day.before .notes {
+    grid-template-columns: repeat(auto-fill, minmax(150px, 184px));
+  }
+  .day h3 {
     font-size: 1.1rem;
     margin-bottom: 0.2em;
   }
@@ -155,6 +222,9 @@ const outcomes = [
   .total {
     margin: auto 0 0;
     font-size: 0.85rem;
+  }
+  .total .rituals {
+    display: block;
   }
   .layout {
     display: grid;
