@@ -1,0 +1,78 @@
+---
+/**
+ * A plan drawn as a wall of day columns (see plan-wall.css). The plan builder
+ * draws the same markup in the browser, so keep the two in step.
+ */
+import './plan-wall.css';
+
+export type WallRow =
+  | { kind: 'note'; id: string; title: string; href: string; color: string; meta: string }
+  | { kind: 'band'; time?: string; parts: { title: string; href?: string }[]; minutes: string };
+export type WallDay = { title: string; focus?: string; before?: boolean; rows: WallRow[]; total?: string };
+
+interface Props {
+  days: WallDay[];
+  /** Name of the wall for screen readers, e.g. "Agenda, day by day". */
+  label: string;
+}
+const { days, label } = Astro.props;
+const cols = Math.min(5, Math.max(1, days.filter((d) => !d.before).length));
+---
+
+<div class="pw-scroll" data-wall data-label={label} tabindex="0" role="region" aria-label={`${label} (scrolls sideways)`}>
+  <ol class="pw" style={`--cols:${cols}`}>
+    {
+      days.map((day) => {
+        let n = 0;
+        return (
+          <li class:list={['pw-day', { before: day.before }]}>
+            <h3>{day.title}</h3>
+            {day.focus && <p class="pw-focus">{day.focus}</p>}
+            <ol class="pw-rows">
+              {day.rows.map((r) =>
+                r.kind === 'note' ? (
+                  <li class={`note pw-note c-${r.color}`} style={`--tilt:${((n++ * 7) % 5) - 2}deg`}>
+                    <a class="pw-title" href={r.href}>
+                      {r.title}
+                    </a>
+                    <span class="pw-meta">{r.meta}</span>
+                  </li>
+                ) : (
+                  <li class="pw-band">
+                    {r.time && <time>{r.time}</time>}{' '}
+                    {r.parts.map((p, i) => (
+                      <>
+                        {i > 0 && ' and '}
+                        {p.href ? <a href={p.href}>{p.title}</a> : p.title}
+                      </>
+                    ))}{' '}
+                    · {r.minutes}
+                  </li>
+                ),
+              )}
+            </ol>
+            {day.total && <p class="pw-total">{day.total}</p>}
+          </li>
+        );
+      })
+    }
+  </ol>
+</div>
+
+<script>
+  // Fade the right edge only while there is more of the wall to scroll to, and
+  // only make the wall a tab stop when it actually scrolls.
+  document.querySelectorAll<HTMLElement>('[data-wall]').forEach((wall) => {
+    const label = wall.dataset.label ?? 'Plan';
+    const update = () => {
+      const scrolls = wall.scrollWidth > wall.clientWidth + 1;
+      wall.classList.toggle('scrolls', scrolls);
+      wall.classList.toggle('at-end', wall.scrollLeft + wall.clientWidth >= wall.scrollWidth - 2);
+      if (scrolls) wall.tabIndex = 0;
+      else wall.removeAttribute('tabindex');
+      wall.setAttribute('aria-label', scrolls ? `${label} (scrolls sideways)` : label);
+    };
+    new ResizeObserver(update).observe(wall);
+    wall.addEventListener('scroll', update, { passive: true });
+  });
+</script>
