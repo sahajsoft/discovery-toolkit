@@ -15,6 +15,7 @@ const payload = {
       title: a.data.title,
       summary: a.data.summary,
       group: g.data.title,
+      groupOrder: g.data.order,
       color: g.data.color,
       icon: iconSvg(g.data.icon),
       sequence: a.data.sequence,
@@ -65,18 +66,29 @@ const payload = {
     </p>
   </section>
 
+  <!-- Always in view, so changes made far from the plan are never out of sight. -->
+  <div class="planbar no-print" id="planbar">
+    <div class="wrap planbar-in">
+      <p id="planbar-text"></p>
+      <a class="planbar-link" href="#plan-title">View plan</a>
+    </div>
+  </div>
+
   <div class="wrap planner">
     <form id="controls" class="controls no-print" onsubmit="return false" aria-label="Plan settings">
       <fieldset>
         <legend><span class="step">1</span> What are you discovering?</legend>
         <div class="types" id="types"></div>
+        <div class="confirm" id="type-confirm" role="status" aria-live="polite"></div>
       </fieldset>
 
       <fieldset>
         <legend><span class="step">2</span> How much time do you have?</legend>
         <div class="seg" role="radiogroup" aria-label="Number of workshop days">
           <label><input type="radio" name="days" value="1" /><span>1 day</span></label>
+          <label><input type="radio" name="days" value="2" /><span>2 days</span></label>
           <label><input type="radio" name="days" value="3" /><span>3 days</span></label>
+          <label><input type="radio" name="days" value="4" /><span>4 days</span></label>
           <label><input type="radio" name="days" value="5" checked /><span>1 week</span></label>
           <label><input type="radio" name="days" value="10" /><span>2 weeks</span></label>
         </div>
@@ -92,6 +104,8 @@ const payload = {
         </p>
       </fieldset>
 
+      <a class="skip-plan" href="#plan-title">Skip to your plan</a>
+
       <fieldset>
         <legend><span class="step">3</span> What do you need to leave with?</legend>
         <p class="hint">
@@ -103,16 +117,17 @@ const payload = {
     </form>
 
     <section class="plan" aria-labelledby="plan-title">
+      <div class="print-head print-only" id="print-head"></div>
       <div class="plan-head">
-        <h2 id="plan-title">Your plan</h2>
+        <h2 id="plan-title" tabindex="-1">Your plan</h2>
         <div class="actions no-print">
           <button type="button" class="btn small" id="copy">Copy as Markdown</button>
           <button type="button" class="btn small ghost" id="share">Copy link</button>
           <button type="button" class="btn small ghost" id="print">Print</button>
         </div>
       </div>
-      <p class="toast" id="toast" role="status" aria-live="polite"></p>
-      <div id="summary"></div>
+      <div id="started" class="no-print"></div>
+      <div id="summary" aria-live="polite"></div>
       <div id="plan"></div>
       <div class="add no-print">
         <label for="add-activity">Add another activity</label>
@@ -120,6 +135,10 @@ const payload = {
           <select id="add-activity" name="add-activity"></select>
           <button type="button" class="btn small" id="add">Add to plan</button>
         </div>
+      </div>
+      <div class="toast-box no-print" id="toast-box">
+        <p id="toast" role="status" aria-live="polite"></p>
+        <button type="button" class="toast-undo" id="toast-undo" hidden>Undo</button>
       </div>
     </section>
   </div>
@@ -129,8 +148,9 @@ const payload = {
 
 <script>
   type A = {
-    id: string; title: string; summary: string; group: string; color: string; icon: string; sequence: number;
-    duration: number; produces: string[]; needs: string[]; prework: boolean; ritual: Slot | null; people: string[];
+    id: string; title: string; summary: string; group: string; groupOrder: number; color: string; icon: string;
+    sequence: number; duration: number; produces: string[]; needs: string[]; prework: boolean; ritual: Slot | null;
+    people: string[];
   };
   type Slot = 'first-day-start' | 'day-start' | 'mid-day' | 'day-end';
   type O = { id: string; title: string; area: string; recommended: string; producers: string[] };
@@ -151,6 +171,8 @@ const payload = {
   const LUNCH = { at: 12 * 60, length: 60 };
   const RITUALS = DATA.activities.filter((a) => a.ritual).sort((x, y) => x.sequence - y.sequence);
   const ritualsFor = (slot: Slot) => RITUALS.filter((a) => a.ritual === slot);
+  /** The lengths offered in step 2. */
+  const DAY_OPTIONS = [1, 2, 3, 4, 5, 10];
 
   type State = {
     type: string;
@@ -170,11 +192,58 @@ const payload = {
     s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
   const fmt = (min: number) => (min < 60 ? `${min} min` : `${Math.floor(min / 60)} h${min % 60 ? ` ${min % 60} min` : ''}`);
   const clock = (min: number) => `${String(Math.floor(min / 60)).padStart(2, '0')}:${String(min % 60).padStart(2, '0')}`;
+  const typeOf = (id: string) => DATA.types.find((x) => x.id === id) ?? DATA.types[0];
+  const titleOf = (id: string) => act.get(id)?.title ?? id;
+  const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+  const daysText = (n: number) => (n === 1 ? 'one day' : n === 5 ? 'a week' : n === 10 ? 'two weeks' : `${n} days`);
+  const andList = (xs: string[]) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`);
+  const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const clone = (s: State): State => JSON.parse(JSON.stringify(s));
 
   /** A new plan starts with only the must-haves ticked, so it fits its suggested length. */
-  function defaults(typeId: string, _days?: number): string[] {
-    const t = DATA.types.find((x) => x.id === typeId) ?? DATA.types[0];
-    return [...t.essential];
+  function defaults(typeId: string): string[] {
+    return [...typeOf(typeId).essential];
+  }
+
+  /**
+   * A sample plan, read as outcomes: tick every outcome one of its activities
+   * produces (swapping in that activity where it is not the recommended one),
+   * and keep the rest as added extras. The activities and their days do not
+   * change; the builder just knows why each one is there.
+   */
+  function fromSample(plan: P) {
+    const inPlan = plan.activities.filter((id) => act.has(id) && !act.get(id)!.ritual);
+    const outcomes: string[] = [];
+    const swaps: Record<string, string> = {};
+    for (const o of DATA.outcomes) {
+      if (inPlan.includes(o.recommended)) outcomes.push(o.id);
+      else {
+        const alt = inPlan.find((id) => o.producers.includes(id));
+        if (alt) {
+          outcomes.push(o.id);
+          swaps[o.id] = alt;
+        }
+      }
+    }
+    const chosen = new Set(outcomes.map((o) => swaps[o] || out.get(o)!.recommended));
+    return { outcomes, swaps, extra: plan.activities.filter((id) => !chosen.has(id)) };
+  }
+
+  /** A plan as it starts: from a kind of discovery, or from a sample plan. */
+  function freshState(typeId: string, plan?: P): State {
+    if (plan) {
+      return {
+        type: plan.type,
+        days: DAY_OPTIONS.find((n) => n >= plan.days) ?? 10,
+        mode: plan.mode,
+        ...fromSample(plan),
+        removed: [],
+        rituals: true,
+        plan: plan.id,
+      };
+    }
+    const t = typeOf(typeId);
+    return { type: t.id, days: t.suggestedDays, mode: 'half', outcomes: defaults(t.id), swaps: {}, extra: [], removed: [], rituals: true };
   }
 
   // ── State in the URL, so a plan can be shared or bookmarked ───────────────
@@ -182,24 +251,30 @@ const payload = {
     const p = new URLSearchParams(location.hash.slice(1));
     const plan = DATA.plans.find((x) => x.id === (new URLSearchParams(location.search).get('plan') || p.get('p')));
     const type = p.get('t') || plan?.type || DATA.types[0].id;
-    const preset = DATA.types.find((x) => x.id === type) ?? DATA.types[0];
-    const days = Number(p.get('d') || (plan ? [1, 3, 5, 10].find((n) => n >= plan.days) ?? 10 : preset.suggestedDays));
-    const base: State = {
+    const preset = typeOf(type);
+    // A sample plan opened without outcomes in the link: work them out from its activities.
+    const sample = plan && !p.has('o') ? fromSample(plan) : null;
+    const days = Number(p.get('d') || (plan ? DAY_OPTIONS.find((n) => n >= plan.days) ?? 10 : preset.suggestedDays));
+    const list = (key: string, ok: (x: string) => boolean) => (p.get(key) || '').split(',').filter(ok);
+    return {
       type,
-      days: [1, 3, 5, 10].includes(days) ? days : 5,
+      days: DAY_OPTIONS.includes(days) ? days : 5,
       mode: p.get('m') ? (p.get('m') === 'full' ? 'full' : 'half') : (plan?.mode ?? 'half'),
-      outcomes: p.has('o') ? (p.get('o') || '').split(',').filter((x) => out.has(x)) : plan ? [] : defaults(type, days),
-      swaps: Object.fromEntries(
-        (p.get('s') || '').split(',').filter(Boolean).map((x) => x.split(':')).filter(([o, a]) => out.has(o) && act.has(a)),
-      ),
-      extra: p.has('x') ? (p.get('x') || '').split(',').filter((x) => act.has(x)) : plan?.activities ?? [],
-      removed: (p.get('r') || '').split(',').filter((x) => act.has(x)),
+      outcomes: p.has('o') ? list('o', (x) => out.has(x)) : sample ? sample.outcomes : defaults(type),
+      swaps: {
+        ...(sample?.swaps ?? {}),
+        ...Object.fromEntries(
+          list('s', Boolean).map((x) => x.split(':')).filter(([o, a]) => out.has(o) && act.has(a)),
+        ),
+      },
+      // A link written by the builder always has `o`; without `x` it has no extras.
+      extra: p.has('x') ? list('x', (x) => act.has(x)) : sample ? sample.extra : p.has('o') ? [] : plan?.activities ?? [],
+      removed: list('r', (x) => act.has(x)),
       rituals: p.get('w') !== '0',
       plan: plan?.id,
     };
-    return base;
   }
-  function writeState(s: State) {
+  function encode(s: State) {
     const p = new URLSearchParams();
     p.set('t', s.type);
     p.set('d', String(s.days));
@@ -211,7 +286,14 @@ const payload = {
     if (s.removed.length) p.set('r', s.removed.join(','));
     if (!s.rituals) p.set('w', '0');
     if (s.plan) p.set('p', s.plan);
-    history.replaceState(null, '', `${location.pathname}#${p.toString()}`);
+    return p.toString();
+  }
+  /** The link to this plan, built from the plan itself rather than the address bar. */
+  const stateUrl = (s: State = state) => `${location.origin}${location.pathname}#${encode(s)}`;
+  function writeState(s: State, push = false) {
+    const hash = `#${encode(s)}`;
+    if (!push && hash === location.hash && !location.search) return;
+    history[push ? 'pushState' : 'replaceState'](null, '', `${location.pathname}${hash}`);
   }
 
   let state = readState();
@@ -337,34 +419,94 @@ const payload = {
     return rows;
   }
 
+  /** Where each activity sits ("day 2", "before the workshop"), to describe what a change did. */
+  function placesOf(s: State) {
+    const p = build(s);
+    const where = new Map<string, string>();
+    p.prework.forEach((i) => where.set(i.a.id, 'before the workshop'));
+    p.days.forEach((day, n) => day.forEach((i) => where.set(i.a.id, `day ${n + 1}${n >= s.days ? ', beyond your time' : ''}`)));
+    return where;
+  }
+  const newIn = (before: Map<string, string>, after: Map<string, string>) => [...after.keys()].filter((k) => !before.has(k));
+
+  /** Whether the plan holds choices that switching the kind of discovery would throw away. */
+  function isChanged(s: State) {
+    const essential = new Set(typeOf(s.type).essential);
+    return Boolean(
+      s.plan ||
+        s.extra.length ||
+        s.removed.length ||
+        Object.keys(s.swaps).length ||
+        s.outcomes.length !== essential.size ||
+        s.outcomes.some((o) => !essential.has(o)),
+    );
+  }
+
   // ── Rendering ────────────────────────────────────────────────────────────
   const el = (id: string) => document.getElementById(id)!;
+  /** Replace an element's content only when it changed, so screen readers and focus are not disturbed needlessly. */
+  const setHtml = (id: string, html: string) => {
+    const e = el(id);
+    if (e.dataset.html !== html) {
+      e.innerHTML = html;
+      e.dataset.html = html;
+    }
+  };
 
-  function renderControls() {
+  // The type cards and outcome list are drawn once and then kept in sync, so a
+  // change never rebuilds the control that has keyboard focus.
+  function renderTypes() {
     el('types').innerHTML = DATA.types
       .map(
-        (t) => `<label class="type"><input type="radio" name="type" value="${t.id}" ${t.id === state.type ? 'checked' : ''}/>
+        (t) => `<label class="type" data-type="${t.id}"><input type="radio" name="type" value="${t.id}"/>
           <span><strong>${esc(t.title)}</strong><em>${esc(t.description)}</em></span></label>`,
       )
       .join('');
-    (document.querySelector(`input[name=days][value="${state.days}"]`) as HTMLInputElement).checked = true;
-    (document.querySelector(`input[name=mode][value="${state.mode}"]`) as HTMLInputElement).checked = true;
-    (document.querySelector('input[name=rituals]') as HTMLInputElement).checked = state.rituals;
-    const t = DATA.types.find((x) => x.id === state.type)!;
-    const label = (n: number) => (n === 1 ? 'one day' : n === 5 ? 'a week' : n === 10 ? 'two weeks' : `${n} days`);
-    el('days-hint').textContent = `Discoveries like this usually take ${label(t.suggestedDays)}.`;
+  }
+
+  function renderOutcomes() {
     el('outcomes').innerHTML = DATA.areas
       .map((area) => {
         const list = DATA.outcomes.filter((o) => o.area === area.id);
-        return `<div class="area"><p class="area-title"><strong>${area.icon} ${esc(area.title)}</strong> <span>${esc(area.question)}</span></p>
+        return `<details class="area" data-area="${area.id}" open>
+          <summary class="area-title"><strong>${area.icon} ${esc(area.title)}</strong> <span class="q">${esc(area.question)}</span>
+            <span class="count" data-count="${area.id}"></span></summary>
           ${list
             .map(
-              (o) => `<label class="check"><input type="checkbox" name="outcome" value="${o.id}" ${state.outcomes.includes(o.id) ? 'checked' : ''}/>
-              <span>${esc(o.title)}${t.essential.includes(o.id) ? ' <i class="must">must have</i>' : t.helpful.includes(o.id) ? ' <i class="worth">worth adding</i>' : ''}</span></label>`,
+              (o) => `<label class="check"><input type="checkbox" name="outcome" value="${o.id}"/><span>${esc(o.title)}<b class="badge" data-badge="${o.id}"></b></span></label>`,
             )
-            .join('')}</div>`;
+            .join('')}</details>`;
       })
       .join('');
+  }
+
+  // On phones each area folds away and shows how many are ticked, so step 3 is not a long scroll.
+  const narrow = matchMedia('(max-width: 960px)');
+  function setAreasOpen() {
+    document.querySelectorAll<HTMLDetailsElement>('details.area').forEach((dt) => (dt.open = !narrow.matches));
+  }
+
+  function updateCounts() {
+    for (const area of DATA.areas) {
+      const boxes = document.querySelectorAll<HTMLInputElement>(`details[data-area="${area.id}"] input[name=outcome]`);
+      const n = [...boxes].filter((b) => b.checked).length;
+      el('outcomes').querySelector(`[data-count="${area.id}"]`)!.textContent = `${n} of ${boxes.length} ticked`;
+    }
+  }
+
+  function syncControls() {
+    document.querySelectorAll<HTMLInputElement>('input[name=type]').forEach((r) => (r.checked = r.value === state.type));
+    (document.querySelector(`input[name=days][value="${state.days}"]`) as HTMLInputElement).checked = true;
+    (document.querySelector(`input[name=mode][value="${state.mode}"]`) as HTMLInputElement).checked = true;
+    (document.querySelector('input[name=rituals]') as HTMLInputElement).checked = state.rituals;
+    const t = typeOf(state.type);
+    el('days-hint').textContent = `Discoveries like this usually take ${daysText(t.suggestedDays)}.`;
+    document.querySelectorAll<HTMLInputElement>('input[name=outcome]').forEach((b) => (b.checked = state.outcomes.includes(b.value)));
+    document.querySelectorAll<HTMLElement>('[data-badge]').forEach((b) => {
+      const id = b.dataset.badge!;
+      b.innerHTML = t.essential.includes(id) ? ' <i class="must">must have</i>' : t.helpful.includes(id) ? ' <i class="worth">worth adding</i>' : '';
+    });
+    updateCounts();
   }
 
   function itemHtml(it: Item, start: number | null) {
@@ -388,7 +530,7 @@ const payload = {
                 .join('')}
             </select></label>`
         : '';
-    return `<li class="item c-${a.color}">
+    return `<li class="item c-${a.color}" data-id="${a.id}">
       ${start !== null ? `<span class="time">${clock(start)}</span>` : ''}
       <span class="item-icon" title="${esc(a.group)}">${a.icon}</span>
       <div class="item-body">
@@ -402,26 +544,74 @@ const payload = {
     </li>`;
   }
 
-  function render() {
+  function render(opts: { push?: boolean } = {}) {
     const plan = build(state);
     const capacityTotal = state.days * CAPACITY[state.mode];
-    const over = plan.days.length > state.days;
+    const needed = plan.days.length;
+    const over = needed > state.days;
     const pct = Math.min(100, Math.round((plan.total / capacityTotal) * 100));
     const missing = state.outcomes.filter((o) => !plan.covered.has(o));
+    const count = plan.days.flat().length;
+    const sample = DATA.plans.find((x) => x.id === state.plan);
+    const t = typeOf(state.type);
 
-    el('summary').innerHTML = `
-      <div class="meter ${over ? 'over' : ''}">
-        <p><strong>${plan.days.flat().length} activities</strong>, about ${fmt(plan.total)} of workshop time${state.rituals ? ' including daily rituals' : ''},
-        across <strong>${plan.days.length} ${plan.days.length === 1 ? 'day' : 'days'}</strong> of ${state.mode}-day sessions.</p>
+    // Ways out of an overfull plan: more days, or full days if that is enough.
+    const fixes: string[] = [];
+    if (over) {
+      const fit = DAY_OPTIONS.find((n) => n >= needed);
+      if (fit) fixes.push(`<button type="button" class="btn small" data-fix-days="${fit}">Make it ${daysText(fit)}</button>`);
+      if (state.mode === 'half' && build({ ...state, mode: 'full' }).days.length <= state.days)
+        fixes.push(`<button type="button" class="btn small ghost" data-fix-mode="full">Switch to full days</button>`);
+    }
+    const putBack = [...new Set(missing.map((m) => state.swaps[m] || out.get(m)!.recommended))];
+
+    setHtml(
+      'summary',
+      `<div class="meter ${over ? 'over' : ''}" id="meter" tabindex="-1">
+        <p><strong>${plural(count, 'activity', 'activities')}</strong>, about ${fmt(plan.total)} of workshop time${state.rituals ? ' including daily rituals' : ''},
+        across <strong>${plural(needed, 'day')}</strong> of ${state.mode}-day sessions.</p>
         <div class="meter-bar" aria-hidden="true"><span style="width:${pct}%"></span></div>
         ${
           over
-            ? `<p class="warn">This needs ${plan.days.length} days but you have ${state.days}. Untick outcomes you can live without,
-               swap in shorter activities, or move interviews and reading into pre-work.</p>`
-            : `<p class="muted">${plan.days.length < state.days ? `That leaves ${state.days - plan.days.length} spare ${state.days - plan.days.length === 1 ? 'day' : 'days'} for overruns, deeper dives or pre-work.` : 'A full schedule. Protect the timeboxes.'}</p>`
+            ? `<p class="warn">This needs ${needed} days but you have ${state.days}. Untick outcomes you can live without in step 3,
+               swap in shorter activities, or move interviews and reading into pre-work.</p>
+               ${fixes.length ? `<p class="fixes no-print">${fixes.join('')}</p>` : ''}`
+            : `<p class="muted">${needed < state.days ? `That leaves ${plural(state.days - needed, 'spare day')} for overruns, deeper dives or pre-work.` : 'A full schedule. Protect the timeboxes.'}</p>`
         }
-        ${missing.length ? `<p class="warn">Not covered because you removed its activity: ${missing.map((m) => esc(out.get(m)!.title)).join(', ')}.</p>` : ''}
-      </div>`;
+        ${
+          missing.length
+            ? `<div class="warn"><p>Not covered because you removed its activity: ${missing.map((m) => esc(out.get(m)!.title)).join(', ')}.</p>
+               <p class="fixes no-print">${putBack.map((id) => `<button type="button" class="btn small ghost" data-put-back="${id}">Put back ${esc(titleOf(id))}</button>`).join('')}</p></div>`
+            : ''
+        }
+      </div>`,
+    );
+
+    setHtml(
+      'planbar-text',
+      count || plan.prework.length
+        ? `<span><strong>${plural(count, 'activity', 'activities')}</strong> · ${over ? `needs ${needed} days, you have ${state.days}` : `${needed} of ${plural(state.days, 'day')}`}</span>
+           <span class="pill ${over ? 'over' : 'ok'}">${over ? 'Too long' : 'Fits'}</span>${missing.length ? `<span class="pill over">${plural(missing.length, 'gap')}</span>` : ''}`
+        : 'Nothing in your plan yet',
+    );
+
+    const fresh = sample ? encode(freshState(sample.type, sample)) : '';
+    setHtml(
+      'started',
+      sample
+        ? `<p class="started">Started from <a href="${BASE}/plans/${sample.id}">${esc(sample.title)}</a>${
+            encode(state) !== fresh ? ` · <button type="button" class="linkbtn" id="reset-sample">Reset to the sample</button>` : ''
+          }</p>`
+        : '',
+    );
+
+    setHtml(
+      'print-head',
+      `<p class="print-kicker">Discovery plan</p>
+       <p class="print-title">${esc(t.title)}</p>
+       <p>${plural(state.days, 'day')} of ${state.mode}-day sessions, starting at 09:00${sample ? `, based on the ${esc(sample.title)} sample plan` : ''}.</p>
+       <p class="print-url">Edit this plan: ${esc(stateUrl())}</p>`,
+    );
 
     const parts: string[] = [];
     if (plan.prework.length) {
@@ -433,101 +623,283 @@ const payload = {
       const html = rows.map((r) => {
         if (r.kind === 'session') return itemHtml(r.item, r.start);
         if (r.kind === 'lunch')
-          return `<li class="item lunch"><span class="time">${clock(r.start)}</span><span class="item-icon"></span><div class="item-body"><span class="item-title">Lunch</span></div></li>`;
-        return `<li class="item ritual c-${r.a.color}"><span class="time">${clock(r.start)}</span><span class="item-icon">${r.a.icon}</span><div class="item-body">
+          return `<li class="item lunch"><span class="time">${clock(r.start)}</span><span class="item-title">Lunch</span><span class="item-meta">${fmt(r.minutes)}</span></li>`;
+        return `<li class="item ritual c-${r.a.color}"><span class="time">${clock(r.start)}</span>
           <a class="item-title" href="${BASE}/activities/${r.a.id}">${esc(r.a.title)}</a>
-          <span class="item-meta">${fmt(r.minutes)} · daily ritual</span></div></li>`;
+          <span class="item-meta">${fmt(r.minutes)}<span class="visually-hidden">, daily ritual</span></span></li>`;
       });
       parts.push(`<section class="day ${i >= state.days ? 'overflow' : ''}"><h3>Day ${i + 1}</h3><ol class="items">${html.join('')}</ol></section>`);
     });
-    if (!plan.days.flat().length && !plan.prework.length) {
-      parts.push(`<p class="emptyplan">Tick at least one outcome on the left, or add an activity below, to start your plan.</p>`);
+    if (!count && !plan.prework.length) {
+      parts.push(`<p class="emptyplan">Tick at least one outcome in step 3, or add an activity below, to start your plan.</p>`);
     }
-    el('plan').innerHTML = parts.join('');
+    setHtml('plan', parts.join(''));
 
+    // Activities not yet in the plan, grouped the way the rest of the site groups them.
     const inPlan = new Set([...plan.prework, ...plan.days.flat()].map((i) => i.a.id));
-    el('add-activity').innerHTML = DATA.activities
+    const groups = new Map<string, A[]>();
+    DATA.activities
       .filter((a) => !inPlan.has(a.id) && !a.ritual)
-      .map((a) => `<option value="${a.id}">${esc(a.title)} (${fmt(a.duration)})</option>`)
-      .join('');
-    writeState(state);
+      .sort((x, y) => x.groupOrder - y.groupOrder || x.title.localeCompare(y.title))
+      .forEach((a) => groups.set(a.group, [...(groups.get(a.group) ?? []), a]));
+    const select = el('add-activity') as HTMLSelectElement;
+    const chosen = select.value;
+    setHtml(
+      'add-activity',
+      [...groups]
+        .map(([g, list]) => `<optgroup label="${esc(g)}">${list.map((a) => `<option value="${a.id}">${esc(a.title)} (${fmt(a.duration)})</option>`).join('')}</optgroup>`)
+        .join(''),
+    );
+    if (inPlan.has(chosen) || !chosen) select.selectedIndex = 0;
+    else select.value = chosen;
+
+    writeState(state, opts.push);
   }
 
   function markdown() {
     const plan = build(state);
-    const t = DATA.types.find((x) => x.id === state.type)!;
-    const lines = [`# Discovery plan: ${t.title}`, '', `${state.days} ${state.days === 1 ? 'day' : 'days'} of ${state.mode}-day sessions. Built with Discovery Toolkit.`, ''];
+    const t = typeOf(state.type);
+    const sample = DATA.plans.find((x) => x.id === state.plan);
+    const link = (a: A) => `[${a.title}](${new URL(`${BASE}/activities/${a.id}`, location.origin).href})`;
+    const lines = [
+      `# Discovery plan: ${t.title}`,
+      '',
+      `${plural(state.days, 'day')} of ${state.mode}-day sessions, starting at 09:00.${sample ? ` Started from the ${sample.title} sample plan.` : ''} Built with Discovery Toolkit.`,
+      '',
+    ];
     const line = (it: Item, start?: number) =>
-      `- ${start !== undefined ? `${clock(start)} ` : ''}**${it.a.title}** (${fmt(it.a.duration)})${it.forOutcomes.length ? ` for ${it.forOutcomes.map((o) => out.get(o)!.title).join(', ')}` : ''}`;
+      `- ${start !== undefined ? `${clock(start)} ` : ''}**${link(it.a)}** (${fmt(it.a.duration)})${it.forOutcomes.length ? ` for ${it.forOutcomes.map((o) => out.get(o)!.title).join(', ')}` : ''}`;
     if (plan.prework.length) lines.push('## Before the workshop', ...plan.prework.map((it) => line(it)), '');
     plan.timelines.forEach((rows, i) => {
       lines.push(`## Day ${i + 1}`);
       for (const r of rows) {
         if (r.kind === 'session') lines.push(line(r.item, r.start));
         else if (r.kind === 'lunch') lines.push(`- ${clock(r.start)} Lunch`);
-        else lines.push(`- ${clock(r.start)} ${r.a.title} (${fmt(r.minutes)})`);
+        else lines.push(`- ${clock(r.start)} ${link(r.a)} (${fmt(r.minutes)})`);
       }
       lines.push('');
     });
     lines.push('## What we will leave with', ...state.outcomes.filter((o) => plan.covered.has(o)).map((o) => `- [ ] ${out.get(o)!.title}`), '');
-    lines.push(`Edit this plan: ${location.href}`);
+    lines.push(`Edit this plan: ${stateUrl()}`);
     return lines.join('\n');
   }
 
-  function toast(msg: string) {
-    const t = el('toast');
-    t.textContent = msg;
-    setTimeout(() => (t.textContent = ''), 2500);
+  // ── Feedback: toasts with Undo, and showing where things landed ──────────
+  type Undo = { state: State; focus: () => void };
+  let undo: Undo | null = null;
+  let toastTimer = 0;
+  function hideToast() {
+    // Never pull the toast out from under someone who is on its Undo button.
+    if (el('toast-box').contains(document.activeElement)) {
+      toastTimer = window.setTimeout(hideToast, 2000);
+      return;
+    }
+    el('toast-box').classList.remove('show');
+    el('toast').textContent = '';
+    (el('toast-undo') as HTMLButtonElement).hidden = true;
+    undo = null;
+  }
+  function toast(msg: string, withUndo?: Undo, focusUndo = false) {
+    const button = el('toast-undo') as HTMLButtonElement;
+    el('toast').textContent = msg;
+    undo = withUndo ?? null;
+    button.hidden = !withUndo;
+    el('toast-box').classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = window.setTimeout(hideToast, withUndo ? 8000 : 4000);
+    if (withUndo && focusUndo) button.focus();
+  }
+
+  /** Scroll to an item in the plan, highlight it briefly and optionally focus something in it. */
+  function reveal(id: string, focusSelector?: string) {
+    const li = el('plan').querySelector<HTMLElement>(`li[data-id="${id}"]`);
+    if (!li) return false;
+    li.scrollIntoView({ block: 'center', behavior: reducedMotion() ? 'auto' : 'smooth' });
+    li.classList.remove('flash');
+    void li.offsetWidth; // restart the highlight if it is already showing
+    li.classList.add('flash');
+    window.setTimeout(() => li.classList.remove('flash'), 2000);
+    const target = focusSelector ? li.querySelector<HTMLElement>(focusSelector) : null;
+    target?.focus({ preventScroll: true });
+    return Boolean(target);
+  }
+  const focusEl = (e: HTMLElement | null) => e?.focus();
+  const focusCheckedType = () => focusEl(document.querySelector<HTMLInputElement>('input[name=type]:checked'));
+
+  // ── Changing the kind of discovery, with a check before throwing work away ─
+  let pendingType: string | null = null;
+  function askType(id: string) {
+    pendingType = id;
+    document.querySelectorAll<HTMLInputElement>('input[name=type]').forEach((r) => (r.checked = r.value === state.type));
+    document.querySelectorAll('.type').forEach((l) => l.classList.toggle('pending', (l as HTMLElement).dataset.type === id));
+    el('type-confirm').innerHTML = `<p>Switching to <strong>${esc(typeOf(id).title)}</strong> resets your outcomes and changes.</p>
+      <p class="confirm-actions"><button type="button" class="btn small" data-confirm="switch">Switch</button>
+      <button type="button" class="btn small ghost" data-confirm="keep">Keep my plan</button></p>`;
+  }
+  function clearPending() {
+    pendingType = null;
+    el('type-confirm').innerHTML = '';
+    document.querySelectorAll('.type.pending').forEach((l) => l.classList.remove('pending'));
+  }
+  function switchType(id: string) {
+    const before = clone(state);
+    const changed = isChanged(state);
+    state = { ...freshState(id), mode: state.mode, rituals: state.rituals };
+    clearPending();
+    syncControls();
+    // A new history entry only when there was something to go back to, so
+    // arrowing through the types does not fill the Back button.
+    render({ push: changed });
+    focusCheckedType();
+    toast(`Switched to ${typeOf(id).title}, with its must-haves ticked.`, { state: before, focus: focusCheckedType });
   }
 
   // ── Events ───────────────────────────────────────────────────────────────
   el('controls').addEventListener('change', (e) => {
     const target = e.target as HTMLInputElement;
     if (target.name === 'type') {
-      const days = DATA.types.find((x) => x.id === target.value)!.suggestedDays;
-      state = { ...state, type: target.value, days, outcomes: defaults(target.value, days), swaps: {}, extra: [], removed: [], plan: undefined };
-      renderControls();
-    } else if (target.name === 'days') {
+      if (target.value === state.type) clearPending();
+      else if (isChanged(state)) askType(target.value);
+      else switchType(target.value);
+      return;
+    }
+    clearPending();
+    if (target.name === 'days') {
       state.days = Number(target.value);
     } else if (target.name === 'rituals') {
       state.rituals = target.checked;
     } else if (target.name === 'mode') {
       state.mode = target.value as State['mode'];
     } else if (target.name === 'outcome') {
+      const before = placesOf(state);
       state.outcomes = Array.from(document.querySelectorAll<HTMLInputElement>('input[name=outcome]:checked')).map((x) => x.value);
       // Re-ticking an outcome should bring back its activity even if removed before.
       if (target.checked) {
         const o = out.get(target.value)!;
         state.removed = state.removed.filter((r) => r !== (state.swaps[o.id] || o.recommended));
       }
+      updateCounts();
+      const after = placesOf(state);
+      const added = newIn(before, after);
+      const gone = newIn(after, before);
+      if (added.length === 1) toast(`${titleOf(added[0])} added to ${after.get(added[0])}.`);
+      else if (added.length) toast(`Added ${andList(added.map(titleOf))}.`);
+      else if (gone.length) toast(`${andList(gone.map(titleOf))} left your plan.`);
     }
     render();
   });
 
+  el('type-confirm').addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLElement>('[data-confirm]');
+    if (!b || !pendingType) return;
+    if (b.dataset.confirm === 'switch') switchType(pendingType);
+    else {
+      clearPending();
+      focusCheckedType();
+    }
+  });
+  el('controls').addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && pendingType) {
+      clearPending();
+      focusCheckedType();
+    }
+  });
+
   el('plan').addEventListener('change', (e) => {
     const s = e.target as HTMLSelectElement;
-    if (s.dataset.swap) {
-      state.swaps[s.dataset.swap] = s.value;
-      state.removed = state.removed.filter((r) => r !== s.value);
-      render();
-    }
+    const oid = s.dataset.swap;
+    if (!oid) return;
+    const before = clone(state);
+    const from = state.swaps[oid] || out.get(oid)!.recommended;
+    state.swaps[oid] = s.value;
+    state.removed = state.removed.filter((r) => r !== s.value);
+    render();
+    const refocus = () => {
+      const sel = el('plan').querySelector<HTMLElement>(`select[data-swap="${oid}"]`);
+      if (sel) sel.focus();
+      else reveal(state.swaps[oid], '.remove');
+    };
+    refocus();
+    toast(`Swapped ${titleOf(from)} for ${titleOf(s.value)}.`, { state: before, focus: refocus });
   });
 
   el('plan').addEventListener('click', (e) => {
     const b = (e.target as HTMLElement).closest('[data-remove]') as HTMLElement | null;
     if (!b) return;
     const id = b.dataset.remove!;
+    const before = clone(state);
+    const was = placesOf(state);
     state.extra = state.extra.filter((x) => x !== id);
     if (!state.removed.includes(id)) state.removed.push(id);
     render();
+    const gone = newIn(placesOf(state), was).filter((x) => x !== id);
+    toast(
+      `${titleOf(id)} removed${gone.length ? `, and with it ${andList(gone.map(titleOf))}, which only it needed` : ''}.`,
+      { state: before, focus: () => reveal(id, '.remove') },
+      true,
+    );
+  });
+
+  el('summary').addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLElement>('[data-fix-days], [data-fix-mode], [data-put-back]');
+    if (!b) return;
+    const before = clone(state);
+    const focusMeter = () => focusEl(document.getElementById('meter'));
+    if (b.dataset.putBack) {
+      const id = b.dataset.putBack;
+      state.removed = state.removed.filter((r) => r !== id);
+      render();
+      if (!reveal(id, '.remove')) focusMeter();
+      toast(`${titleOf(id)} is back in your plan.`, { state: before, focus: focusMeter });
+      return;
+    }
+    if (b.dataset.fixDays) state.days = Number(b.dataset.fixDays);
+    if (b.dataset.fixMode) state.mode = 'full';
+    syncControls();
+    render();
+    focusMeter();
+    toast(b.dataset.fixDays ? `Your plan now has ${daysText(state.days)}.` : 'Switched to full days.', { state: before, focus: focusMeter });
+  });
+
+  el('started').addEventListener('click', (e) => {
+    if (!(e.target as HTMLElement).closest('#reset-sample')) return;
+    const sample = DATA.plans.find((x) => x.id === state.plan);
+    if (!sample) return;
+    const before = clone(state);
+    state = freshState(sample.type, sample);
+    clearPending();
+    syncControls();
+    render();
+    focusEl(el('plan-title'));
+    toast(`Back to the ${sample.title} sample.`, { state: before, focus: () => focusEl(el('plan-title')) });
   });
 
   el('add').addEventListener('click', () => {
     const id = (el('add-activity') as HTMLSelectElement).value;
     if (!id) return;
+    const before = clone(state);
+    const was = placesOf(state);
     state.removed = state.removed.filter((r) => r !== id);
     if (!state.extra.includes(id)) state.extra.push(id);
     render();
+    const now = placesOf(state);
+    const others = newIn(was, now).filter((x) => x !== id);
+    reveal(id);
+    toast(
+      `${titleOf(id)} added to ${now.get(id) ?? 'your plan'}.${others.length ? ` ${andList(others.map(titleOf))} came with it, because it needs ${others.length > 1 ? 'them' : 'it'}.` : ''}`,
+      { state: before, focus: () => focusEl(el('add-activity')) },
+    );
+  });
+
+  el('toast-undo').addEventListener('click', () => {
+    if (!undo) return;
+    const { state: previous, focus } = undo;
+    state = clone(previous);
+    clearPending();
+    syncControls();
+    render();
+    toast('Undone. Your plan is back as it was.');
+    focus();
   });
 
   el('copy').addEventListener('click', async () => {
@@ -540,7 +912,7 @@ const payload = {
   });
   el('share').addEventListener('click', async () => {
     try {
-      await navigator.clipboard.writeText(location.href);
+      await navigator.clipboard.writeText(stateUrl());
       toast('Link copied. Anyone who opens it sees this exact plan.');
     } catch {
       toast('Your browser blocked the clipboard. Copy the address bar instead.');
@@ -548,29 +920,138 @@ const payload = {
   });
   el('print').addEventListener('click', () => window.print());
 
-  renderControls();
+  // ── Links within the page must not overwrite the plan stored in the URL ────
+  function goTo(target: HTMLElement) {
+    if (!target.matches('a, button, input, select, textarea, [tabindex]')) target.tabIndex = -1;
+    target.scrollIntoView({ block: 'start', behavior: reducedMotion() ? 'auto' : 'smooth' });
+    target.focus({ preventScroll: true });
+  }
+  document.addEventListener('click', (e) => {
+    const a = (e.target as HTMLElement).closest?.('a[href^="#"]') as HTMLAnchorElement | null;
+    const target = a && document.getElementById(decodeURIComponent(a.getAttribute('href')!.slice(1)));
+    if (!target) return;
+    e.preventDefault();
+    goTo(target);
+  });
+  // A pasted link, or Back and Forward between plans: read the plan again.
+  function onUrlChange() {
+    const hash = location.hash.slice(1);
+    if (!new URLSearchParams(hash).has('t')) {
+      // An anchor such as #main rather than a plan: keep the plan, go to the anchor.
+      const target = hash ? document.getElementById(decodeURIComponent(hash)) : null;
+      writeState(state);
+      if (target) goTo(target);
+      return;
+    }
+    if (hash === encode(state)) return;
+    state = readState();
+    clearPending();
+    syncControls();
+    render();
+  }
+  addEventListener('hashchange', onUrlChange);
+  addEventListener('popstate', onUrlChange);
+
+  // The sticky bar's height decides where headings land when scrolled to.
+  const bar = el('planbar');
+  new ResizeObserver(() => document.documentElement.style.setProperty('--planbar-h', `${bar.offsetHeight}px`)).observe(bar);
+
+  renderTypes();
+  renderOutcomes();
+  setAreasOpen();
+  narrow.addEventListener('change', setAreasOpen);
+  syncControls();
   render();
 </script>
 
 <style is:global>
+  /* Headings scrolled to land below the site header and the plan bar. */
+  html {
+    scroll-padding-top: calc(68px + var(--planbar-h, 52px) + 16px);
+  }
+  main:focus,
+  #plan-title:focus,
+  #meter:focus {
+    outline: none;
+  }
   .planner {
     display: grid;
     grid-template-columns: minmax(300px, 400px) minmax(0, 1fr);
     gap: clamp(24px, 4vw, 48px);
     align-items: start;
+    padding-top: 24px;
     padding-bottom: 40px;
   }
   @media (max-width: 960px) {
     .planner {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
     }
   }
   .intro {
-    padding-block: 48px 28px;
+    padding-block: 48px 20px;
   }
+
+  /* ── The plan bar ── */
+  .planbar {
+    position: sticky;
+    top: 68px;
+    z-index: 10;
+    background: color-mix(in srgb, var(--board) 92%, transparent);
+    backdrop-filter: blur(8px);
+    border-block: 1px solid var(--rule);
+  }
+  .planbar-in {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+    min-height: 48px;
+    padding-block: 6px;
+  }
+  .planbar p {
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 8px;
+    font-size: 0.95rem;
+  }
+  .pill {
+    font-size: 0.8rem;
+    font-weight: 700;
+    line-height: 1.5;
+    padding: 1px 9px;
+    border-radius: 999px;
+    background: var(--mint);
+    color: var(--sticky-ink);
+    white-space: nowrap;
+  }
+  .pill.over {
+    background: var(--coral);
+  }
+  .planbar-link {
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  /* ── Controls ── */
   .controls {
     display: grid;
     gap: 22px;
+  }
+  /* On wide screens the controls stay beside the plan while it scrolls. */
+  @media (min-width: 961px) {
+    .controls {
+      position: sticky;
+      top: calc(68px + var(--planbar-h, 52px) + 16px);
+      max-height: calc(100vh - 68px - var(--planbar-h, 52px) - 32px);
+      overflow: auto;
+      overscroll-behavior: contain;
+      padding: 4px 8px 4px 4px;
+      margin: -4px;
+      scrollbar-width: thin;
+    }
   }
   .controls fieldset {
     border: 1px solid var(--rule);
@@ -602,6 +1083,21 @@ const payload = {
     color: var(--ink-soft);
     margin: 10px 0 0;
   }
+  .skip-plan:not(:focus) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .skip-plan:focus {
+    justify-self: start;
+    background: var(--highlight);
+    color: var(--sticky-ink);
+    padding: 8px 12px;
+    font-weight: 700;
+  }
   .types {
     display: grid;
     gap: 8px;
@@ -632,11 +1128,33 @@ const payload = {
     background: color-mix(in srgb, var(--highlight) 30%, var(--paper));
     box-shadow: 3px 3px 0 var(--ink);
   }
+  .type.pending span {
+    border: 1.5px dashed var(--ink);
+  }
   .type input:focus-visible + span,
   .seg input:focus-visible + span,
   .check input:focus-visible + span {
     outline: 3px solid var(--focus);
     outline-offset: 2px;
+  }
+  .confirm:empty {
+    display: none;
+  }
+  .confirm {
+    margin-top: 12px;
+    padding: 12px 14px;
+    border: 1.5px solid var(--ink);
+    border-radius: var(--radius);
+    background: color-mix(in srgb, var(--highlight) 22%, var(--paper));
+  }
+  .confirm p {
+    margin: 0;
+  }
+  .confirm-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px !important;
   }
   .seg {
     display: flex;
@@ -652,7 +1170,8 @@ const payload = {
     cursor: pointer;
   }
   .seg span {
-    display: inline-block;
+    display: inline-flex;
+    align-items: center;
     padding: 8px 14px;
     border: 1.5px solid var(--rule);
     border-radius: var(--radius);
@@ -673,9 +1192,43 @@ const payload = {
   .area-title {
     margin: 0 0 6px;
     font-size: 0.9rem;
+    list-style: none;
+    cursor: pointer;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: 0 8px;
   }
-  .area-title span {
+  .area-title .q {
+    grid-column: 2 / -1;
+    line-height: 1.35;
+  }
+  .area-title::-webkit-details-marker {
+    display: none;
+  }
+  /* A small chevron that turns when the area opens. */
+  .area-title::before {
+    content: '';
+    flex: none;
+    width: 7px;
+    height: 7px;
+    border-right: 2px solid var(--ink-soft);
+    border-bottom: 2px solid var(--ink-soft);
+    transform: translateY(-2px) rotate(-45deg);
+    transition: transform 0.15s;
+  }
+  .area[open] > .area-title::before {
+    transform: translateY(-4px) rotate(45deg);
+  }
+  .area-title .q {
     color: var(--ink-soft);
+  }
+  .area-title .count {
+    grid-column: 3;
+    grid-row: 1;
+    font-size: 0.85rem;
+    color: var(--ink-soft);
+    white-space: nowrap;
   }
   .check {
     position: relative;
@@ -683,13 +1236,13 @@ const payload = {
     cursor: pointer;
     font-size: 0.95rem;
   }
-  .check span {
+  .check > span {
     display: flex;
     align-items: baseline;
     gap: 8px;
     padding: 4px 0;
   }
-  .check span::before {
+  .check > span::before {
     content: '';
     flex: none;
     width: 16px;
@@ -703,6 +1256,18 @@ const payload = {
       url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='white' stroke-width='2.2'/%3E%3C/svg%3E")
       center/12px no-repeat;
     border-color: var(--ink);
+  }
+  /* In dark mode the box is light, so the tick must be dark. */
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme='light']) .check input:checked + span::before {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='%23141b22' stroke-width='2.2'/%3E%3C/svg%3E");
+    }
+  }
+  :root[data-theme='dark'] .check input:checked + span::before {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='%23141b22' stroke-width='2.2'/%3E%3C/svg%3E");
+  }
+  .badge {
+    font-weight: inherit;
   }
   .must {
     font-family: var(--font-hand);
@@ -721,6 +1286,8 @@ const payload = {
     padding: 0 5px;
     white-space: nowrap;
   }
+
+  /* ── The plan ── */
   .plan-head {
     display: flex;
     flex-wrap: wrap;
@@ -736,23 +1303,39 @@ const payload = {
     flex-wrap: wrap;
     gap: 8px;
   }
-  .toast {
-    min-height: 1.5em;
-    font-weight: 600;
-    margin: 8px 0;
+  .started {
+    margin: 12px 0 0;
+    font-size: 0.95rem;
+    color: var(--ink-soft);
+  }
+  .linkbtn {
+    font: inherit;
+    color: var(--ink);
+    background: none;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+    text-decoration: underline;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 3px;
+  }
+  .linkbtn:hover {
+    text-decoration-color: var(--highlight);
+    text-decoration-thickness: 4px;
   }
   .meter {
     background: var(--paper);
     border: 1px solid var(--rule);
     border-radius: var(--radius);
     padding: 16px 18px;
-    margin-bottom: 20px;
+    margin: 16px 0 20px;
   }
   .meter p {
     margin: 0 0 8px;
   }
-  .meter p:last-child {
-    margin: 0;
+  .meter > :last-child,
+  .meter .warn > :last-child {
+    margin-bottom: 0;
   }
   .meter-bar {
     height: 10px;
@@ -775,6 +1358,18 @@ const payload = {
     background: color-mix(in srgb, var(--coral) 30%, var(--paper));
     padding: 8px 10px;
     border-radius: var(--radius);
+    margin-bottom: 8px;
+  }
+  .warn p {
+    margin: 0;
+  }
+  .fixes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .warn .fixes {
+    margin-top: 8px;
   }
   .day {
     margin-bottom: 22px;
@@ -821,24 +1416,62 @@ const payload = {
     border-radius: 2px;
     padding: 10px 12px;
   }
+  .item.flash {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .item.flash {
+      animation: flash 2s ease-out forwards;
+    }
+    @keyframes flash {
+      0%,
+      60% {
+        outline-color: var(--focus);
+        background: color-mix(in srgb, var(--highlight) 30%, var(--paper));
+      }
+      100% {
+        outline-color: transparent;
+        background: var(--paper);
+      }
+    }
+  }
   .prework .item {
     grid-template-columns: auto 1fr auto;
   }
+  @media (max-width: 560px) {
+    .item {
+      grid-template-columns: auto auto 1fr;
+    }
+    .item-actions {
+      grid-column: 1 / -1;
+      justify-content: flex-start;
+    }
+  }
+  /* Rituals and lunch are quiet one-line rows, so the sessions stand out. */
   .item.ritual,
   .item.lunch {
+    grid-template-columns: auto 1fr auto;
+    align-items: baseline;
     background: transparent;
-    border-style: dashed;
-    padding-block: 6px;
+    border: 0;
+    border-left: 3px dotted var(--note, var(--ink-faint));
+    border-radius: 0;
+    padding: 1px 12px 1px 17px;
+    font-size: 0.92rem;
   }
   .item.lunch {
-    border-left: 8px solid var(--rule);
-  }
-  .item.lunch .item-icon {
-    background: transparent;
+    border-left-color: var(--ink-faint);
   }
   .item.ritual .item-title,
   .item.lunch .item-title {
-    font-size: 0.95rem;
+    font: 600 0.95rem var(--font-body);
+  }
+  .item.ritual .time,
+  .item.lunch .time {
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--ink-soft);
   }
   .toggle {
     margin-top: 12px;
@@ -899,15 +1532,6 @@ const payload = {
     color: var(--ink);
     border-color: var(--ink);
   }
-  @media (max-width: 560px) {
-    .item {
-      grid-template-columns: auto auto 1fr;
-    }
-    .item-actions {
-      grid-column: 1 / -1;
-      justify-content: flex-start;
-    }
-  }
   .emptyplan {
     padding: 28px;
     background: var(--paper);
@@ -917,6 +1541,7 @@ const payload = {
   .add {
     margin-top: 24px;
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 6px;
     font-weight: 600;
   }
@@ -936,12 +1561,130 @@ const payload = {
     background: var(--paper);
     color: var(--ink);
   }
+
+  /* ── Toast with Undo ── */
+  .toast-box {
+    position: fixed;
+    left: 50%;
+    bottom: 16px;
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: max-content;
+    max-width: min(560px, calc(100vw - 32px));
+    padding: 10px 12px 10px 16px;
+    background: var(--ink);
+    color: var(--paper);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-lift);
+    opacity: 0;
+    pointer-events: none;
+    transform: translate(-50%, 12px);
+    transition:
+      opacity 0.2s,
+      transform 0.2s;
+  }
+  .toast-box.show {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translate(-50%, 0);
+  }
+  .toast-box p {
+    margin: 0;
+    font-weight: 600;
+    font-size: 0.95rem;
+  }
+  .toast-undo {
+    flex: none;
+    font: 700 0.95rem var(--font-body);
+    padding: 6px 14px;
+    border: 0;
+    border-radius: var(--radius);
+    background: var(--highlight);
+    color: var(--sticky-ink);
+    cursor: pointer;
+  }
+  .toast-undo:focus-visible {
+    outline: 3px solid var(--paper);
+    outline-offset: 2px;
+  }
+
+  /* ── Phones: touch targets of at least 44 px ── */
+  @media (max-width: 640px) {
+    .remove,
+    .item-actions select,
+    .seg span,
+    .btn.small,
+    .add select,
+    .toast-undo,
+    .area-title {
+      min-height: 44px;
+    }
+    .area-title {
+      align-content: center;
+      padding-block: 6px;
+    }
+    .check > span {
+      padding-block: 10px;
+    }
+    .linkbtn {
+      padding-block: 10px;
+    }
+  }
+
+  /* ── Print ── */
+  .print-only {
+    display: none;
+  }
   @media print {
+    .print-only {
+      display: block;
+    }
+    .plan {
+      --ink: #1a2340;
+      --ink-soft: #4d5673;
+      --ink-faint: #7d859c;
+      --paper: #ffffff;
+      --rule: #dde2ea;
+      --board: #f5f7fa;
+      color: #000;
+    }
     .planner {
       display: block;
+      padding-top: 0;
+    }
+    .print-head {
+      border-bottom: 2px solid #000;
+      margin-bottom: 18px;
+      padding-bottom: 10px;
+    }
+    .print-head p {
+      margin: 0 0 2px;
+    }
+    .print-kicker {
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+    .print-title {
+      font: 700 1.6rem var(--font-display);
+    }
+    .print-url {
+      font-size: 0.8rem;
+      word-break: break-all;
+    }
+    .day {
+      break-inside: avoid;
     }
     .item {
       break-inside: avoid;
+      padding: 6px 10px;
+    }
+    .item.ritual,
+    .item.lunch {
+      padding-block: 0;
+      font-size: 0.85rem;
     }
   }
 </style>
