@@ -40,6 +40,9 @@
   --font-hand: 'Kalam', 'Comic Neue', cursive;
 
   --measure: 60ch;
+  /* Small text: only these two sizes below body text. */
+  --text-sm: 0.9375rem;
+  --text-xs: 0.8125rem;
   --control: var(--ink-faint);
   --page: 1180px;
   --gutter: clamp(16px, 4vw, 40px);
