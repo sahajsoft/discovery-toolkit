@@ -10,6 +10,17 @@ into releases for the story map. A drawing that would fit any card is wrong.
 Files are plain SVG, one per id: `activities/<activity-id>.svg` or
 `outcomes/<outcome-id>.svg`. The site inlines them at build time.
 
+Outcomes are drawn as ink on plain paper: `outcomeArt()` in
+`src/lib/illustrations.ts` turns filled shapes white and the highlighter into a
+thin line, so colour always means "activity group" and white paper means
+"outcome". Draw outcome files with the same classes and let it do that.
+
+`guide/<name>.svg` holds the larger drawings in the guide (for example
+`diverge-converge.svg`), placed by a `[[name]]` marker paragraph that
+`src/layouts/Prose.astro` replaces. These use a wider canvas
+(`viewBox="0 0 640 290"`) and have no badge corner; everything else below
+applies.
+
 ## Canvas
 
 - `viewBox="0 0 300 128"`, no `width` or `height`.
