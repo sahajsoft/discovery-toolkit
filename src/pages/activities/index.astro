@@ -1,7 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import ActivityCard from '../../components/ActivityCard.astro';
-import { data, AREA_META, AREA_ORDER } from '../../lib/data';
+import { data, AREA_META, AREA_ORDER, PHASES, PHASE_COLOR, EVERY_DAY_COLOR } from '../../lib/data';
 import { url } from '../../lib/url';
 import Icon from '../../components/Icon.astro';
 
@@ -10,103 +10,170 @@ const outcomesByArea = AREA_ORDER.map((area) => ({
   area,
   outcomes: d.outcomes.filter((o) => o.data.area === area).sort((a, b) => a.data.title.localeCompare(b.data.title)),
 }));
+
+// The list follows a discovery: the five phases in order, each with its
+// groups, then the rituals that run every day outside the phases.
+const sections = [
+  ...PHASES.map((p, i) => ({
+    id: p.id,
+    num: String(i + 1),
+    title: p.title,
+    short: p.title.split(' and ')[0],
+    blurb: p.blurb,
+    color: PHASE_COLOR[p.id],
+    groups: p.groups.map((id) => d.groupById.get(id)).filter((g) => g !== undefined),
+  })),
+  ...(d.everyDayGroups.length
+    ? [
+        {
+          id: 'every-day',
+          num: '',
+          title: 'Every day',
+          short: 'Every day',
+          blurb: 'Rituals that open, lift and close each workshop day, outside the phases.',
+          color: EVERY_DAY_COLOR,
+          groups: d.everyDayGroups,
+        },
+      ]
+    : []),
+];
 ---
 
-<Base title="Activities" description="Every discovery activity, grouped by what it helps you do." section="activities">
+<Base title="Activities" description="Every discovery activity, in the order a discovery uses them." section="activities">
   <section class="wrap intro">
     <h1>Activities</h1>
     <p class="lede">
-      {d.activities.length} workshop activities, grouped by the question each one helps you answer. Filter by what you
-      want to leave the room with, or by how much time you have. Looking for a wall layout to copy? See{' '}
-      <a href={url('/templates')}>every template in one place</a>.
+      {d.activities.length} workshop activities, in the order a discovery usually needs them: five phases, then the
+      rituals that run every day. Looking for a wall layout to copy? See <a href={url('/templates')}>every template in one place</a>.
     </p>
   </section>
 
-  <form class="wrap filters no-print" id="filters" aria-label="Filter activities" onsubmit="return false">
-    <fieldset class="chips">
-      <legend>I want to</legend>
-      <div class="chip-row">
-      <label class="chip all"><input type="radio" name="group" value="" checked /> <span>See everything</span></label>
-      {
-        d.groups.map((g) => (
-          <label class={`chip c-${g.data.color}`}>
-            <input type="radio" name="group" value={g.id} /> <span><Icon name={g.data.icon} /> {g.data.title[0].toLowerCase() + g.data.title.slice(1)}</span>
+  <form class="wrap filters no-print" id="filters" aria-label="Find activities" onsubmit="return false">
+    <div class="find">
+      <label class="search">
+        <span class="visually-hidden">Search activities</span>
+        <Icon name="search" />
+        <input type="search" name="q" placeholder="Search, e.g. journey, risk, canvas" />
+      </label>
+      <button type="button" class="more" id="more" aria-expanded="false" aria-controls="filter-panel">
+        <Icon name="sliders-horizontal" /> Filters <span class="n" id="nfilters" aria-label="0 active">0</span>
+      </button>
+      <div class="panel" id="filter-panel" hidden>
+          <label class="field">
+            <span>I want to</span>
+            <select name="group">
+              <option value="">Any group</option>
+              {
+                sections.map((s) => (
+                  <optgroup label={s.title}>
+                    {s.groups.map((g) => (
+                      <option value={g.id}>{g.data.title}</option>
+                    ))}
+                  </optgroup>
+                ))
+              }
+            </select>
           </label>
-        ))
-      }
+          <label class="field">
+            <span>Leaves me with</span>
+            <select name="outcome">
+              <option value="">Any outcome</option>
+              {
+                outcomesByArea.map(({ area, outcomes }) => (
+                  <optgroup label={AREA_META[area].title}>
+                    {outcomes.map((o) => (
+                      <option value={o.id}>{o.data.title}</option>
+                    ))}
+                  </optgroup>
+                ))
+              }
+            </select>
+          </label>
+          <label class="field">
+            <span>Fits in</span>
+            <select name="time">
+              <option value="">Any length</option>
+              <option value="30">30 minutes</option>
+              <option value="60">An hour</option>
+              <option value="120">Two hours</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Facilitation</span>
+            <select name="difficulty">
+              <option value="">Any</option>
+              <option value="easy">Easy to run</option>
+              <option value="medium">Up to some practice</option>
+            </select>
+          </label>
+          <label class="check">
+            <input type="checkbox" name="template" value="1" /> <span>Has a template</span>
+          </label>
       </div>
-    </fieldset>
-    <div class="row">
-      <label class="field">
-        <span>Leaves me with</span>
-        <select name="outcome">
-          <option value="">Any outcome</option>
-          {
-            outcomesByArea.map(({ area, outcomes }) => (
-              <optgroup label={AREA_META[area].title}>
-                {outcomes.map((o) => (
-                  <option value={o.id}>{o.data.title}</option>
-                ))}
-              </optgroup>
-            ))
-          }
-        </select>
-      </label>
-      <label class="field">
-        <span>Fits in</span>
-        <select name="time">
-          <option value="">Any length</option>
-          <option value="30">30 minutes</option>
-          <option value="60">An hour</option>
-          <option value="120">Two hours</option>
-        </select>
-      </label>
-      <label class="field">
-        <span>Facilitation</span>
-        <select name="difficulty">
-          <option value="">Any</option>
-          <option value="easy">Easy to run</option>
-          <option value="medium">Up to some practice</option>
-        </select>
-      </label>
-      <label class="field grow">
-        <span>Search</span>
-        <input type="search" name="q" placeholder="e.g. journey, risk, canvas" />
-      </label>
-      <label class="check">
-        <input type="checkbox" name="template" value="1" /> <span>Has a template</span>
-      </label>
     </div>
   </form>
 
-  <div class="countbar no-print">
-    <div class="wrap countbar-in">
-      <p class="count" aria-live="polite" id="count"></p>
-      <a class="to-filters" href="#filters">Filters</a>
+  <nav class="phasebar no-print" aria-label="Jump to a phase">
+    <div class="wrap phasebar-in">
+      <ol class="phases">
+        {
+          sections.map((s) => (
+            <li class:list={{ everyday: !s.num }}>
+              <a href={`#phase-${s.id}`} class={`c-${s.color}`} data-phase-link={s.id}>
+                <span class="num" aria-hidden="true">{s.num}</span>
+                {s.short}
+              </a>
+            </li>
+          ))
+        }
+      </ol>
+      <p class="count" aria-live="polite">
+        <span id="count">{d.activities.length} activities</span>
+        <button type="button" class="linkish" id="clear" hidden>Clear filters</button>
+      </p>
     </div>
-  </div>
+  </nav>
 
-  <div class="wrap groups">
+  <div class="wrap list">
     {
-      d.groups.map((g) => {
-        const list = d.activitiesIn(g.id);
-        return (
-          <section class={`group c-${g.data.color}`} data-group-section={g.id}>
-            <header class="group-head">
-              <p class="q note hand"><Icon name={g.data.icon} /> {g.data.question}</p>
-              <div>
-                <h2>{g.data.title}</h2>
-                <a href={url(`/groups/${g.id}`)}>How to choose between these</a>
-              </div>
-            </header>
-            <div class="cards">
-              {list.map((a) => (
-                <ActivityCard activity={a} hideGroup />
-              ))}
-            </div>
-          </section>
-        );
-      })
+      sections.map((s) => (
+        <section class={`phase c-${s.color}`} id={`phase-${s.id}`} data-phase={s.id} aria-labelledby={`h-${s.id}`}>
+          <header class="phase-head">
+            <h2 id={`h-${s.id}`}>
+              {s.num && <span class="num">{s.num}</span>}
+              {s.title}
+            </h2>
+            <p>{s.blurb}</p>
+          </header>
+          {s.groups.map((g) => {
+            const list = d.activitiesIn(g.id);
+            return (
+              <section class={`group c-${g.data.color}`} data-group-section={g.id} aria-labelledby={`g-${g.id}`}>
+                <header class="group-head">
+                  <h3 id={`g-${g.id}`}>
+                    <span class="swatch" aria-hidden="true" />
+                    {g.data.title}
+                  </h3>
+                  <p class="group-meta">
+                    <span data-group-count data-total={list.length}>
+                      {list.length} {list.length === 1 ? 'activity' : 'activities'}
+                    </span>
+                    <span aria-hidden="true">·</span>
+                    <a href={url(`/groups/${g.id}`)}>
+                      How to choose<span class="visually-hidden">: {g.data.title}</span> <span aria-hidden="true">→</span>
+                    </a>
+                  </p>
+                </header>
+                <div class="cards">
+                  {list.map((a) => (
+                    <ActivityCard activity={a} hideGroup level={4} />
+                  ))}
+                </div>
+              </section>
+            );
+          })}
+        </section>
+      ))
     }
     <p class="empty" id="empty" hidden>
       Nothing matches those filters. Try a longer time or a different outcome, or
@@ -117,17 +184,27 @@ const outcomesByArea = AREA_ORDER.map((area) => ({
 
 <script>
   const form = document.getElementById('filters') as HTMLFormElement;
+  const more = document.getElementById('more') as HTMLButtonElement;
+  const panel = document.getElementById('filter-panel')!;
+  more.addEventListener('click', () => {
+    const open = more.getAttribute('aria-expanded') !== 'true';
+    more.setAttribute('aria-expanded', String(open));
+    panel.hidden = !open;
+  });
   const count = document.getElementById('count')!;
+  const nfilters = document.getElementById('nfilters')!;
+  const clear = document.getElementById('clear') as HTMLButtonElement;
   const empty = document.getElementById('empty')!;
   const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-search]'));
-  const sections = Array.from(document.querySelectorAll<HTMLElement>('[data-group-section]'));
+  const groups = Array.from(document.querySelectorAll<HTMLElement>('[data-group-section]'));
+  const phases = Array.from(document.querySelectorAll<HTMLElement>('[data-phase]'));
+  const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-phase-link]'));
 
   // Pick up ?outcome=…, ?group=…, ?q=… so filtered views can be linked and shared.
   const params = new URLSearchParams(location.search);
   for (const [k, v] of params) {
     const el = form.elements.namedItem(k);
-    if (el instanceof RadioNodeList) el.value = v;
-    else if (el instanceof HTMLInputElement && el.type === 'checkbox') el.checked = v === '1';
+    if (el instanceof HTMLInputElement && el.type === 'checkbox') el.checked = v === '1';
     else if (el instanceof HTMLSelectElement || el instanceof HTMLInputElement) el.value = v;
   }
 
@@ -160,10 +237,40 @@ const outcomesByArea = AREA_ORDER.map((area) => ({
       c.hidden = !ok;
       if (ok) shown++;
     }
-    for (const s of sections) s.hidden = !s.querySelector('[data-search]:not([hidden])');
-    const filtered = group || outcome || time || diff || rawQ || tpl;
+    const filtered = Boolean(group || outcome || time || diff || rawQ || tpl);
+    for (const g of groups) {
+      const visible = g.querySelectorAll('[data-search]:not([hidden])').length;
+      g.hidden = visible === 0;
+      const label = g.querySelector<HTMLElement>('[data-group-count]');
+      if (label) {
+        const total = Number(label.dataset.total);
+        const noun = total === 1 ? 'activity' : 'activities';
+        label.textContent = filtered && visible < total ? `${visible} of ${total} ${noun}` : `${total} ${noun}`;
+      }
+    }
+    for (const p of phases) {
+      p.hidden = !p.querySelector('[data-group-section]:not([hidden])');
+      const link = links.find((l) => l.dataset.phaseLink === p.dataset.phase);
+      if (link) {
+        // A phase with nothing left to show stays in the bar, greyed out and skipped by the keyboard.
+        if (p.hidden) {
+          link.setAttribute('aria-disabled', 'true');
+          link.tabIndex = -1;
+        } else {
+          link.removeAttribute('aria-disabled');
+          link.removeAttribute('tabindex');
+        }
+      }
+    }
     count.textContent = filtered ? `Showing ${shown} of ${cards.length} activities` : `${cards.length} activities`;
+    clear.hidden = !filtered;
     empty.hidden = shown > 0;
+
+    // Search stays visible, so the badge counts only what is folded inside Filters.
+    const n = [group, outcome, time, diff, tpl].filter(Boolean).length;
+    nfilters.textContent = String(n);
+    nfilters.setAttribute('aria-label', `${n} active`);
+    more.classList.toggle('active', n > 0);
 
     // Keep the filters in the address so the view can be shared.
     const next = new URLSearchParams();
@@ -175,120 +282,172 @@ const outcomesByArea = AREA_ORDER.map((area) => ({
     if (tpl) next.set('template', '1');
     const qs = next.toString();
     history.replaceState(null, '', location.pathname + (qs ? `?${qs}` : '') + location.hash);
+    markCurrent();
   }
-  form.addEventListener('input', apply);
-  document.getElementById('reset')!.addEventListener('click', () => {
+
+  function reset() {
     form.reset();
     apply();
-  });
+    // The button that was pressed is now hidden, so give the keyboard somewhere sensible to be.
+    (form.elements.namedItem('q') as HTMLInputElement).focus();
+  }
+
+  // Underline the phase you are reading in the jump bar.
+  const bar = document.querySelector<HTMLElement>('.phasebar')!;
+  function markCurrent() {
+    const line = bar.getBoundingClientRect().bottom + 24;
+    let current: string | undefined;
+    const visible = phases.filter((p) => !p.hidden);
+    for (const p of visible) if (p.getBoundingClientRect().top <= line) current = p.dataset.phase;
+    // The last phase may be too short to reach the bar; at the very bottom it is the one you are reading.
+    if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4 && visible.length) {
+      current = visible[visible.length - 1].dataset.phase;
+    }
+    for (const l of links) {
+      if (l.dataset.phaseLink === current) {
+        if (!l.hasAttribute('aria-current')) keepInView(l);
+        l.setAttribute('aria-current', 'true');
+      } else l.removeAttribute('aria-current');
+    }
+  }
+  // On phones the row of phases scrolls sideways; keep the current one visible without moving the page.
+  const row = bar.querySelector<HTMLElement>('.phases')!;
+  function keepInView(link: HTMLElement) {
+    if (row.scrollWidth <= row.clientWidth) return;
+    const r = link.getBoundingClientRect();
+    const box = row.getBoundingClientRect();
+    if (r.left < box.left + 16) row.scrollLeft -= box.left + 16 - r.left;
+    else if (r.right > box.right - 16) row.scrollLeft += r.right - (box.right - 16);
+  }
+  let ticking = false;
+  addEventListener(
+    'scroll',
+    () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => {
+        ticking = false;
+        markCurrent();
+      });
+    },
+    { passive: true },
+  );
+
+  form.addEventListener('input', apply);
+  clear.addEventListener('click', reset);
+  document.getElementById('reset')!.addEventListener('click', reset);
   apply();
 </script>
 
 <style>
   .intro {
-    padding-block: 48px 24px;
+    padding-block: 48px 8px;
   }
+  .intro h1 {
+    margin-bottom: 0.25em;
+  }
+
+  /* Search stays in view; everything else folds into Filters. */
   .filters {
-    display: grid;
-    gap: 16px;
-    margin-bottom: 24px;
+    margin-bottom: 16px;
   }
-  .chips {
-    border: 0;
-    padding: 0;
-    margin: 0;
-    min-width: 0;
-  }
-  .chip-row {
+  .find {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px;
+    align-items: flex-start;
+    gap: 10px;
   }
-  .chips legend {
-    font: 700 1rem var(--font-display);
-    margin-bottom: 10px;
-    padding: 0;
-  }
-  .chip {
+  .search {
+    flex: 1 1 260px;
+    max-width: 520px;
     position: relative;
+    display: block;
+  }
+  .search :global(.icon) {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--ink-soft);
+    pointer-events: none;
+  }
+  .search input,
+  .field select {
+    width: 100%;
+    font: inherit;
+    font-size: 1rem;
+    padding: 9px 10px;
+    border: 1.5px solid var(--control);
+    border-radius: var(--radius);
+    background: var(--paper);
+    color: var(--ink);
+  }
+  .search input {
+    padding-left: 36px;
+  }
+  .more {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 14px;
+    font: inherit;
+    font-weight: 600;
+    color: var(--ink);
+    border: 1.5px solid var(--control);
+    border-radius: var(--radius);
+    background: var(--paper);
     cursor: pointer;
   }
-  .chip input {
-    position: absolute;
-    opacity: 0;
+  .more:hover {
+    border-color: var(--ink);
   }
-  .chip span {
-    display: inline-block;
-    padding: 6px 12px;
-    border-radius: 2px 2px 2px 8px;
-    background: color-mix(in srgb, var(--note, var(--slate)) 40%, var(--paper));
-    font-weight: 600;
-    font-size: 0.93rem;
-    border: 1.5px solid transparent;
-  }
-  .chip.all span {
-    background: var(--paper);
-    border-color: var(--ink-faint);
-  }
-  .chip input:checked + span {
-    color: var(--sticky-ink);
-    background: var(--note, var(--highlight));
+  .more[aria-expanded='true'] {
     border-color: var(--ink);
     box-shadow: 2px 2px 0 var(--ink);
   }
-  @media (prefers-color-scheme: dark) {
-    :global(:root:not([data-theme='light'])) .chip:not(.all) span {
-      background: color-mix(in srgb, var(--note, var(--slate)) 14%, var(--paper));
-      border-left: 4px solid var(--note, var(--slate));
-    }
-    :global(:root:not([data-theme='light'])) .chip:not(.all) input:checked + span {
-      background: var(--note, var(--highlight));
-    }
+  .n {
+    display: inline-grid;
+    place-items: center;
+    min-width: 1.5em;
+    height: 1.5em;
+    padding-inline: 0.3em;
+    border-radius: 999px;
+    font-size: var(--text-xs);
+    background: var(--rule);
+    color: var(--ink);
   }
-  :global(:root[data-theme='dark']) .chip:not(.all) span {
-    background: color-mix(in srgb, var(--note, var(--slate)) 14%, var(--paper));
-    border-left: 4px solid var(--note, var(--slate));
+  /* Highlighter marks what is selected: active filters. */
+  .more.active .n {
+    background: var(--highlight);
+    color: var(--sticky-ink);
   }
-  :global(:root[data-theme='dark']) .chip:not(.all) input:checked + span {
-    background: var(--note, var(--highlight));
-  }
-  .chip input:focus-visible + span {
-    outline: 3px solid var(--focus);
-    outline-offset: 2px;
-  }
-  .row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
+  .panel {
+    flex-basis: 100%;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 12px 16px;
+    align-items: end;
+    padding: 16px;
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
   }
   .field {
     display: grid;
     gap: 4px;
-    font-size: 0.88rem;
+    font-size: var(--text-sm);
     font-weight: 600;
-    min-width: 160px;
+    min-width: 0;
   }
-  .field.grow {
-    flex: 1;
-  }
-  .field select,
-  .field input {
-    font: inherit;
+  .field select {
     font-weight: 400;
-    font-size: 1rem;
-    padding: 9px 10px;
-    border: 1.5px solid var(--ink-faint);
-    border-radius: var(--radius);
-    background: var(--paper);
-    color: var(--ink);
   }
   .check {
     display: flex;
     align-items: center;
     gap: 8px;
     font-weight: 600;
-    font-size: 0.95rem;
-    align-self: end;
+    font-size: var(--text-sm);
     padding-block: 10px;
   }
   .check input {
@@ -296,75 +455,152 @@ const outcomesByArea = AREA_ORDER.map((area) => ({
     height: 1.15rem;
     accent-color: var(--ink);
   }
-  .countbar {
-    margin-bottom: 8px;
+
+  /* Sticky jump bar: one stop per phase, in phase colours. */
+  .phasebar {
+    position: sticky;
+    top: 69px;
+    z-index: 10;
+    background: color-mix(in srgb, var(--board) 92%, transparent);
+    backdrop-filter: blur(8px);
+    border-block: 1px solid var(--rule);
   }
-  .countbar-in {
+  .phasebar-in {
     display: flex;
-    justify-content: space-between;
-    gap: 16px;
+    align-items: center;
+    gap: 8px 20px;
+    padding-block: 8px;
+  }
+  .phases {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    gap: 6px;
+    min-width: 0;
+  }
+  .phases a {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 10px 5px 5px;
+    border-radius: var(--radius);
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .phases a:hover {
+    background: var(--paper);
+  }
+  .phases a[aria-current] {
+    box-shadow: inset 0 -4px 0 var(--highlight);
+  }
+  .phases a[aria-disabled] {
+    opacity: 0.45;
+    pointer-events: none;
+  }
+  .everyday {
+    margin-left: 4px;
+    padding-left: 10px;
+    border-left: 1px solid var(--rule);
+  }
+  .num {
+    display: inline-grid;
+    place-items: center;
+    width: 1.75em;
+    height: 1.75em;
+    flex: none;
+    font: 700 var(--text-sm) / 1 var(--font-display);
+    background: var(--note);
+    color: var(--sticky-ink);
+    border-radius: 2px 2px 3px 8px / 2px 2px 3px 5px;
+    outline: var(--note-line, none);
+    outline-offset: -1.5px;
   }
   .count {
-    margin: 0;
+    margin: 0 0 0 auto;
     font-weight: 600;
-    min-height: 1.6em;
+    font-size: var(--text-sm);
+    white-space: nowrap;
+    display: flex;
+    gap: 12px;
   }
-  .to-filters {
-    display: none;
+  .count .linkish {
     font-weight: 600;
+  }
+
+  /* The list: phase, then group, then cards. */
+  .phase {
+    padding-top: 36px;
+    /* Added to the page's scroll-padding (which clears the site header): clears the jump bar. */
+    scroll-margin-top: 56px;
+  }
+  .phase-head {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+    padding-bottom: 10px;
+    border-bottom: 2px dashed color-mix(in srgb, var(--note-edge, var(--note)) 70%, var(--rule));
+    margin-bottom: 8px;
+  }
+  .phase-head h2 {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0;
+    font-size: clamp(1.5rem, 2.6vw, 1.9rem);
+  }
+  .phase-head .num {
+    font-size: 1.1rem;
+    transform: rotate(-3deg);
+    box-shadow: var(--shadow-note);
+  }
+  .phase-head p {
+    margin: 0;
+    color: var(--ink-soft);
   }
   .group {
-    padding-block: 28px;
-    border-top: 1px dashed var(--rule);
+    padding-block: 20px 12px;
   }
   .group-head {
     display: flex;
-    gap: 22px;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px 16px;
+    margin-bottom: 14px;
+  }
+  .group-head h3 {
+    display: flex;
     align-items: center;
-    margin-bottom: 20px;
-  }
-  .group-head h2 {
-    margin-bottom: 0.15em;
-  }
-  .q {
-    width: 190px;
-    flex: none;
-    font-size: 1.05rem;
-    line-height: 1.25;
-    transform: rotate(-2deg);
+    gap: 10px;
     margin: 0;
+    font-size: 1.25rem;
   }
-  @media (max-width: 640px) {
-    .chip-row {
-      flex-wrap: nowrap;
-      overflow-x: auto;
-      padding-bottom: 8px;
-    }
-    .chip {
-      flex: none;
-    }
-    .countbar {
-      position: sticky;
-      top: 64px;
-      z-index: 10;
-      background: var(--board);
-      border-block: 1px solid var(--rule);
-      padding-block: 8px;
-    }
-    .to-filters {
-      display: inline;
-    }
-    .group-head {
-      flex-direction: column;
-      align-items: flex-start;
-    }
-    .q {
-      width: auto;
-    }
+  .swatch {
+    width: 0.8em;
+    height: 0.8em;
+    flex: none;
+    background: var(--note);
+    border-radius: 1px 1px 1px 4px;
+    box-shadow: inset 0 0 0 1px rgb(26 35 64 / 0.15);
+    outline: var(--note-line, none);
+    outline-offset: -1px;
+  }
+  .group-meta {
+    margin: 0;
+    display: flex;
+    gap: 8px;
+    font-size: var(--text-sm);
+    color: var(--ink-soft);
+  }
+  .group-meta a {
+    color: var(--ink);
+    font-weight: 600;
   }
   .cards {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
     gap: 16px;
   }
   .empty {
@@ -379,5 +615,60 @@ const outcomesByArea = AREA_ORDER.map((area) => ({
     text-decoration: underline;
     cursor: pointer;
     color: inherit;
+  }
+
+  @media (max-width: 900px) {
+    .phasebar-in {
+      flex-wrap: wrap;
+      row-gap: 2px;
+    }
+    .phases {
+      flex: 1 1 100%;
+      overflow-x: auto;
+      scrollbar-width: none;
+      /* Let the row scroll to the screen edge rather than clip at the gutter. */
+      margin-inline: calc(-1 * var(--gutter));
+      padding-inline: var(--gutter);
+    }
+    .phases::-webkit-scrollbar {
+      display: none;
+    }
+    .count {
+      margin-left: 0;
+    }
+    /* The bar is two rows here. */
+    .phase {
+      scroll-margin-top: 72px;
+    }
+  }
+  @media (max-width: 640px) {
+    .intro {
+      padding-top: 32px;
+    }
+    .phasebar-in {
+      padding-block: 6px;
+    }
+    .phases a {
+      padding-block: 4px;
+    }
+    .phase {
+      padding-top: 28px;
+    }
+    .phase-head p {
+      font-size: var(--text-sm);
+    }
+    .group {
+      padding-block: 16px 8px;
+    }
+    .group-head {
+      margin-bottom: 10px;
+    }
+    .group-head h3 {
+      font-size: 1.15rem;
+    }
+    .cards {
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
   }
 </style>

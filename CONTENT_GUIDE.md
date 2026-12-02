@@ -142,11 +142,33 @@ Body sections:
 
 ## Group files
 
-Frontmatter: `title`, `question`, `order`, `color`, and `icon` (any name from
-https://lucide.dev/icons, such as `target` or `lightbulb`). Body: one paragraph on the
-intent, then `## How to choose` comparing the activities in the group in
-plain language ("Start with X. Reach for Y when…"), then optionally
-`## If you only have an hour`.
+Frontmatter: `title`, `question`, `order`, `color` (see "Colours" below), and
+`icon` (any name from https://lucide.dev/icons, such as `target` or
+`lightbulb`). Body: one paragraph on the intent, then `## How to choose`
+comparing the activities in the group in plain language ("Start with X. Reach
+for Y when…"), then optionally `## If you only have an hour`.
+
+## Colours
+
+Each group is a colour of sticky note, and the colours are a system: every
+phase of a discovery is one family of hues, so a reader can tell which phase an
+activity belongs to before reading a word. When you add a group, give it a
+colour from its phase's family (phases are listed in `PHASES` in
+`src/lib/data.ts`):
+
+| Phase | Family | Colours |
+|---|---|---|
+| Align | warm | `sun`, `coral`, `rose` |
+| Understand | violet | `plum`, `iris` |
+| Shape | blue-green | `sky`, `teal` |
+| Decide | green | `mint`, `olive` |
+| Plan and hand over | neutral | `clay`, `slate` |
+| Outside the phases (daily rituals) | plain | `paper`: a white note with a dashed outline |
+
+The bright highlighter yellow is never a group colour: it marks what is
+selected, recommended or current, which is why `sun` is a deeper, warmer
+yellow. Resource types on the Learn page are shown by icon
+and label only, so group colours always mean a group.
 
 ## Checking your work
 

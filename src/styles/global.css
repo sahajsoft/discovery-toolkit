@@ -16,8 +16,22 @@
   --button: #1a2340;
   --button-ink: #ffffff;
 
-  /* Sticky-note pads, one per activity group */
-  --sun: #ffd84d;
+  /* Sticky-note pads, one per activity group.
+     The colours are a system: each phase of a discovery (PHASES in
+     src/lib/data.ts) is one hue family, so you can tell the phase of an
+     activity from its colour before you read a word.
+       Align       warm         sun, coral, rose
+       Understand  violet       plum, iris
+       Shape       blue-green   sky, teal
+       Decide      green        mint, olive
+       Plan        neutral      clay, slate
+     Groups outside the phases (the daily rituals) are a plain white note with
+     a dashed outline: `paper`. A new group picks a colour from its phase's
+     family; PHASE_COLOR in src/lib/data.ts names one colour per phase.
+     Highlighter yellow (--highlight) is not a group colour: keep it for
+     what is selected, recommended or current. --sun is deliberately deeper
+     so kick-off notes never read as highlighted. */
+  --sun: #ffc533;
   --coral: #ffa585;
   --rose: #f6abc6;
   --plum: #cfaeea;
@@ -28,10 +42,15 @@
   --olive: #d9dc8a;
   --clay: #ebc6a2;
   --slate: #c6cfdb;
-  --peach: #ffc48a;
+  --blank: #ffffff;
+  /* The dashed edge of a paper note, at least 3:1 against the note. */
+  --blank-line: var(--ink-faint);
   --sticky-ink: #1a2340;
 
+  /* Page headers tint the board with the group colour: --tint of the note
+     mixed into --tint-base. */
   --tint: 32%;
+  --tint-base: var(--board);
   --shadow-note: 0 1px 1px rgb(26 35 64 / 0.08), 0 8px 18px -8px rgb(26 35 64 / 0.35);
   --shadow-lift: 0 2px 2px rgb(26 35 64 / 0.1), 0 16px 28px -10px rgb(26 35 64 / 0.4);
 
@@ -63,7 +82,14 @@
     --focus: #9fb0ff;
     --button: #e9edf3;
     --button-ink: #141b22;
-    --tint: 13%;
+    /* Mixing toward the card surface rather than the darker board keeps a
+       yellow or green header from turning muddy olive. */
+    --tint: 18%;
+    --tint-base: #1c252f;
+    /* A pure white note glares on the dark board; the paper note is a soft
+       light grey instead, still dark ink on light paper like every note. */
+    --blank: #e6eaf0;
+    --blank-line: #6b7489;
     --shadow-note: 0 1px 1px rgb(0 0 0 / 0.3), 0 10px 20px -8px rgb(0 0 0 / 0.7);
     --shadow-lift: 0 2px 2px rgb(0 0 0 / 0.35), 0 18px 30px -10px rgb(0 0 0 / 0.8);
     color-scheme: dark;
@@ -210,7 +236,7 @@ mark,
   border-color: var(--control);
 }
 .btn.small {
-  font-size: 0.875rem;
+  font-size: var(--text-sm);
   padding: 0.6em 0.9em;
 }
 
@@ -243,7 +269,7 @@ mark,
   width: 100%;
   border-collapse: collapse;
   margin: 1.2em 0 1.6em;
-  font-size: 0.95rem;
+  font-size: var(--text-sm);
   display: block;
   overflow-x: auto;
 }
@@ -284,7 +310,7 @@ mark,
   border-left: 4px solid var(--highlight);
   padding: 1em 1.2em;
   overflow-x: auto;
-  font-size: 0.9rem;
+  font-size: var(--text-sm);
   border-radius: var(--radius);
 }
 .prose code {
@@ -303,7 +329,13 @@ mark,
   margin: 2.5em 0;
 }
 
-/* Group colour helpers: .c-sun, .c-coral ... */
+/* Group colour helpers: .c-sun, .c-coral ... Anything coloured by a group
+   reads --note. `--note-line` is the outline a note gets: none for the
+   coloured pads, dashed for the plain `paper` note (groups outside the
+   phases), so a white note still reads as a note on a white card. Pages that
+   paint var(--note) themselves add `outline: var(--note-line, none)`.
+   `--note-edge` is for stripes and rules drawn in the group colour (a card's
+   top or left edge): the note colour, or a visible grey for paper. */
 .c-sun { --note: var(--sun); }
 .c-coral { --note: var(--coral); }
 .c-rose { --note: var(--rose); }
@@ -315,7 +347,27 @@ mark,
 .c-olive { --note: var(--olive); }
 .c-clay { --note: var(--clay); }
 .c-slate { --note: var(--slate); }
-.c-peach { --note: var(--peach); }
+.c-sun,
+.c-coral,
+.c-rose,
+.c-plum,
+.c-iris,
+.c-sky,
+.c-teal,
+.c-mint,
+.c-olive,
+.c-clay,
+.c-slate {
+  --note-line: none;
+  --note-edge: var(--note);
+}
+.c-paper {
+  --note: var(--blank);
+  --note-line: 1.5px dashed var(--blank-line);
+  --note-edge: var(--blank-line);
+  /* Headers tinted with the group colour stay plain for paper groups. */
+  --tint: 0%;
+}
 
 /* A sticky note */
 .note {
@@ -324,7 +376,11 @@ mark,
   box-shadow: var(--shadow-note);
   border-radius: 2px 2px 3px 14px / 2px 2px 3px 6px;
   padding: 14px 14px 16px;
+  outline: var(--note-line, none);
+  outline-offset: -1.5px;
 }
+/* Kalam is for words physically on a surface: sticky notes, whiteboards,
+   labels inside drawings, the duration flag. Not for page text or labels. */
 .hand {
   font-family: var(--font-hand);
   font-weight: 400;
@@ -336,9 +392,11 @@ mark,
   display: inline-flex;
   align-items: center;
   gap: 0.45em;
-  font-size: 0.85rem;
+  font-size: var(--text-sm);
   font-weight: 600;
   padding: 0.2em 0.6em 0.2em 0.45em;
+  outline: var(--note-line, none);
+  outline-offset: -1.5px;
   border-radius: 999px;
   background: color-mix(in srgb, var(--note) 45%, var(--paper));
   color: var(--ink);
@@ -353,6 +411,12 @@ mark,
   background: var(--note);
   box-shadow: inset 0 0 0 1px rgb(26 35 64 / 0.15);
 }
+/* The note outline above must not replace the keyboard focus ring. */
+.note:focus-visible,
+.tag:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
 a.tag:hover {
   background: var(--note);
   color: var(--sticky-ink);
@@ -363,7 +427,7 @@ a.tag:hover {
   .tag {
     background: color-mix(in srgb, var(--note) 14%, var(--paper));
     border-radius: 4px;
-    box-shadow: inset 4px 0 0 var(--note);
+    box-shadow: inset 4px 0 0 var(--note-edge, var(--note));
     padding-left: 0.8em;
   }
   .tag::before {

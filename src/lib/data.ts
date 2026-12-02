@@ -65,6 +65,25 @@ export const PHASES = [
   { id: 'decide', title: 'Decide', blurb: 'Choose what comes first and face the risks.', groups: ['prioritise', 'risks'] },
   { id: 'plan', title: 'Plan and hand over', blurb: 'Turn decisions into a plan and share it.', groups: ['delivery', 'playback'] },
 ] as const;
+export type PhaseId = (typeof PHASES)[number]['id'];
+
+/**
+ * Each phase is a colour family, and its groups take their sticky-note colours
+ * from it: Align warm (sun, coral, rose), Understand violet (plum, iris), Shape
+ * blue-green (sky, teal), Decide green (mint, olive), Plan neutral (clay,
+ * slate). This is the one colour that stands for the whole phase, for places
+ * such as the activities jump bar. Groups outside the phases (rituals) are
+ * plain paper with a dashed outline. See "Colours" in CONTENT_GUIDE.md.
+ */
+export const PHASE_COLOR: Record<PhaseId, string> = {
+  align: 'sun',
+  understand: 'plum',
+  shape: 'sky',
+  decide: 'mint',
+  plan: 'slate',
+};
+/** The colour token for activities that run every day, outside the phases. */
+export const EVERY_DAY_COLOR = 'paper';
 
 let cache: Awaited<ReturnType<typeof load>> | undefined;
 

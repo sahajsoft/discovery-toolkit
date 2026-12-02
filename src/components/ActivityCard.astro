@@ -1,4 +1,8 @@
 ---
+// One activity in a list: its drawing, title, a two-line summary and the
+// facts you choose by (time, facilitation). The group shows once, as the tint
+// behind the drawing; the heading the card sits under names the group, and
+// the activity page lists what it leaves you with.
 import { data, formatMinutes, DIFFICULTY_LABEL, type Activity } from '../lib/data';
 import { url } from '../lib/url';
 import Icon from './Icon.astro';
@@ -10,8 +14,11 @@ interface Props {
   activity: Activity;
   /** Hide the group tag when the card already sits under its group heading. */
   hideGroup?: boolean;
+  /** Heading level for the title, so it nests under the list's own headings. */
+  level?: 2 | 3 | 4;
 }
-const { activity, hideGroup = false } = Astro.props;
+const { activity, hideGroup = false, level = 3 } = Astro.props;
+const Heading = `h${level}` as 'h2' | 'h3' | 'h4';
 const d = await data();
 const group = d.groupById.get(activity.data.group.id)!;
 const produces = activity.data.produces.map((p) => d.outcomeById.get(p.id)!).filter(Boolean);
@@ -30,23 +37,17 @@ const art = activityArt(activity.id)!;
 >
   <div class="art">
     <Illustration svg={art} />
-    <span class="g-icon" title={group.data.title}><Icon name={group.data.icon} /></span>
   </div>
-  <h3><a href={url(`/activities/${activity.id}`)}>{a.title}</a></h3>
-  <p class="summary">{a.summary}</p>
-  {
-    produces.length > 0 && (
-      <p class="makes">
-        <Icon name={UI_ICONS.produces} /> {produces.map((o) => o.data.title).join(', ')}
-      </p>
-    )
-  }
-  <ul class="meta">
-    {!hideGroup && <li class="tag">{group.data.title}</li>}
-    <li><Icon name={UI_ICONS.time} /> {formatMinutes(a.duration)}</li>
-    <li class={`diff diff-${a.difficulty}`}>{DIFFICULTY_LABEL[a.difficulty]}</li>
-    {a.lean_inception && <li class="li-badge" title="Part of the Lean Inception toolkit"><Icon name={UI_ICONS.leanInception} /> Lean Inception</li>}
-  </ul>
+  <div class="body">
+    <Heading class="title"><a href={url(`/activities/${activity.id}`)}>{a.title}</a></Heading>
+    <p class="summary">{a.summary}</p>
+    <ul class="meta">
+      {!hideGroup && <li class="tag">{group.data.title}</li>}
+      <li><Icon name={UI_ICONS.time} /> {formatMinutes(a.duration)}</li>
+      <li class={`diff diff-${a.difficulty}`}>{DIFFICULTY_LABEL[a.difficulty]}</li>
+      {a.lean_inception && <li class="li-badge" title="Part of the Lean Inception toolkit"><Icon name={UI_ICONS.leanInception} /> Lean Inception</li>}
+    </ul>
+  </div>
 </article>
 
 <style>
@@ -54,75 +55,76 @@ const art = activityArt(activity.id)!;
     position: relative;
     background: var(--paper);
     border: 1px solid var(--rule);
-    border-top: 7px solid var(--note);
-    border-radius: 2px;
-    padding: 18px 18px 16px;
+    border-radius: var(--radius);
+    overflow: hidden;
     display: flex;
     flex-direction: column;
-    gap: 8px;
+  }
+  /* Activities outside the phases (daily rituals) sit on a dashed outline,
+     like their white sticky note. */
+  .card.c-paper {
+    border: 1.5px dashed var(--ink-faint);
   }
   .card:hover,
   .card:focus-within {
     box-shadow: var(--shadow-note);
   }
-  h3 {
-    margin: 0;
-    font-size: 1.2rem;
-  }
   .art {
-    position: relative;
-    margin: -18px -18px 6px;
     border-bottom: 1px solid var(--rule);
   }
-  .g-icon {
-    position: absolute;
-    bottom: -16px;
-    right: 14px;
-    box-shadow: 0 0 0 3px var(--paper);
+  /* The drawings are 300 × 128; at a three-column card width that is about
+     150 px tall. */
+  .art :global(.ill) {
+    height: 100%;
     display: grid;
-    place-items: center;
-    width: 32px;
-    height: 32px;
-    font-size: 1.05rem;
-    background: var(--note);
-    color: var(--sticky-ink);
-    border-radius: 50%;
+    align-items: center;
   }
-  .makes :global(.icon) {
-    color: var(--ink-soft);
-    margin-right: 2px;
+  .body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 14px 16px 14px;
+    min-width: 0;
   }
-  h3 a {
+  .title {
+    margin: 0;
+    font-size: 1.15rem;
+  }
+  .title a {
     text-decoration: none;
   }
-  h3 a::after {
+  /* The whole card is the link target. */
+  .title a::after {
     content: '';
     position: absolute;
     inset: 0;
   }
-  h3 a:hover {
+  .title a:hover {
     text-decoration: underline;
     text-decoration-color: var(--highlight);
     text-decoration-thickness: 4px;
   }
   .summary {
     margin: 0;
-    font-size: 0.97rem;
+    font-size: var(--text-sm);
+    line-height: 1.45;
     color: var(--ink-soft);
-  }
-  .makes {
-    margin: 0;
-    font-size: 0.88rem;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
   }
   .meta {
     list-style: none;
     padding: 0;
     margin: auto 0 0;
-    padding-top: 6px;
+    padding-top: 4px;
     display: flex;
     flex-wrap: wrap;
-    gap: 6px 12px;
-    font-size: 0.875rem;
+    gap: 4px 12px;
+    font-size: var(--text-sm);
     color: var(--ink-soft);
     align-items: center;
   }
@@ -145,36 +147,34 @@ const art = activityArt(activity.id)!;
   .diff-hard::before {
     background: currentColor;
   }
+  .li-badge {
+    color: var(--ink);
+  }
+  /* Phones: one row per card, the drawing on the left. */
   @media (max-width: 640px) {
     .card {
-      display: grid;
-      grid-template-columns: 96px minmax(0, 1fr);
-      column-gap: 14px;
-      align-items: start;
+      flex-direction: row;
     }
     .art {
-      grid-row: 1 / span 2;
-      margin: 0;
-      border: 1px solid var(--rule);
+      flex: none;
+      width: 112px;
+      border-bottom: 0;
+      border-right: 1px solid var(--rule);
     }
-    .g-icon {
+    .body {
+      padding: 10px 12px 10px;
+      gap: 4px;
+    }
+    .title {
+      font-size: 1.05rem;
+    }
+    .meta {
+      padding-top: 2px;
+      gap: 2px 8px;
+    }
+    /* Secondary on a phone row; the activity page still says it. */
+    .li-badge {
       display: none;
     }
-    .card h3 {
-      align-self: end;
-      font-size: 1.1rem;
-    }
-    .summary {
-      grid-column: 2;
-    }
-    .makes,
-    .meta {
-      grid-column: 1 / -1;
-    }
-  }
-  .li-badge {
-    font-family: var(--font-hand);
-    font-size: 0.95rem;
-    color: var(--ink);
   }
 </style>
