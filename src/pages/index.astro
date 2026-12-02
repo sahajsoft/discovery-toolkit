@@ -1,136 +1,74 @@
 ---
 import Base from '../layouts/Base.astro';
-import { data, PHASES, AREA_META, AREA_ORDER } from '../lib/data';
+import { data } from '../lib/data';
 import { url } from '../lib/url';
-import Icon from '../components/Icon.astro';
+import DiscoveryModel from '../components/DiscoveryModel.astro';
+import Illustration from '../components/Illustration.astro';
+import { activityArt } from '../lib/illustrations';
 
 const d = await data();
-const phases = PHASES.map((p) => ({
-  ...p,
-  groups: p.groups.map((id) => d.groupById.get(id)!).filter(Boolean),
-}));
 const featuredPlans = d.plans.slice(0, 3);
-const everyDay = d.everyDayGroups.map((g) => ({ g, acts: d.activitiesIn(g.id) }));
+
+// A few activity cards pinned beside the headline, one from each part of a
+// discovery: align, understand, shape and plan. Decoration only.
+const heroCards = ['product-vision', 'personas', 'user-story-map', 'release-plan']
+  .map((id) => d.activityById.get(id))
+  .filter((a) => a !== undefined)
+  .map((a) => ({ a, art: activityArt(a.id)!, color: d.groupById.get(a.data.group.id)?.data.color }));
 ---
 
 <Base title="Discovery Toolkit">
   <section class="hero">
-    <div class="wrap hero-text">
-      <h1>Plan a discovery workshop you can actually run.</h1>
-      <p class="what">
-        A discovery (some teams call it an inception) is a few days of workshops where the people who fund, use and build
-        a product agree what to build first and why.
-      </p>
-      <p class="lede">
-        Which activity gets you which outcome, what order to run them in, and what the team should walk out with. Written
-        for people running their first discovery, and useful long after.
-      </p>
-      <div class="ctas">
-        <a class="btn" href={url('/planner')}>Build a plan</a>
-        <a class="btn ghost" href={url('/guide')}>Start here: how discovery works</a>
+    <div class="wrap hero-top">
+      <div class="hero-text">
+        <h1>Plan a discovery workshop you can actually run.</h1>
+        <p class="what">
+          A discovery (some teams call it an inception) is a few days of workshops where the people who fund, use and
+          build a product agree what to build first and why.
+        </p>
+        <p class="lede">
+          Which activity gets you which outcome, what order to run them in, and what the team should walk out with.
+          Written for people running their first discovery, and useful long after.
+        </p>
+        <div class="ctas">
+          <a class="btn" href={url('/planner')}>Build a plan</a>
+          <a class="btn ghost" href={url('/guide')}>Start here: how discovery works</a>
+        </div>
       </div>
-    </div>
-
-    <div class="wall-scroll" data-scroll="The five phases of a discovery (scrolls sideways)">
-      <ol class="wall" aria-label="The flow of a discovery, phase by phase">
+      <div class="hero-art" aria-hidden="true">
         {
-          phases.map((p, pi) => (
-            <li class="phase" style={`--pi:${pi}`}>
-              <h2 class="phase-title">
-                <span class="phase-n">{pi + 1}</span>
-                {p.title}
-              </h2>
-              <p class="phase-blurb">{p.blurb}</p>
-              <ul class="stickies">
-                {p.groups.map((g, gi) => (
-                  <li class={`c-${g.data.color}`} style={`--i:${pi * 2 + gi}; --tilt:${[-2.5, 1.8, -1, 2.6, -1.8][(pi + gi) % 5]}deg`}>
-                    <a class="sticky note" href={url(`/groups/${g.id}`)}>
-                      <span class="sticky-icon"><Icon name={g.data.icon} /></span>
-                      <span class="sticky-q hand">{g.data.question}</span>
-                      <span class="sticky-g">{g.data.title}</span>
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </li>
+          heroCards.map(({ a, art, color }, i) => (
+            <div class:list={['art-card', `art-${i + 1}`, color && `c-${color}`]}>
+              <Illustration svg={art} />
+              <span class="art-title">{a.data.title}</span>
+            </div>
           ))
         }
-      </ol>
+      </div>
     </div>
-    <p class="wrap wall-hint muted">
-      A discovery moves through these phases in order. Each note is a group of activities that answers one question.
-    </p>
-    {
-      everyDay.map(({ g, acts }) => (
-        <div class={`wrap daily c-${g.data.color}`}>
-          <a class="daily-head" href={url(`/groups/${g.id}`)}>
-            <Icon name={g.data.icon} />
-            <span>
-              <strong>Every day: {g.data.title.toLowerCase()}</strong>
-              <span class="hand">{g.data.question}</span>
-            </span>
-          </a>
-          <ol class="daily-steps">
-            {acts.map((a) => (
-              <li>
-                <a href={url(`/activities/${a.id}`)}>{a.data.title}</a>
-              </li>
-            ))}
-          </ol>
-        </div>
-      ))
-    }
+  </section>
+
+  <section class="section-tight model-section">
+    <DiscoveryModel />
   </section>
 
   <section class="wrap section paths">
     <h2 class="visually-hidden">Where to start</h2>
     <a class="path" href={url('/guide')}>
-      <span class="path-who hand">Never run one before?</span>
+      <span class="path-who">Never run one before?</span>
       <strong>Read how discovery works</strong>
       <span class="muted">A ten-minute guide to what discovery is for, how to plan one, and how to choose and order the activities.</span>
     </a>
     <a class="path" href={url('/outcomes')}>
-      <span class="path-who hand">Know what you need?</span>
+      <span class="path-who">Know what you need?</span>
       <strong>Start from the outcome</strong>
-      <span class="muted">Pick the artifact you need, a story map, a target architecture, a release plan, and see which activities produce it.</span>
+      <span class="muted">Pick the outcome you need, a story map, a target architecture, a release plan, and see which activities produce it.</span>
     </a>
     <a class="path" href={url('/planner')}>
-      <span class="path-who hand">Running one soon?</span>
+      <span class="path-who">Running one soon?</span>
       <strong>Build a plan</strong>
       <span class="muted">Answer three questions and get a day-by-day plan you can share, print or paste into a doc.</span>
     </a>
-  </section>
-
-  <section class="wrap section six">
-    <div class="six-intro">
-      <h2>Every discovery answers six questions</h2>
-      <p class="muted">
-        You are done when the team can answer all six with confidence, and has the artifacts to prove it. Not every
-        discovery needs every artifact, but every one needs an answer.
-      </p>
-    </div>
-    <ul class="questions">
-      {
-        AREA_ORDER.map((area) => {
-          const outs = d.outcomes.filter((o) => o.data.area === area);
-          return (
-            <li>
-              <a href={url(`/outcomes#${area}`)} class="q-word">
-                <span class="q-icon"><Icon name={AREA_META[area].icon} /></span>
-                {AREA_META[area].title}
-                <span class="q-arrow" aria-hidden="true">→</span>
-              </a>
-              <p class="q-q">{AREA_META[area].question}</p>
-              <ul class="q-outs">
-                {outs.map((o) => (
-                  <li><a href={url(`/outcomes/${o.id}`)}>{o.data.title}</a></li>
-                ))}
-              </ul>
-            </li>
-          );
-        })
-      }
-    </ul>
   </section>
 
   <section class="wrap section plans">
@@ -158,6 +96,12 @@ const everyDay = d.everyDayGroups.map((g) => ({ g, acts: d.activitiesIn(g.id) })
   .hero {
     padding-top: clamp(32px, 5vw, 56px);
   }
+  .hero-top {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 40px;
+    align-items: center;
+  }
   .hero-text h1 {
     max-width: 17ch;
     font-size: clamp(2.4rem, 5.6vw, 3.9rem);
@@ -176,202 +120,56 @@ const everyDay = d.everyDayGroups.map((g) => ({ g, acts: d.activitiesIn(g.id) })
     margin-top: 28px;
   }
 
-  /* The wall: five phases left to right, each with its sticky notes. */
-  .wall-scroll {
-    overflow-x: auto;
-    padding: 40px 0 16px;
+  /* Activity cards pinned beside the headline, overlapping like a real wall */
+  .hero-art {
+    display: none;
   }
-  .wall {
-    list-style: none;
-    margin: 0 auto;
-    padding: 0 var(--gutter);
-    display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 18px;
-    max-width: var(--page);
-    position: relative;
-  }
-  @media (max-width: 899px) {
-    /* Phases stack top to bottom, like a list of steps, instead of being cut off. */
-    .wall {
-      grid-template-columns: minmax(0, 1fr);
-      gap: 28px;
-      max-width: 640px;
+  @media (min-width: 900px) {
+    .hero-top {
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
     }
-    .wall::before {
-      display: none;
-    }
-    .stickies {
-      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    .hero-art {
+      display: block;
+      position: relative;
+      height: clamp(320px, 29vw, 400px);
     }
   }
-  @media (min-width: 900px) and (max-width: 1100px) {
-    .wall {
-      gap: 12px;
-    }
-    .sticky {
-      padding: 12px 11px 11px;
-    }
-    .sticky-q {
-      font-size: 1.1rem;
-    }
-    .phase-title {
-      font-size: 1.05rem;
-    }
-    .phase-blurb {
-      font-size: 0.875rem;
-    }
-  }
-  /* A hand-drawn arrow running behind the phases */
-  .wall::before {
-    content: '';
+  .art-card {
     position: absolute;
-    left: var(--gutter);
-    right: var(--gutter);
-    top: 15px;
-    height: 2px;
-    background: repeating-linear-gradient(90deg, var(--ink-faint) 0 10px, transparent 10px 18px);
+    width: clamp(200px, 21vw, 270px);
+    padding: 7px 7px 8px;
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    box-shadow: var(--shadow-note);
   }
-  .phase {
-    position: relative;
+  .art-title {
+    display: block;
+    padding: 6px 4px 0;
+    font: 700 var(--text-sm) var(--font-display);
   }
-  .phase-title {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 1.2rem;
-    background: var(--board);
-    padding-right: 10px;
-    position: relative;
+  .art-1 {
+    top: 0;
+    left: 2%;
+    transform: rotate(-4deg);
   }
-  .phase-n {
-    display: inline-grid;
-    place-items: center;
-    width: 30px;
-    height: 30px;
-    border-radius: 50%;
-    background: var(--ink);
-    color: var(--board);
-    font-size: 0.95rem;
+  .art-2 {
+    top: 9%;
+    right: 0;
+    transform: rotate(3deg);
   }
-  .phase-blurb {
-    font-size: 0.9375rem;
-    color: var(--ink-soft);
-    min-height: 3em;
-    margin-bottom: 14px;
+  .art-3 {
+    top: 42%;
+    left: 8%;
+    transform: rotate(2.5deg);
   }
-  .stickies {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-    display: grid;
-    gap: 16px;
+  .art-4 {
+    top: 53%;
+    right: 5%;
+    transform: rotate(-2deg);
   }
-  .stickies li {
-    transform: rotate(var(--tilt));
-    animation: stick 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.25) both;
-    animation-delay: calc(var(--i) * 70ms + 150ms);
-  }
-  @keyframes stick {
-    from {
-      opacity: 0;
-      transform: translateY(-14px) rotate(calc(var(--tilt) * 3)) scale(1.04);
-    }
-  }
-  .sticky {
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    gap: 14px;
-    min-height: 168px;
-    padding: 16px 16px 14px;
-    text-decoration: none;
-    transition: transform 0.15s ease, box-shadow 0.15s ease;
-  }
-  .sticky:hover,
-  .sticky:focus-visible {
-    transform: translateY(-3px) rotate(calc(var(--tilt) * -0.5));
-    box-shadow: var(--shadow-lift);
-    text-decoration: none;
-  }
-  .sticky-icon {
-    font-size: 1.5rem;
-    line-height: 1;
-    opacity: 0.85;
-    margin-bottom: -6px;
-  }
-  .sticky-q {
-    font-size: 1.32rem;
-    line-height: 1.2;
-  }
-  .sticky-g {
-    font: 700 0.9rem var(--font-display);
-    border-top: 1.5px solid rgb(26 35 64 / 0.25);
-    padding-top: 8px;
-  }
-  .wall-hint {
-    font-size: 0.9rem;
-    margin-top: 4px;
-  }
-  .daily {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 14px 28px;
-    margin-top: 22px;
-    padding-block: 16px;
-    border-top: 2px dashed color-mix(in srgb, var(--note) 70%, var(--rule));
-    border-bottom: 2px dashed color-mix(in srgb, var(--note) 70%, var(--rule));
-  }
-  .daily-head {
-    display: flex;
-    gap: 12px;
-    align-items: center;
-    text-decoration: none;
-  }
-  .daily-head > :global(.icon) {
-    font-size: 1.4rem;
-    padding: 8px;
-    width: 2.4rem;
-    height: 2.4rem;
-    border-radius: 50%;
-    background: var(--note);
-    color: var(--sticky-ink);
-  }
-  .daily-head > span {
-    display: grid;
-  }
-  .daily-head .hand {
-    font-size: 1.05rem;
-    color: var(--ink-soft);
-  }
-  .daily-steps {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-  }
-  .daily-steps li a {
-    display: inline-block;
-    padding: 6px 12px;
-    background: color-mix(in srgb, var(--note) 45%, var(--paper));
-    border-radius: 2px 2px 2px 8px;
-    font-weight: 600;
-    font-size: 0.93rem;
-    text-decoration: none;
-  }
-  .daily-steps li a:hover {
-    background: var(--note);
-    color: var(--sticky-ink);
-  }
-  @media (prefers-color-scheme: dark) {
-    .daily-steps li a {
-      background: color-mix(in srgb, var(--note) 14%, var(--paper));
-      border-left: 4px solid var(--note);
-      border-radius: 4px;
-    }
+
+  .model-section {
+    padding-block: clamp(32px, 5vw, 48px) 0;
   }
 
   .paths {
@@ -400,81 +198,13 @@ const everyDay = d.everyDayGroups.map((g) => ({ g, acts: d.activitiesIn(g.id) })
     text-decoration: none;
   }
   .path-who {
-    font-size: 1.15rem;
+    font-size: var(--text-xs);
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: var(--ink-soft);
   }
   .path strong {
     font: 700 1.3rem var(--font-display);
-  }
-
-  .six {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
-    gap: 40px;
-  }
-  @media (max-width: 860px) {
-    .six {
-      grid-template-columns: 1fr;
-    }
-  }
-  .questions {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 28px 32px;
-  }
-  @media (max-width: 560px) {
-    .questions {
-      grid-template-columns: 1fr;
-    }
-  }
-  .q-icon {
-    display: inline-grid;
-    place-items: center;
-    width: 1.35em;
-    height: 1.35em;
-    font-size: 0.55em;
-    border-radius: 50%;
-    background: var(--highlight);
-    color: var(--sticky-ink);
-    vertical-align: 0.35em;
-    margin-right: 0.15em;
-  }
-  .q-word {
-    font: 600 2.4rem/1 var(--font-display);
-    letter-spacing: -0.02em;
-    text-decoration: none;
-  }
-  .q-word:hover {
-    background: linear-gradient(transparent 55%, var(--highlight) 55%, var(--highlight) 92%, transparent 92%);
-  }
-  .q-q {
-    margin: 6px 0 4px;
-    font-weight: 600;
-  }
-  .q-arrow {
-    font-size: 0.6em;
-    margin-left: 0.15em;
-  }
-  .q-outs {
-    list-style: none;
-    padding: 0;
-    font-size: 0.9375rem;
-    margin: 0;
-    color: var(--ink-soft);
-  }
-  .q-outs li {
-    display: inline;
-  }
-  .q-outs li + li::before {
-    content: ' · ';
-  }
-  .q-outs a {
-    color: var(--ink-soft);
-  }
-  .q-outs a:hover {
-    color: var(--ink);
   }
 
   .plans-head {

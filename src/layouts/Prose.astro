@@ -2,37 +2,76 @@
 // Layout for standalone Markdown pages such as src/pages/guide.md.
 // Frontmatter: title, description, lede (optional), section (optional nav
 // highlight), toc (optional: show an "On this page" list of the h2s) and
-// wall (optional: replace a paragraph that says [[phase-wall]] with the five
-// phases of a discovery, as on the home page).
+// model (optional: show "what you do -> what you leave with" under the title,
+// the same picture as on the home page).
+//
+// Pictures inside the text are placed with a paragraph that holds only a
+// marker. The words stay in the Markdown; the marker only decides the drawing:
+//   [[diverge-converge]]  the drawing of a discovery opening up and narrowing down
+//   [[order-rules]]       the bulleted list right after it becomes pairs of sticky
+//                         notes. Each item starts with "**A before B.**" (or
+//                         "**A, B.**"), followed by the explanation.
+//   [[mistakes]]          the bulleted list right after it becomes coral sticky
+//                         notes. Each item starts with "**The mistake.**",
+//                         followed by why it hurts and the fix.
 import Base from './Base.astro';
-import { data, PHASES } from '../lib/data';
+import DiscoveryModel from '../components/DiscoveryModel.astro';
 import { url } from '../lib/url';
+import { guideArt } from '../lib/illustrations';
 
 const { frontmatter, headings = [] } = Astro.props;
 const toc = frontmatter.toc ? headings.filter((h: { depth: number }) => h.depth === 2) : [];
 
-const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 let html = await Astro.slots.render('default');
 // Links written as raw HTML (the closing buttons) miss the base-path step that
 // Markdown links get, so add it here.
 const base = url('/').replace(/\/$/, '');
 html = html.replace(/<p class="closing">[\s\S]*?<\/p>/, (block) => block.replace(/href="\/(?!\/)/g, `href="${base}/`));
-if (frontmatter.wall) {
-  const d = await data();
-  const phases = PHASES.map((p) => ({ ...p, groups: p.groups.map((id) => d.groupById.get(id)!).filter(Boolean) }));
-  const wall = `<figure class="phase-fig"><ol class="phase-row" aria-label="The five phases of a discovery">${phases
-    .map(
-      (p, i) =>
-        `<li><h3><span class="n">${i + 1}</span>${esc(p.title)}</h3><p class="blurb">${esc(p.blurb)}</p><ul>${p.groups
-          .map(
-            (g) =>
-              `<li class="note c-${esc(g.data.color)}"><a href="${esc(url(`/groups/${g.id}`))}"><span class="q hand">${esc(g.data.question)}</span><span class="g">${esc(g.data.title)}</span></a></li>`,
-          )
-          .join('')}</ul></li>`,
-    )
-    .join('')}</ol><figcaption>Each note is a group of activities that answers one question.</figcaption></figure>`;
-  html = html.replace(/<p>\s*\[\[phase-wall\]\]\s*<\/p>/, wall);
-}
+
+const marker = (name: string) => new RegExp(`<p>\\s*\\[\\[${name}\\]\\]\\s*</p>`);
+/** Replace a marker and the bulleted list after it; each item is split into its bold lead and the rest. */
+const listAfter = (name: string, draw: (items: { lead: string; rest: string }[]) => string) => {
+  const re = new RegExp(`${marker(name).source}\\s*<ul>([\\s\\S]*?)</ul>`);
+  html = html.replace(re, (_, list: string) =>
+    draw(
+      [...list.matchAll(/<li>\s*<strong>([\s\S]*?)<\/strong>\s*([\s\S]*?)<\/li>/g)].map((m) => ({
+        lead: m[1].trim().replace(/[.:]$/, ''),
+        rest: m[2].trim(),
+      })),
+    ),
+  );
+};
+const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+const tilt = (i: number) => [-1.5, 1.2, -0.8, 1.6][i % 4];
+const arrow =
+  '<svg class="pair-arrow" viewBox="0 0 40 20" aria-hidden="true"><path d="M3 10 H35 M27 3 L36 10 L27 17"/></svg>';
+
+const flow = guideArt('diverge-converge');
+if (flow) html = html.replace(marker('diverge-converge'), `<figure class="flow-fig"><div class="ill">${flow}</div></figure>`);
+
+listAfter(
+  'order-rules',
+  (items) =>
+    `<ol class="order-rules">${items
+      .map(({ lead, rest }, i) => {
+        const [first, then, word] = lead.includes(' before ')
+          ? [...lead.split(' before '), 'before']
+          : [...lead.split(/,\s*/), 'then'];
+        return `<li><p class="pair"><span class="note c-sun hand" style="--tilt:${tilt(i)}deg">${capital(first)}</span><span class="visually-hidden"> ${word} </span>${arrow}<span class="note c-mint hand" style="--tilt:${tilt(i + 1)}deg">${capital(then ?? '')}</span></p><p class="pair-why">${rest}</p></li>`;
+      })
+      .join('')}</ol>`,
+);
+
+listAfter(
+  'mistakes',
+  (items) =>
+    `<ul class="mistakes">${items
+      .map(
+        ({ lead, rest }, i) =>
+          `<li class="note c-coral" style="--tilt:${tilt(i) / 2}deg"><p class="mistake hand">${lead}</p><p class="fix">${rest}</p></li>`,
+      )
+      .join('')}</ul>`,
+);
 ---
 
 <Base title={frontmatter.title} description={frontmatter.description} section={frontmatter.section}>
@@ -49,6 +88,13 @@ if (frontmatter.wall) {
             {toc.map((h: { slug: string; text: string }) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}
           </ol>
         </details>
+      )
+    }
+    {
+      frontmatter.model && (
+        <section class="model" aria-label="A discovery in one picture">
+          <DiscoveryModel compact />
+        </section>
       )
     }
     <div class="body">
@@ -103,7 +149,7 @@ if (frontmatter.wall) {
     margin-bottom: 0.35em;
   }
   .toc-title {
-    font: 700 0.95rem var(--font-display);
+    font: 700 var(--text-sm) var(--font-display);
     margin: 0 0 8px;
   }
   .toc-side ol {
@@ -114,7 +160,7 @@ if (frontmatter.wall) {
   .toc-side li a {
     display: block;
     padding: 3px 0 3px 12px;
-    font-size: 0.93rem;
+    font-size: var(--text-sm);
     color: var(--ink-soft);
     text-decoration: none;
     line-height: 1.35;
@@ -143,80 +189,87 @@ if (frontmatter.wall) {
     }
   }
 
-  /* The phase wall inside the guide, and the closing buttons */
-  .prose :global(.phase-fig) {
+  /* "What you do -> what you leave with" under the title */
+  .model {
+    margin: 0 0 48px;
+    padding-bottom: 40px;
+    border-bottom: 1px dashed var(--rule);
+  }
+
+  /* [[diverge-converge]]: the drawing sits on a white sheet in both themes. */
+  .prose :global(.flow-fig) {
     margin: 1.4em 0 1.8em;
-    max-width: none;
   }
-  .prose :global(.phase-row) {
+  .prose :global(.flow-fig .ill) {
+    --note: #fff;
+    padding: 14px 10px 6px;
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+  }
+
+  /* [[order-rules]]: each rule as two sticky notes, then its explanation */
+  .prose :global(.order-rules),
+  .prose :global(.mistakes) {
     list-style: none;
-    margin: 0;
     padding: 0;
+    margin: 1.4em 0 1.8em;
     display: grid;
-    gap: 16px;
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 28px 24px;
   }
-  .prose :global(.phase-row > li) {
+  .prose :global(.order-rules > li) {
     margin: 0;
   }
-  .prose :global(.phase-row h3) {
+  .prose :global(.pair) {
     display: flex;
     align-items: center;
-    gap: 8px;
-    margin: 0 0 4px;
-    font-size: 1.05rem;
+    gap: 6px;
+    margin: 0 0 10px;
   }
-  .prose :global(.phase-row .n) {
-    display: inline-grid;
-    place-items: center;
+  .prose :global(.pair .note) {
+    flex: 0 1 auto;
+    min-width: 4.5em;
+    padding: 8px 12px 9px;
+    font-weight: 700;
+    font-size: 1.2rem;
+    line-height: 1.1;
+    text-align: center;
+    transform: rotate(var(--tilt));
+  }
+  .prose :global(.pair-arrow) {
     flex: none;
-    width: 26px;
-    height: 26px;
-    border-radius: 50%;
-    background: var(--ink);
-    color: var(--board);
-    font-size: 0.85rem;
+    width: 32px;
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
   }
-  .prose :global(.phase-row .blurb) {
-    font-size: 0.875rem;
-    color: var(--ink-soft);
+  .prose :global(.pair-why) {
+    font-size: var(--text-sm);
+    margin: 0;
+  }
+
+  /* [[mistakes]]: coral notes, the mistake in handwriting and the fix below */
+  .prose :global(.mistakes) {
+    gap: 22px 20px;
+  }
+  .prose :global(.mistakes > .note) {
+    margin: 0;
+    padding: 16px 16px 14px;
+    transform: rotate(var(--tilt));
+  }
+  .prose :global(.mistake) {
+    font-weight: 700;
+    font-size: 1.3rem;
+    line-height: 1.15;
     margin: 0 0 8px;
   }
-  .prose :global(.phase-row ul) {
-    list-style: none;
+  .prose :global(.fix) {
+    font-size: var(--text-sm);
     margin: 0;
-    padding: 0;
-    display: grid;
-    gap: 10px;
   }
-  .prose :global(.phase-row ul li) {
-    margin: 0;
-    padding: 0;
-  }
-  .prose :global(.phase-row .note) {
-    padding: 0;
-  }
-  .prose :global(.phase-row .note a) {
-    display: grid;
-    gap: 6px;
-    padding: 10px 12px;
-    text-decoration: none;
-    height: 100%;
-  }
-  .prose :global(.phase-row .q) {
-    font-size: 1.05rem;
-    line-height: 1.2;
-  }
-  .prose :global(.phase-row .g) {
-    font: 700 0.8125rem var(--font-display);
-    border-top: 1.5px solid rgb(26 35 64 / 0.25);
-    padding-top: 5px;
-  }
-  .prose :global(.phase-fig figcaption) {
-    margin-top: 8px;
-    font-size: 0.875rem;
-    color: var(--ink-soft);
-  }
+
   .prose :global(.closing) {
     display: flex;
     flex-wrap: wrap;
@@ -228,14 +281,5 @@ if (frontmatter.wall) {
   }
   .prose :global(.closing .btn:not(.ghost)) {
     color: var(--button-ink);
-  }
-  @media (min-width: 900px) {
-    .has-toc .prose :global(.phase-fig) {
-      /* Five phases do not fit beside the contents list; keep them stacked in pairs. */
-      max-width: none;
-    }
-    .has-toc .prose :global(.phase-row) {
-      grid-template-columns: 1fr 1fr;
-    }
   }
 </style>
