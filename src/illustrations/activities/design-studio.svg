@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 128">
+  <!-- A Crazy 8s sheet, then two refined screen sketches; the winning one starred and dotted -->
+  <g transform="rotate(-4 66 64)">
+    <rect class="i-paper" x="28" y="14" width="80" height="100"/>
+    <path class="i-thin" d="M48 14 V114 M68 14 V114 M88 14 V114 M28 64 H108"/>
+    <path class="i-thin" d="M32 22 h12 v10 h-12 z M32 38 H44 M32 44 H40 M52 22 H64 M52 28 H60 M52 36 h12 v14 h-12 z M74 30 a5 5 0 1 0 0.1 0 M72 42 H84 M92 22 h12 v18 h-12 z M92 46 H102 M32 72 h12 v6 h-12 z M32 84 H44 M32 90 H44 M32 96 H40 M54 74 a5 5 0 1 0 0.1 0 M52 88 h12 v8 h-12 z M72 72 H84 M72 78 h12 v12 h-12 z M92 72 h12 v4 h-12 z M92 82 h12 v4 h-12 z M92 92 h12 v4 h-12 z"/>
+  </g>
+  <g transform="rotate(2 150 62)">
+    <rect class="i-paper" x="118" y="12" width="64" height="100"/>
+    <rect class="i-ink" x="132" y="20" width="36" height="84" rx="5"/>
+    <path class="i-thin" d="M132 30 H168 M138 36 h24 v20 h-24 z M138 36 l24 20 M162 36 l-24 20 M138 64 H162 M138 70 H156 M138 76 H160"/>
+    <rect class="i-soft" x="138" y="84" width="24" height="10" rx="2"/>
+  </g>
+  <g transform="rotate(-2 222 62)">
+    <rect class="i-paper" x="190" y="14" width="64" height="96"/>
+    <rect class="i-ink" x="204" y="22" width="36" height="80" rx="5"/>
+    <path class="i-thin" d="M204 32 H240 M209 38 h11 v11 h-11 z M224 38 h11 v11 h-11 z M209 53 h11 v11 h-11 z M224 53 h11 v11 h-11 z M209 70 H235"/>
+    <rect class="i-note" x="209" y="80" width="26" height="12" rx="2"/>
+  </g>
+  <circle class="i-dot" cx="214.5" cy="43" r="4"/>
+  <circle class="i-dot" cx="229.5" cy="43" r="4"/>
+  <circle class="i-dot" cx="214.5" cy="58" r="4"/>
+  <path class="i-hl" d="M250 6 L254.7 15.6 L265.3 17.1 L257.6 24.6 L259.4 35.1 L250 30.1 L240.6 35.1 L242.4 24.6 L234.7 17.1 L245.3 15.6 Z"/>
+</svg>

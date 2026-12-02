@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 128">
+  <!-- The MVP canvas: personas, journeys, proposal, features, cost and schedule, expected result and metrics -->
+  <rect class="i-paper" x="60" y="8" width="180" height="112" rx="2"/>
+  <rect class="i-hl" x="122" y="10" width="56" height="20"/>
+  <path class="i-ink" d="M120 8 V120 M180 8 V120 M60 64 H120 M180 60 H240 M120 30 H180 M120 98 H180"/>
+  <text class="i-hand" x="150" y="25" font-size="14" text-anchor="middle">MVP</text>
+  <circle class="i-paper" cx="82" cy="30" r="7"/><path class="i-note" d="M71 52 C71 40 93 40 93 52 Z"/>
+  <circle class="i-paper" cx="100" cy="34" r="6"/><path class="i-soft" d="M91 52 C91 43 109 43 109 52 Z"/>
+  <path class="i-ink i-dash" d="M70 104 C80 80 96 100 110 78" style="stroke-width:2"/>
+  <circle class="i-note" cx="70" cy="104" r="4"/><circle class="i-note" cx="110" cy="78" r="4"/>
+  <rect class="i-note" x="128" y="38" width="20" height="18" transform="rotate(-4 138 47)"/>
+  <rect class="i-note" x="153" y="40" width="20" height="18" transform="rotate(3 163 49)"/>
+  <rect class="i-note" x="128" y="66" width="20" height="18" transform="rotate(3 138 75)"/>
+  <rect class="i-note" x="153" y="68" width="20" height="18" transform="rotate(-3 163 77)"/>
+  <text class="i-hand" x="150" y="115" font-size="13" text-anchor="middle">£ · date</text>
+  <circle class="i-paper" cx="210" cy="34" r="15"/><circle class="i-soft" cx="210" cy="34" r="9"/><circle class="i-dot" cx="210" cy="34" r="3"/>
+  <path class="i-ink" d="M194 108 H228"/>
+  <rect class="i-note" x="197" y="92" width="7" height="16"/><rect class="i-note" x="207" y="84" width="7" height="24"/><rect class="i-note" x="217" y="74" width="7" height="34"/>
+</svg>

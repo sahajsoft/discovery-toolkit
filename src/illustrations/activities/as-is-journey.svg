@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 128">
+  <!-- Steps across the top, the emotion line below dipping hard at the pain point -->
+  <rect class="i-note" x="32" y="8" width="38" height="22"/>
+  <rect class="i-note" x="82" y="8" width="38" height="22"/>
+  <rect class="i-note" x="132" y="8" width="38" height="22"/>
+  <rect class="i-note" x="182" y="8" width="38" height="22"/>
+  <rect class="i-note" x="232" y="8" width="38" height="22"/>
+  <path class="i-thin" d="M38 16 H62 M38 22 H56 M88 16 H112 M88 22 H106 M138 16 H162 M138 22 H156 M188 16 H212 M188 22 H206 M238 16 H262 M238 22 H256"/>
+  <path class="i-thin i-dash" d="M51 34 V58 M101 34 V50 M151 34 V64 M201 34 V86 M251 34 V54"/>
+  <path class="i-thin i-dash" d="M28 74 H272"/>
+  <path class="i-ink" d="M51 62 C72 50 82 50 101 52 C122 54 132 68 151 68 C170 68 180 102 201 102 C222 102 232 60 251 56"/>
+  <circle class="i-dot" cx="51" cy="62" r="3.5"/>
+  <circle class="i-pos" cx="101" cy="52" r="7"/>
+  <circle class="i-dot" cx="151" cy="68" r="3.5"/>
+  <circle class="i-dot" cx="251" cy="56" r="3.5"/>
+  <circle class="i-neg" cx="201" cy="102" r="11"/>
+  <text class="i-hand" x="201" y="108" text-anchor="middle" font-size="16">!</text>
+</svg>

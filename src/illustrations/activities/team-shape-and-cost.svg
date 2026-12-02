@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 128">
+  <!-- A small team of people with a price tag hanging from the group -->
+  <path class="i-note" d="M30 112 C30 84 66 84 66 112 Z"/>
+  <circle class="i-paper" cx="48" cy="70" r="12"/>
+  <path class="i-note" d="M66 112 C66 80 106 80 106 112 Z"/>
+  <circle class="i-paper" cx="86" cy="64" r="13"/>
+  <path class="i-soft" d="M104 112 C104 84 140 84 140 112 Z"/>
+  <circle class="i-paper" cx="122" cy="70" r="12"/>
+  <path class="i-note" d="M138 112 C138 80 178 80 178 112 Z"/>
+  <circle class="i-paper" cx="158" cy="64" r="13"/>
+  <path class="i-soft" d="M176 112 C176 86 208 86 208 112 Z"/>
+  <circle class="i-paper" cx="192" cy="73" r="11"/>
+  <path class="i-ink" d="M22 112 H216"/>
+  <path class="i-thin" d="M196 62 C200 40 212 30 226 34"/>
+  <path class="i-paper" d="M222 24 L262 24 L276 44 L262 64 L222 64 Z" transform="rotate(14 248 44)"/>
+  <circle class="i-paper" cx="230" cy="40" r="3" transform="rotate(14 248 44)"/>
+  <text class="i-hand" x="252" y="53" text-anchor="middle" font-size="22" transform="rotate(14 248 44)">£</text>
+</svg>

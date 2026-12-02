@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 128">
+  <!-- The Lean Canvas in miniature: tall Problem, UVP and Customer columns, metrics and channels tucked between, costs and revenue along the bottom -->
+  <rect class="i-paper" x="40" y="8" width="220" height="112" rx="2"/>
+  <rect class="i-soft" x="128" y="8" width="44" height="76"/>
+  <path class="i-ink" d="M40 84 H260 M84 8 V84 M128 8 V84 M172 8 V84 M216 8 V84 M84 46 H128 M172 46 H216 M150 84 V120"/>
+  <path class="i-thin i-dash" d="M44 58 H80 M132 58 H168 M220 58 H256"/>
+  <rect class="i-note" x="48" y="16" width="26" height="22" transform="rotate(-4 61 27)"/>
+  <rect class="i-note" x="226" y="16" width="26" height="22" transform="rotate(3 239 27)"/>
+  <rect class="i-hl" x="134" y="18" width="32" height="26" rx="2" transform="rotate(-3 150 31)"/>
+  <path class="i-thin" d="M138 27 H162 M138 34 H156"/>
+  <path class="i-thin" d="M90 20 H120 M90 28 H114 M90 36 H118 M178 20 H208 M178 28 H202"/>
+  <path class="i-ink" d="M92 74 L100 66 L107 70 L118 58" style="stroke-width:2"/>
+  <path class="i-ink" d="M180 66 H204 M198 61 L205 66 L198 71" style="stroke-width:2"/>
+  <path class="i-thin" d="M46 68 H76 M134 68 H160 M222 68 H252"/>
+  <text class="i-hand" x="95" y="108" text-anchor="middle" font-size="14">costs</text>
+  <text class="i-hand" x="205" y="108" text-anchor="middle" font-size="14">revenue</text>
+</svg>

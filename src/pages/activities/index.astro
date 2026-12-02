@@ -1,0 +1,283 @@
+---
+import Base from '../../layouts/Base.astro';
+import ActivityCard from '../../components/ActivityCard.astro';
+import { data, AREA_META, AREA_ORDER } from '../../lib/data';
+import { url } from '../../lib/url';
+import Icon from '../../components/Icon.astro';
+
+const d = await data();
+const outcomesByArea = AREA_ORDER.map((area) => ({
+  area,
+  outcomes: d.outcomes.filter((o) => o.data.area === area).sort((a, b) => a.data.title.localeCompare(b.data.title)),
+}));
+---
+
+<Base title="Activities" description="Every discovery activity, grouped by what it helps you do." section="activities">
+  <section class="wrap intro">
+    <h1>Activities</h1>
+    <p class="lede">
+      {d.activities.length} workshop activities, grouped by the question each one helps you answer. Filter by what you
+      want to leave the room with, or by how much time you have.
+    </p>
+  </section>
+
+  <form class="wrap filters no-print" id="filters" aria-label="Filter activities" onsubmit="return false">
+    <fieldset class="chips">
+      <legend>I want to</legend>
+      <label class="chip all"><input type="radio" name="group" value="" checked /> <span>See everything</span></label>
+      {
+        d.groups.map((g) => (
+          <label class={`chip c-${g.data.color}`}>
+            <input type="radio" name="group" value={g.id} /> <span><Icon name={g.data.icon} /> {g.data.title[0].toLowerCase() + g.data.title.slice(1)}</span>
+          </label>
+        ))
+      }
+    </fieldset>
+    <div class="row">
+      <label class="field">
+        <span>Leaves me with</span>
+        <select name="outcome">
+          <option value="">Any outcome</option>
+          {
+            outcomesByArea.map(({ area, outcomes }) => (
+              <optgroup label={AREA_META[area].title}>
+                {outcomes.map((o) => (
+                  <option value={o.id}>{o.data.title}</option>
+                ))}
+              </optgroup>
+            ))
+          }
+        </select>
+      </label>
+      <label class="field">
+        <span>Fits in</span>
+        <select name="time">
+          <option value="">Any length</option>
+          <option value="30">30 minutes</option>
+          <option value="60">An hour</option>
+          <option value="120">Two hours</option>
+        </select>
+      </label>
+      <label class="field">
+        <span>Facilitation</span>
+        <select name="difficulty">
+          <option value="">Any</option>
+          <option value="easy">Easy to run</option>
+          <option value="medium">Up to some practice</option>
+        </select>
+      </label>
+      <label class="field grow">
+        <span>Search</span>
+        <input type="search" name="q" placeholder="e.g. journey, risk, canvas" />
+      </label>
+    </div>
+    <p class="count" aria-live="polite" id="count"></p>
+  </form>
+
+  <div class="wrap groups">
+    {
+      d.groups.map((g) => {
+        const list = d.activitiesIn(g.id);
+        return (
+          <section class={`group c-${g.data.color}`} data-group-section={g.id}>
+            <header class="group-head">
+              <p class="q note hand"><Icon name={g.data.icon} /> {g.data.question}</p>
+              <div>
+                <h2>{g.data.title}</h2>
+                <a href={url(`/groups/${g.id}`)}>How to choose between these</a>
+              </div>
+            </header>
+            <div class="cards">
+              {list.map((a) => (
+                <ActivityCard activity={a} hideGroup />
+              ))}
+            </div>
+          </section>
+        );
+      })
+    }
+    <p class="empty" id="empty" hidden>
+      Nothing matches those filters. Try a longer time or a different outcome, or
+      <button type="button" class="linkish" id="reset">clear the filters</button>.
+    </p>
+  </div>
+</Base>
+
+<script>
+  const form = document.getElementById('filters') as HTMLFormElement;
+  const count = document.getElementById('count')!;
+  const empty = document.getElementById('empty')!;
+  const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-search]'));
+  const sections = Array.from(document.querySelectorAll<HTMLElement>('[data-group-section]'));
+
+  // Pick up ?outcome=… or ?group=… so other pages can link to a filtered view.
+  const params = new URLSearchParams(location.search);
+  for (const [k, v] of params) {
+    const el = form.elements.namedItem(k);
+    if (el instanceof RadioNodeList) el.value = v;
+    else if (el instanceof HTMLSelectElement || el instanceof HTMLInputElement) el.value = v;
+  }
+
+  function apply() {
+    const f = new FormData(form);
+    const group = String(f.get('group') || '');
+    const outcome = String(f.get('outcome') || '');
+    const time = Number(f.get('time') || 0);
+    const diff = String(f.get('difficulty') || '');
+    const q = String(f.get('q') || '').trim().toLowerCase();
+    let shown = 0;
+    for (const c of cards) {
+      const ok =
+        (!group || c.dataset.group === group) &&
+        (!outcome || (c.dataset.outcomes || '').split(' ').includes(outcome)) &&
+        (!time || Number(c.dataset.duration) <= time) &&
+        (!diff || (diff === 'easy' ? c.dataset.difficulty === 'easy' : c.dataset.difficulty !== 'hard')) &&
+        (!q || (c.dataset.search || '').includes(q));
+      c.hidden = !ok;
+      if (ok) shown++;
+    }
+    for (const s of sections) s.hidden = !s.querySelector('[data-search]:not([hidden])');
+    const filtered = group || outcome || time || diff || q;
+    count.textContent = filtered ? `Showing ${shown} of ${cards.length} activities` : '';
+    empty.hidden = shown > 0;
+  }
+  form.addEventListener('input', apply);
+  document.getElementById('reset')!.addEventListener('click', () => {
+    form.reset();
+    apply();
+  });
+  apply();
+</script>
+
+<style>
+  .intro {
+    padding-block: 48px 24px;
+  }
+  .filters {
+    display: grid;
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  .chips {
+    border: 0;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .chips legend {
+    font: 700 1rem var(--font-display);
+    margin-bottom: 10px;
+    padding: 0;
+  }
+  .chip {
+    position: relative;
+    cursor: pointer;
+  }
+  .chip input {
+    position: absolute;
+    opacity: 0;
+  }
+  .chip span {
+    display: inline-block;
+    padding: 6px 12px;
+    border-radius: 2px 2px 2px 8px;
+    background: color-mix(in srgb, var(--note, var(--slate)) 40%, var(--paper));
+    font-weight: 600;
+    font-size: 0.93rem;
+    border: 1.5px solid transparent;
+  }
+  .chip.all span {
+    background: var(--paper);
+    border-color: var(--rule);
+  }
+  .chip input:checked + span {
+    background: var(--note, var(--highlight));
+    border-color: var(--ink);
+    box-shadow: 2px 2px 0 var(--ink);
+  }
+  .chip input:focus-visible + span {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
+  }
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .field {
+    display: grid;
+    gap: 4px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    min-width: 160px;
+  }
+  .field.grow {
+    flex: 1;
+  }
+  .field select,
+  .field input {
+    font: inherit;
+    font-weight: 400;
+    font-size: 1rem;
+    padding: 9px 10px;
+    border: 1.5px solid var(--rule);
+    border-radius: var(--radius);
+    background: var(--paper);
+    color: var(--ink);
+  }
+  .count {
+    margin: 0;
+    font-weight: 600;
+    min-height: 1.6em;
+  }
+  .group {
+    padding-block: 28px;
+    border-top: 1px dashed var(--rule);
+  }
+  .group-head {
+    display: flex;
+    gap: 22px;
+    align-items: center;
+    margin-bottom: 20px;
+  }
+  .group-head h2 {
+    margin-bottom: 0.15em;
+  }
+  .q {
+    width: 190px;
+    flex: none;
+    font-size: 1.05rem;
+    line-height: 1.25;
+    transform: rotate(-2deg);
+    margin: 0;
+  }
+  @media (max-width: 640px) {
+    .group-head {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+    .q {
+      width: auto;
+    }
+  }
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 16px;
+  }
+  .empty {
+    padding: 40px 0;
+    font-size: 1.1rem;
+  }
+  .linkish {
+    font: inherit;
+    background: none;
+    border: 0;
+    padding: 0;
+    text-decoration: underline;
+    cursor: pointer;
+    color: inherit;
+  }
+</style>

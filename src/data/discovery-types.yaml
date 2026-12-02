@@ -1,0 +1,129 @@
+# Kinds of discovery offered as starting points in the plan builder.
+# `order` sets the position in the list (1 is the default choice).
+# `suggested_days` is the typical length (1, 3, 5 or 10) the builder starts from.
+# `essential` outcomes are ticked for every plan of this kind and marked
+# "must have"; keep them to what fits in `suggested_days`. `helpful` outcomes are
+# shown as "worth adding" but left unticked. Ids must match files in src/content/outcomes/.
+
+- id: new-product
+  order: 1
+  suggested_days: 5
+  title: A brand-new product
+  description: Nothing exists yet. You need a shared vision, a clear MVP and a plan to build it.
+  examples:
+    - A new customer-facing app
+    - A new internal tool replacing spreadsheets
+    - A new line of business
+  essential:
+    - shared-scope
+    - product-vision
+    - product-boundaries
+    - business-goals
+    - personas
+    - feature-list
+    - prioritised-features
+    - mvp-definition
+    - discovery-playback
+  helpful:
+    - release-plan
+    - risk-register
+    - stakeholder-map
+    - success-metrics
+    - trade-off-priorities
+    - to-be-journey
+    - cross-functional-requirements
+    - to-be-architecture
+    - estimates
+    - team-and-cost-model
+
+- id: new-initiative
+  order: 2
+  suggested_days: 5
+  title: A big change to an existing product
+  description: The product exists and has users. You are adding a major capability or reshaping a part of it.
+  examples:
+    - Adding subscriptions to an online store
+    - A self-service portal for an existing service
+    - Redesigning the onboarding flow
+  essential:
+    - shared-scope
+    - business-goals
+    - success-metrics
+    - trade-off-priorities
+    - as-is-journey
+    - to-be-journey
+    - user-story-map
+    - mvp-definition
+    - discovery-playback
+  helpful:
+    - release-plan
+    - research-insights
+    - personas
+    - as-is-architecture
+    - cross-functional-requirements
+    - estimates
+    - riskiest-assumptions
+    - risk-register
+
+- id: modernisation
+  order: 3
+  suggested_days: 10
+  title: Modernising an existing system
+  description: A system works but holds the business back. You need to understand it, agree a target and plan a safe route there.
+  examples:
+    - Breaking up a monolith
+    - Moving from a data centre to the cloud
+    - Replacing an end-of-life platform
+  essential:
+    - shared-scope
+    - stakeholder-map
+    - business-goals
+    - trade-off-priorities
+    - as-is-architecture
+    - tech-health-assessment
+    - to-be-architecture
+    - cross-functional-requirements
+    - architecture-decisions
+    - milestone-plan
+    - risk-register
+    - discovery-playback
+  helpful:
+    - roles-and-responsibilities
+    - domain-model
+    - as-is-journey
+    - success-metrics
+    - path-to-production-plan
+    - estimates
+    - team-and-cost-model
+
+- id: platform
+  order: 4
+  suggested_days: 10
+  title: A technical or data platform
+  description: The users are other teams. You are building a platform, an API, or data foundations that products will build on.
+  examples:
+    - An internal developer platform
+    - A customer data platform
+    - A payments or identity service used by many teams
+  essential:
+    - shared-scope
+    - stakeholder-map
+    - business-goals
+    - success-metrics
+    - personas
+    - as-is-architecture
+    - to-be-architecture
+    - cross-functional-requirements
+    - architecture-decisions
+    - path-to-production-plan
+    - milestone-plan
+    - discovery-playback
+  helpful:
+    - roles-and-responsibilities
+    - trade-off-priorities
+    - domain-model
+    - tech-health-assessment
+    - prioritised-features
+    - riskiest-assumptions
+    - risk-register
+    - team-and-cost-model

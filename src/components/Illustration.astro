@@ -1,0 +1,10 @@
+---
+// Shows a card's hand-drawn illustration (from src/illustrations/) on a
+// tinted panel. Colour comes from the nearest .c-<colour> class.
+interface Props {
+  svg: string;
+}
+const { svg } = Astro.props;
+---
+
+<div class="ill" set:html={svg} />

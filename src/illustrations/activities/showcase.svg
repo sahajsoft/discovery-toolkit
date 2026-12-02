@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 128">
+  <!-- A presenter walking the wall of outputs for an audience -->
+  <rect class="i-soft" x="104" y="8" width="170" height="74" rx="3"/>
+  <rect class="i-paper" x="112" y="16" width="44" height="30" transform="rotate(-2 134 31)"/>
+  <path class="i-thin" d="M118 24 H150 M118 30 H146 M118 36 H140"/>
+  <rect class="i-note" x="164" y="16" width="20" height="18"/>
+  <rect class="i-note" x="188" y="16" width="20" height="18"/>
+  <rect class="i-note" x="164" y="38" width="20" height="18"/>
+  <rect class="i-paper" x="216" y="14" width="50" height="40" transform="rotate(2 241 34)"/>
+  <path class="i-ink" d="M216 30 H266 M241 14 V54" style="stroke-width:1.5"/>
+  <rect class="i-paper" x="114" y="54" width="40" height="22"/>
+  <path class="i-thin" d="M120 62 H148 M120 68 H140"/>
+  <path class="i-ink" d="M190 66 L262 66 M254 61 L263 66 L254 71" style="stroke-width:2"/>
+  <circle class="i-paper" cx="74" cy="34" r="10"/>
+  <path class="i-note" d="M60 88 L62 50 C64 44 84 44 86 50 L88 88 Z"/>
+  <path class="i-ink" d="M84 54 L112 38"/>
+  <path class="i-ink" d="M64 88 V108 M84 88 V108"/>
+  <circle class="i-paper" cx="120" cy="100" r="9"/>
+  <path class="i-paper" d="M104 122 C104 108 136 108 136 122 Z"/>
+  <circle class="i-paper" cx="160" cy="100" r="9"/>
+  <path class="i-paper" d="M144 122 C144 108 176 108 176 122 Z"/>
+  <circle class="i-paper" cx="200" cy="100" r="9"/>
+  <path class="i-paper" d="M184 122 C184 108 216 108 216 122 Z"/>
+</svg>

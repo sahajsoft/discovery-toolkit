@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 128">
+  <!-- A health scorecard: a pulse line, then each area rated green, amber or red with a trend -->
+  <path class="i-ink" d="M22 66 H44 L52 48 L62 86 L70 58 L76 66 H92"/>
+  <rect class="i-paper" x="96" y="14" width="114" height="106" rx="4"/>
+  <rect class="i-note" x="132" y="7" width="42" height="14" rx="3"/>
+  <path class="i-thin" d="M106 38 H150 M106 60 H146 M106 82 H152 M106 104 H142"/>
+  <circle class="i-pos" cx="166" cy="38" r="7"/>
+  <circle class="i-hl" cx="166" cy="60" r="7"/>
+  <circle class="i-ink" cx="166" cy="60" r="7"/>
+  <circle class="i-neg" cx="166" cy="82" r="7"/>
+  <circle class="i-hl" cx="166" cy="104" r="7"/>
+  <circle class="i-ink" cx="166" cy="104" r="7"/>
+  <path class="i-ink" d="M184 44 L196 32 M190 32 H196 V38" style="stroke-width:2"/>
+  <path class="i-ink" d="M183 60 H197 M192 55 L197 60 L192 65" style="stroke-width:2"/>
+  <path class="i-ink" d="M184 76 L196 88 M196 82 V88 H190" style="stroke-width:2"/>
+  <path class="i-ink" d="M184 110 L196 98 M190 98 H196 V104" style="stroke-width:2"/>
+  <circle class="i-paper" cx="242" cy="42" r="18"/>
+  <path class="i-ink" d="M255 55 L270 72"/>
+  <path class="i-thin" d="M236 36 L230 42 L236 48 M248 36 L254 42 L248 48 M244 34 L240 50"/>
+</svg>

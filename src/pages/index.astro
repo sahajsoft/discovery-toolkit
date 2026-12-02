@@ -1,0 +1,447 @@
+---
+import Base from '../layouts/Base.astro';
+import { data, PHASES, AREA_META, AREA_ORDER } from '../lib/data';
+import { url } from '../lib/url';
+import Icon from '../components/Icon.astro';
+
+const d = await data();
+const phases = PHASES.map((p) => ({
+  ...p,
+  groups: p.groups.map((id) => d.groupById.get(id)!).filter(Boolean),
+}));
+const featuredPlans = d.plans.slice(0, 3);
+const everyDay = d.everyDayGroups.map((g) => ({ g, acts: d.activitiesIn(g.id) }));
+---
+
+<Base title="Discovery Toolkit">
+  <section class="hero">
+    <div class="wrap hero-text">
+      <h1>Plan a discovery workshop you can actually run.</h1>
+      <p class="lede">
+        Which activity gets you which outcome, what order to run them in, and what the team should walk out with. Written
+        for people running their first discovery, and useful long after.
+      </p>
+      <div class="ctas">
+        <a class="btn" href={url('/planner')}>Build a plan</a>
+        <a class="btn ghost" href={url('/guide')}>How discovery works</a>
+      </div>
+    </div>
+
+    <div class="wall-scroll">
+      <ol class="wall" aria-label="The flow of a discovery, phase by phase">
+        {
+          phases.map((p, pi) => (
+            <li class="phase" style={`--pi:${pi}`}>
+              <h2 class="phase-title">
+                <span class="phase-n">{pi + 1}</span>
+                {p.title}
+              </h2>
+              <p class="phase-blurb">{p.blurb}</p>
+              <ul class="stickies">
+                {p.groups.map((g, gi) => (
+                  <li class={`c-${g.data.color}`} style={`--i:${pi * 2 + gi}; --tilt:${[-2.5, 1.8, -1, 2.6, -1.8][(pi + gi) % 5]}deg`}>
+                    <a class="sticky note" href={url(`/groups/${g.id}`)}>
+                      <span class="sticky-icon"><Icon name={g.data.icon} /></span>
+                      <span class="sticky-q hand">{g.data.question}</span>
+                      <span class="sticky-g">{g.data.title}</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+    <p class="wrap wall-hint muted">
+      A discovery moves left to right. Each note is a group of activities that answers one question.
+    </p>
+    {
+      everyDay.map(({ g, acts }) => (
+        <div class={`wrap daily c-${g.data.color}`}>
+          <a class="daily-head" href={url(`/groups/${g.id}`)}>
+            <Icon name={g.data.icon} />
+            <span>
+              <strong>Every day: {g.data.title.toLowerCase()}</strong>
+              <span class="hand">{g.data.question}</span>
+            </span>
+          </a>
+          <ol class="daily-steps">
+            {acts.map((a) => (
+              <li>
+                <a href={url(`/activities/${a.id}`)}>{a.data.title}</a>
+              </li>
+            ))}
+          </ol>
+        </div>
+      ))
+    }
+  </section>
+
+  <section class="wrap section paths">
+    <h2 class="visually-hidden">Where to start</h2>
+    <a class="path" href={url('/guide')}>
+      <span class="path-who hand">Never run one before?</span>
+      <strong>Read how discovery works</strong>
+      <span class="muted">A ten-minute guide to what discovery is for, how to plan one, and how to choose and order the activities.</span>
+    </a>
+    <a class="path" href={url('/outcomes')}>
+      <span class="path-who hand">Know what you need?</span>
+      <strong>Start from the outcome</strong>
+      <span class="muted">Pick the artifact you need, a story map, a target architecture, a release plan, and see which activities produce it.</span>
+    </a>
+    <a class="path" href={url('/planner')}>
+      <span class="path-who hand">Running one soon?</span>
+      <strong>Build your agenda</strong>
+      <span class="muted">Answer three questions and get a day-by-day plan you can share, print or paste into a doc.</span>
+    </a>
+  </section>
+
+  <section class="wrap section six">
+    <div class="six-intro">
+      <h2>Every discovery answers six questions</h2>
+      <p class="muted">
+        You are done when the team can answer all six with confidence, and has the artifacts to prove it. Not every
+        discovery needs every artifact, but every one needs an answer.
+      </p>
+    </div>
+    <ul class="questions">
+      {
+        AREA_ORDER.map((area) => {
+          const outs = d.outcomes.filter((o) => o.data.area === area);
+          return (
+            <li>
+              <a href={url(`/outcomes#${area}`)} class="q-word">
+                <span class="q-icon"><Icon name={AREA_META[area].icon} /></span>
+                {AREA_META[area].title}
+              </a>
+              <p class="q-q">{AREA_META[area].question}</p>
+              <p class="q-outs muted">{outs.map((o) => o.data.title).join(' · ')}</p>
+            </li>
+          );
+        })
+      }
+    </ul>
+  </section>
+
+  <section class="wrap section plans">
+    <div class="plans-head">
+      <h2>Or start from a proven plan</h2>
+      <a href={url('/plans')}>All sample plans</a>
+    </div>
+    <ul class="plan-list">
+      {
+        featuredPlans.map((p) => (
+          <li>
+            <a href={url(`/plans/${p.id}`)}>
+              <span class="hand plan-len">{p.data.length}</span>
+              <strong>{p.data.title}</strong>
+              <span class="muted">{p.data.summary}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+</Base>
+
+<style>
+  .hero {
+    padding-top: clamp(32px, 5vw, 56px);
+  }
+  .hero-text h1 {
+    max-width: 17ch;
+    font-size: clamp(2.4rem, 5.6vw, 3.9rem);
+    line-height: 1.04;
+  }
+  .ctas {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 28px;
+  }
+
+  /* The wall: five phases left to right, each with its sticky notes. */
+  .wall-scroll {
+    overflow-x: auto;
+    padding: 40px 0 16px;
+    scrollbar-width: thin;
+  }
+  .wall {
+    list-style: none;
+    margin: 0 auto;
+    padding: 0 var(--gutter);
+    display: grid;
+    grid-template-columns: repeat(5, minmax(190px, 1fr));
+    gap: 18px;
+    max-width: calc(var(--page) + 120px);
+    min-width: 1040px;
+    position: relative;
+  }
+  /* A hand-drawn arrow running behind the phases */
+  .wall::before {
+    content: '';
+    position: absolute;
+    left: var(--gutter);
+    right: var(--gutter);
+    top: 15px;
+    height: 2px;
+    background: repeating-linear-gradient(90deg, var(--ink-faint) 0 10px, transparent 10px 18px);
+  }
+  .phase {
+    position: relative;
+  }
+  .phase-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 1.2rem;
+    background: var(--board);
+    padding-right: 10px;
+    position: relative;
+  }
+  .phase-n {
+    display: inline-grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: var(--ink);
+    color: var(--board);
+    font-size: 0.95rem;
+  }
+  .phase-blurb {
+    font-size: 0.92rem;
+    color: var(--ink-soft);
+    min-height: 3em;
+    margin-bottom: 14px;
+  }
+  .stickies {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 16px;
+  }
+  .stickies li {
+    transform: rotate(var(--tilt));
+    animation: stick 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.25) both;
+    animation-delay: calc(var(--i) * 70ms + 150ms);
+  }
+  @keyframes stick {
+    from {
+      opacity: 0;
+      transform: translateY(-14px) rotate(calc(var(--tilt) * 3)) scale(1.04);
+    }
+  }
+  .sticky {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 14px;
+    min-height: 168px;
+    padding: 16px 16px 14px;
+    text-decoration: none;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .sticky:hover,
+  .sticky:focus-visible {
+    transform: translateY(-3px) rotate(calc(var(--tilt) * -0.5));
+    box-shadow: var(--shadow-lift);
+    text-decoration: none;
+  }
+  .sticky-icon {
+    font-size: 1.5rem;
+    line-height: 1;
+    opacity: 0.85;
+    margin-bottom: -6px;
+  }
+  .sticky-q {
+    font-size: 1.32rem;
+    line-height: 1.2;
+  }
+  .sticky-g {
+    font: 700 0.9rem var(--font-display);
+    border-top: 1.5px solid rgb(26 35 64 / 0.25);
+    padding-top: 8px;
+  }
+  .wall-hint {
+    font-size: 0.9rem;
+    margin-top: 4px;
+  }
+  .daily {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px 28px;
+    margin-top: 22px;
+    padding-block: 16px;
+    border-top: 2px dashed color-mix(in srgb, var(--note) 70%, var(--rule));
+    border-bottom: 2px dashed color-mix(in srgb, var(--note) 70%, var(--rule));
+  }
+  .daily-head {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    text-decoration: none;
+  }
+  .daily-head > :global(.icon) {
+    font-size: 1.4rem;
+    padding: 8px;
+    width: 2.4rem;
+    height: 2.4rem;
+    border-radius: 50%;
+    background: var(--note);
+    color: var(--sticky-ink);
+  }
+  .daily-head > span {
+    display: grid;
+  }
+  .daily-head .hand {
+    font-size: 1.05rem;
+    color: var(--ink-soft);
+  }
+  .daily-steps {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .daily-steps li a {
+    display: inline-block;
+    padding: 6px 12px;
+    background: color-mix(in srgb, var(--note) 45%, var(--paper));
+    border-radius: 2px 2px 2px 8px;
+    font-weight: 600;
+    font-size: 0.93rem;
+    text-decoration: none;
+  }
+  .daily-steps li a:hover {
+    background: var(--note);
+  }
+
+  .paths {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+  }
+  @media (max-width: 860px) {
+    .paths {
+      grid-template-columns: 1fr;
+    }
+  }
+  .path {
+    display: grid;
+    gap: 6px;
+    align-content: start;
+    padding: 22px;
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    text-decoration: none;
+  }
+  .path:hover {
+    box-shadow: 5px 5px 0 var(--highlight);
+    border-color: var(--ink);
+    text-decoration: none;
+  }
+  .path-who {
+    font-size: 1.15rem;
+  }
+  .path strong {
+    font: 700 1.3rem var(--font-display);
+  }
+
+  .six {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    gap: 40px;
+  }
+  @media (max-width: 860px) {
+    .six {
+      grid-template-columns: 1fr;
+    }
+  }
+  .questions {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 28px 32px;
+  }
+  @media (max-width: 560px) {
+    .questions {
+      grid-template-columns: 1fr;
+    }
+  }
+  .q-icon {
+    display: inline-grid;
+    place-items: center;
+    width: 1.35em;
+    height: 1.35em;
+    font-size: 0.55em;
+    border-radius: 50%;
+    background: var(--highlight);
+    color: var(--sticky-ink);
+    vertical-align: 0.35em;
+    margin-right: 0.15em;
+  }
+  .q-word {
+    font: 600 2.4rem/1 var(--font-display);
+    letter-spacing: -0.02em;
+    text-decoration: none;
+  }
+  .q-word:hover {
+    background: linear-gradient(transparent 55%, var(--highlight) 55%, var(--highlight) 92%, transparent 92%);
+  }
+  .q-q {
+    margin: 6px 0 4px;
+    font-weight: 600;
+  }
+  .q-outs {
+    font-size: 0.88rem;
+    margin: 0;
+  }
+
+  .plans-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .plan-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 18px;
+  }
+  .plan-list a {
+    display: grid;
+    gap: 6px;
+    height: 100%;
+    align-content: start;
+    padding: 20px;
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    text-decoration: none;
+  }
+  .plan-list a:hover {
+    box-shadow: var(--shadow-note);
+  }
+  .plan-list strong {
+    font: 700 1.2rem var(--font-display);
+  }
+  .plan-len {
+    justify-self: start;
+    background: var(--highlight);
+    color: var(--sticky-ink);
+    padding: 0 6px;
+  }
+</style>

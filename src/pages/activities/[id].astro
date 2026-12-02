@@ -1,0 +1,455 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import TemplateBoard from '../../components/TemplateBoard.astro';
+import ResourceList from '../../components/ResourceList.astro';
+import { data, formatMinutes, PEOPLE_LABEL, DIFFICULTY_LABEL, type Activity } from '../../lib/data';
+import { url } from '../../lib/url';
+import Icon from '../../components/Icon.astro';
+import { UI_ICONS } from '../../lib/icons';
+import Illustration from '../../components/Illustration.astro';
+import { activityArt } from '../../lib/illustrations';
+
+export async function getStaticPaths() {
+  const d = await data();
+  return d.activities.map((activity) => ({ params: { id: activity.id }, props: { activity } }));
+}
+
+const { activity } = Astro.props as { activity: Activity };
+const d = await data();
+const a = activity.data;
+const group = d.groupById.get(a.group.id)!;
+const { Content } = await render(activity);
+const art = activityArt(activity.id);
+const TOOL_ICON = { miro: 'square-dashed-mouse-pointer', mural: 'square-dashed-mouse-pointer', figjam: 'square-dashed-mouse-pointer', pdf: 'file-down', web: 'external-link' } as const;
+const RITUAL_WHEN = {
+  'first-day-start': ', to open day one',
+  'day-start': ', at the start of every day after the first',
+  'mid-day': ', after lunch or mid-session',
+  'day-end': ', at the end of every day',
+} as const;
+
+const produces = a.produces.map((p) => d.outcomeById.get(p.id)!).filter(Boolean);
+const needs = a.needs.map((n) => d.activityById.get(n.id)!).filter(Boolean);
+const neededBy = d.neededBy(activity.id);
+const alternatives = a.alternatives
+  .map((alt) => ({ activity: d.activityById.get(alt.activity.id)!, when: alt.when }))
+  .filter((x) => x.activity);
+// Activities that name this one as their alternative, but which this page does not already list.
+const mentionedBy = d
+  .alternativeOf(activity.id)
+  .filter((x) => !alternatives.some((alt) => alt.activity.id === x.id));
+const resources = d.resourcesFor({ activity: activity.id });
+
+const ordered = d.activities.filter((x) => !x.data.ritual);
+const idx = ordered.findIndex((x) => x.id === activity.id);
+const next = idx >= 0 ? ordered[idx + 1] : undefined;
+const prev = idx > 0 ? ordered[idx - 1] : undefined;
+---
+
+<Base title={a.title} description={a.summary} section="activities">
+  <article class={`c-${group.data.color}`}>
+    <header class="head">
+      <div class="wrap head-grid">
+        <div class="head-main">
+        <p class="crumbs">
+          <a href={url('/activities')}>Activities</a>
+          <span aria-hidden="true">/</span>
+          <a class="tag icon-tag" href={url(`/groups/${group.id}`)}><Icon name={group.data.icon} /> {group.data.title}</a>
+        </p>
+        <h1>{a.title}</h1>
+        <p class="lede">{a.summary}</p>
+        {a.also_known_as.length > 0 && <p class="aka muted">Also called {a.also_known_as.join(', ')}.</p>}
+
+        <dl class="facts">
+          <div>
+            <dt><Icon name={UI_ICONS.time} /> Time</dt>
+            <dd>{formatMinutes(a.duration)}{a.prework && ' each, before the workshop'}{a.ritual && RITUAL_WHEN[a.ritual]}</dd>
+          </div>
+          <div>
+            <dt><Icon name={UI_ICONS.difficulty} /> Facilitation</dt>
+            <dd>{DIFFICULTY_LABEL[a.difficulty]}</dd>
+          </div>
+          <div>
+            <dt><Icon name={UI_ICONS.people} /> Who joins</dt>
+            <dd>{a.people.map((p) => PEOPLE_LABEL[p]).join(', ')}</dd>
+          </div>
+          {
+            produces.length > 0 && (
+              <div>
+                <dt><Icon name={UI_ICONS.produces} /> Leaves you with</dt>
+                <dd>
+                  {produces.map((o, i) => (
+                    <>
+                      {i > 0 && ', '}
+                      <a href={url(`/outcomes/${o.id}`)}>{o.data.title}</a>
+                    </>
+                  ))}
+                </dd>
+              </div>
+            )
+          }
+        </dl>
+        {
+          a.lean_inception && (
+            <p class="li note hand">
+              <Icon name={UI_ICONS.leanInception} /> Lean Inception activity {String(a.lean_inception).padStart(2, '0')}
+            </p>
+          )
+        }
+        </div>
+        {art && <div class="head-art"><Illustration svg={art} /></div>}
+      </div>
+    </header>
+
+    <div class="wrap layout">
+      <div class="main">
+        <div class="prose">
+          <Content />
+        </div>
+
+        {
+          a.template && (
+            <section class="template">
+              <h2>The template</h2>
+              <p class="muted">Draw this on the wall or a digital whiteboard before the session starts, or print it.</p>
+              <TemplateBoard template={a.template} color={group.data.color} />
+              <div class="tpl-actions">
+                <a class="btn" href={url(`/activities/${activity.id}/template`)}>
+                  <Icon name="printer" /> Print it on A3
+                </a>
+                {a.template.downloads.map((dl) => (
+                  <a class="btn ghost" href={dl.url} rel="noopener">
+                    <Icon name={TOOL_ICON[dl.tool]} /> {dl.label}
+                  </a>
+                ))}
+              </div>
+              {a.template.source && (
+                <p class="tpl-source">
+                  Template from{' '}
+                  {a.template.source.url ? <a href={a.template.source.url}>{a.template.source.name}</a> : <cite>{a.template.source.name}</cite>}
+                  {a.template.source.author && <> by {a.template.source.author}</>}.
+                </p>
+              )}
+            </section>
+          )
+        }
+      </div>
+
+      <aside class="side">
+        <section class="side-block use">
+          <h2><Icon name={UI_ICONS.useWhen} /> Use it when</h2>
+          <ul>{a.use_when.map((x) => <li>{x}</li>)}</ul>
+          {
+            a.skip_when.length > 0 && (
+              <>
+                <h3><Icon name={UI_ICONS.skipWhen} /> Skip it when</h3>
+                <ul class="skip">{a.skip_when.map((x) => <li>{x}</li>)}</ul>
+              </>
+            )
+          }
+        </section>
+
+        {
+          (alternatives.length > 0 || mentionedBy.length > 0) && (
+            <section class="side-block">
+              <h2><Icon name={UI_ICONS.alternatives} /> Or try instead</h2>
+              <ul class="alts">
+                {alternatives.map((alt) => (
+                  <li>
+                    <a href={url(`/activities/${alt.activity.id}`)}>{alt.activity.data.title}</a>
+                    <span>{alt.when}</span>
+                  </li>
+                ))}
+                {mentionedBy.map((x) => (
+                  <li>
+                    <a href={url(`/activities/${x.id}`)}>{x.data.title}</a>
+                    <span>{x.data.summary}</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )
+        }
+
+        {
+          (needs.length > 0 || neededBy.length > 0) && (
+            <section class="side-block">
+              <h2><Icon name={UI_ICONS.order} /> Order</h2>
+              {needs.length > 0 && (
+                <p>
+                  Run this after{' '}
+                  {needs.map((n, i) => (
+                    <>
+                      {i > 0 && ' and '}
+                      <a href={url(`/activities/${n.id}`)}>{n.data.title}</a>
+                    </>
+                  ))}
+                  , because it works on that activity's output.
+                </p>
+              )}
+              {neededBy.length > 0 && (
+                <p>
+                  {neededBy.map((n, i) => (
+                    <>
+                      {i > 0 && ' and '}
+                      <a href={url(`/activities/${n.id}`)}>{n.data.title}</a>
+                    </>
+                  ))}{' '}
+                  builds on what this produces, so run this first.
+                </p>
+              )}
+            </section>
+          )
+        }
+
+        {
+          a.materials.length > 0 && (
+            <section class="side-block">
+              <h2><Icon name={UI_ICONS.materials} /> You will need</h2>
+              <ul>{a.materials.map((m) => <li>{m}</li>)}</ul>
+            </section>
+          )
+        }
+
+        {
+          a.origin && (
+            <section class="side-block">
+              <h2><Icon name={UI_ICONS.origin} /> Where it comes from</h2>
+              <p>{a.origin}</p>
+            </section>
+          )
+        }
+      </aside>
+    </div>
+
+    {
+      resources.length > 0 && (
+        <section class="wrap section-tight">
+          <h2>Learn more</h2>
+          <ResourceList resources={resources} />
+        </section>
+      )
+    }
+
+    <nav class="wrap pager" aria-label="Typical order">
+      {
+        prev ? (
+          <a href={url(`/activities/${prev.id}`)} class="pg prev">
+            <span class="muted">Previous in a typical discovery</span>
+            <strong>{prev.data.title}</strong>
+          </a>
+        ) : (
+          <span />
+        )
+      }
+      {
+        next && (
+          <a href={url(`/activities/${next.id}`)} class="pg next">
+            <span class="muted">Next in a typical discovery</span>
+            <strong>{next.data.title}</strong>
+          </a>
+        )
+      }
+    </nav>
+  </article>
+</Base>
+
+<style>
+  .head {
+    background: color-mix(in srgb, var(--note) var(--tint), var(--board));
+    border-bottom: 1px solid var(--rule);
+    padding-block: 36px 40px;
+    position: relative;
+  }
+  .crumbs {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    font-size: 0.92rem;
+    margin-bottom: 18px;
+  }
+  .crumbs .tag {
+    background: var(--paper);
+  }
+  .icon-tag::before {
+    display: none;
+  }
+  .icon-tag :global(.icon) {
+    color: var(--ink);
+  }
+  .facts dt :global(.icon),
+  .side-block h2 :global(.icon),
+  .side-block h3 :global(.icon) {
+    color: var(--ink-soft);
+    margin-right: 2px;
+  }
+  .head h1 {
+    max-width: 18ch;
+  }
+  .head-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 48px;
+    align-items: start;
+  }
+  .head-art {
+    width: 340px;
+    margin-top: 40px;
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    padding: 8px;
+    box-shadow: var(--shadow-note);
+    transform: rotate(1.5deg);
+  }
+  @media (max-width: 900px) {
+    .head-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .head-art {
+      display: none;
+    }
+  }
+  .aka {
+    font-size: 0.95rem;
+  }
+  .facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px 36px;
+    margin: 28px 0 0;
+  }
+  .facts div {
+    min-width: 120px;
+  }
+  .facts dt {
+    font-size: 0.82rem;
+    color: var(--ink-soft);
+  }
+  .facts dd {
+    margin: 0;
+    font-weight: 700;
+  }
+  .li {
+    position: absolute;
+    right: max(var(--gutter), calc((100vw - var(--page)) / 2 + var(--gutter)));
+    top: 34px;
+    --note: var(--sun);
+    transform: rotate(3deg);
+    font-size: 1.05rem;
+    max-width: 150px;
+    line-height: 1.2;
+    margin: 0;
+  }
+  @media (max-width: 820px) {
+    .li {
+      position: static;
+      display: inline-block;
+      margin-top: 20px;
+      transform: rotate(-1.5deg);
+    }
+  }
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 320px;
+    gap: clamp(28px, 5vw, 64px);
+    padding-block: 40px;
+  }
+  @media (max-width: 960px) {
+    .layout {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  .template {
+    margin-top: 48px;
+  }
+  .tpl-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 16px;
+  }
+  .tpl-source {
+    margin-top: 10px;
+    font-size: 0.9rem;
+    color: var(--ink-soft);
+  }
+  .side {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .side-block {
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    font-size: 0.97rem;
+  }
+  .side-block h2 {
+    font-size: 1.05rem;
+    margin-bottom: 0.6em;
+  }
+  .side-block h3 {
+    font-size: 0.98rem;
+    margin: 1em 0 0.5em;
+  }
+  .side-block ul {
+    margin: 0;
+    padding-left: 1.1em;
+  }
+  .side-block li {
+    margin-bottom: 0.4em;
+  }
+  .side-block p:last-child {
+    margin-bottom: 0;
+  }
+  .use {
+    border-left: 6px solid var(--note);
+  }
+  .skip li::marker {
+    content: '× ';
+  }
+  .alts {
+    list-style: none;
+    padding: 0 !important;
+  }
+  .alts li {
+    display: grid;
+    gap: 2px;
+    margin-bottom: 0.9em;
+  }
+  .alts a {
+    font-weight: 700;
+  }
+  .alts span {
+    color: var(--ink-soft);
+    font-size: 0.93rem;
+  }
+  .pager {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding-block: 24px 0;
+  }
+  .pg {
+    display: grid;
+    gap: 2px;
+    text-decoration: none;
+    padding: 14px 18px;
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    max-width: 48%;
+  }
+  .pg.next {
+    text-align: right;
+    margin-left: auto;
+  }
+  .pg:hover {
+    box-shadow: var(--shadow-note);
+  }
+  .pg span {
+    font-size: 0.85rem;
+  }
+</style>

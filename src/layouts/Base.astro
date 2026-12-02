@@ -1,0 +1,258 @@
+---
+import '../styles/global.css';
+import { url } from '../lib/url';
+
+interface Props {
+  title: string;
+  description?: string;
+  /** Which top-level nav item to mark as current. */
+  section?: 'guide' | 'activities' | 'outcomes' | 'planner' | 'plans' | 'learn';
+}
+const { title, description = 'Plan and run discovery workshops: which activity to use, in what order, and what you leave with.', section } = Astro.props;
+
+const nav = [
+  { id: 'guide', label: 'Start here', href: '/guide' },
+  { id: 'activities', label: 'Activities', href: '/activities' },
+  { id: 'outcomes', label: 'Outcomes', href: '/outcomes' },
+  { id: 'plans', label: 'Sample plans', href: '/plans' },
+  { id: 'learn', label: 'Learn', href: '/learn' },
+] as const;
+const pageTitle = title === 'Discovery Toolkit' ? title : `${title} · Discovery Toolkit`;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/svg+xml" href={url('/favicon.svg')} />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400;0,600;0,700;1,400&family=Fraunces:opsz,wght@9..144,500..700&family=Kalam:wght@400;700&display=swap"
+    />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="site-header">
+      <div class="wrap bar">
+        <a class="brand" href={url('/')}>
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span>Discovery Toolkit</span>
+        </a>
+        <nav aria-label="Main">
+          <ul class="nav-list">
+            {
+              nav.map((n) => (
+                <li>
+                  <a href={url(n.href)} aria-current={section === n.id ? 'page' : undefined}>
+                    {n.label}
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </nav>
+        <a class="btn small plan-cta" href={url('/planner')} aria-current={section === 'planner' ? 'page' : undefined}>
+          Build a plan
+        </a>
+        <details class="menu">
+          <summary>Menu</summary>
+          <ul>
+            {nav.map((n) => <li><a href={url(n.href)}>{n.label}</a></li>)}
+            <li><a href={url('/planner')}>Build a plan</a></li>
+            <li><a href={url('/glossary')}>Glossary</a></li>
+          </ul>
+        </details>
+      </div>
+    </header>
+
+    <main id="main">
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap foot">
+        <div>
+          <p class="foot-title">Discovery Toolkit</p>
+          <p class="muted">
+            A field guide for planning and running discovery workshops. Built on Paulo Caroli's Lean Inception and the
+            practitioners listed in <a href={url('/learn')}>Learn</a>.
+          </p>
+        </div>
+        <ul class="foot-links">
+          <li><a href={url('/guide')}>How discovery works</a></li>
+          <li><a href={url('/planner')}>Plan builder</a></li>
+          <li><a href={url('/glossary')}>Glossary</a></li>
+          <li><a href={url('/contribute')}>Suggest or edit content</a></li>
+        </ul>
+      </div>
+    </footer>
+    <script>
+      // Diagrams are drawn in the browser, and only pages that have one load the code.
+      const diagrams = document.querySelectorAll<HTMLElement>('pre.mermaid');
+      if (diagrams.length) import('../lib/diagrams').then((m) => m.renderDiagrams(diagrams));
+    </script>
+  </body>
+</html>
+
+<style>
+  .skip {
+    position: absolute;
+    left: -999px;
+    top: 8px;
+    background: var(--highlight);
+    color: var(--sticky-ink);
+    padding: 8px 12px;
+    z-index: 100;
+  }
+  .skip:focus {
+    left: 8px;
+  }
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: color-mix(in srgb, var(--board) 88%, transparent);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--rule);
+  }
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    min-height: 68px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font: 700 1.25rem/1 var(--font-display);
+    letter-spacing: -0.02em;
+    text-decoration: none;
+    margin-right: auto;
+  }
+  .brand-mark {
+    position: relative;
+    width: 30px;
+    height: 26px;
+  }
+  .brand-mark i {
+    position: absolute;
+    width: 16px;
+    height: 16px;
+    border-radius: 1px 1px 1px 5px;
+    box-shadow: 0 2px 3px rgb(26 35 64 / 0.25);
+  }
+  .brand-mark i:nth-child(1) {
+    background: var(--sun);
+    left: 0;
+    top: 0;
+    transform: rotate(-6deg);
+  }
+  .brand-mark i:nth-child(2) {
+    background: var(--coral);
+    left: 12px;
+    top: 2px;
+    transform: rotate(5deg);
+  }
+  .brand-mark i:nth-child(3) {
+    background: var(--teal);
+    left: 6px;
+    top: 11px;
+    transform: rotate(-2deg);
+  }
+  .nav-list {
+    display: flex;
+    gap: 4px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .nav-list a {
+    display: block;
+    padding: 8px 12px;
+    font-weight: 600;
+    text-decoration: none;
+    border-radius: var(--radius);
+  }
+  .nav-list a:hover {
+    background: var(--paper);
+  }
+  .nav-list a[aria-current='page'] {
+    background: linear-gradient(transparent 55%, var(--highlight) 55%, var(--highlight) 90%, transparent 90%);
+  }
+  .menu {
+    display: none;
+    position: relative;
+  }
+  .menu summary {
+    list-style: none;
+    cursor: pointer;
+    font-weight: 700;
+    padding: 8px 12px;
+    border: 2px solid var(--ink);
+    border-radius: var(--radius);
+  }
+  .menu summary::-webkit-details-marker {
+    display: none;
+  }
+  .menu ul {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 8px);
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    box-shadow: var(--shadow-lift);
+    list-style: none;
+    margin: 0;
+    padding: 8px;
+    min-width: 220px;
+    border-radius: var(--radius);
+  }
+  .menu li a {
+    display: block;
+    padding: 10px 12px;
+    text-decoration: none;
+    font-weight: 600;
+  }
+  @media (max-width: 900px) {
+    nav,
+    .plan-cta {
+      display: none;
+    }
+    .menu {
+      display: block;
+    }
+  }
+  .site-footer {
+    margin-top: 64px;
+    border-top: 1px solid var(--rule);
+    background: var(--paper);
+  }
+  .foot {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 32px;
+    padding-block: 40px;
+  }
+  .foot-title {
+    font: 700 1.1rem var(--font-display);
+    margin-bottom: 0.3em;
+  }
+  .foot-links {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 6px;
+  }
+  @media (max-width: 700px) {
+    .foot {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

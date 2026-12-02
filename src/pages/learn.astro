@@ -1,0 +1,69 @@
+---
+import Base from '../layouts/Base.astro';
+import ResourceList from '../components/ResourceList.astro';
+import { data } from '../lib/data';
+
+const d = await data();
+const startHere = d.resources.filter((r) => r.data.level === 'start-here');
+const types = [
+  { id: 'book', title: 'Books' },
+  { id: 'video', title: 'Talks and videos' },
+  { id: 'article', title: 'Articles' },
+  { id: 'tool', title: 'Tools and templates' },
+  { id: 'podcast', title: 'Podcasts' },
+  { id: 'course', title: 'Courses' },
+];
+const sections = types
+  .map((t) => ({ ...t, items: d.resources.filter((r) => r.data.type === t.id) }))
+  .filter((s) => s.items.length);
+---
+
+<Base title="Learn" description="Books, talks and articles from the people who created these techniques." section="learn">
+  <section class="wrap intro">
+    <h1>Learn more</h1>
+    <p class="lede">
+      Almost every activity on this site comes from a practitioner who wrote it up properly. These are the books, talks
+      and articles worth your time, each checked to make sure the link works. If you read only three things, make them
+      the ones marked <span class="hl">start here</span>.
+    </p>
+    <nav class="jump" aria-label="Jump to a type">
+      {sections.map((s) => <a href={`#${s.id}`}>{s.title} <span class="muted">{s.items.length}</span></a>)}
+    </nav>
+  </section>
+
+  {
+    sections.map((s) => (
+      <section class="wrap section-tight" id={s.id}>
+        <h2>{s.title}</h2>
+        <ResourceList resources={s.items} />
+      </section>
+    ))
+  }
+  <p class="wrap muted small">{startHere.length} of {d.resources.length} resources are marked as a good place to start.</p>
+</Base>
+
+<style>
+  .intro {
+    padding-block: 48px 0;
+  }
+  .jump {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 16px;
+  }
+  .jump a {
+    padding: 6px 12px;
+    background: var(--paper);
+    border: 1.5px solid var(--rule);
+    border-radius: 999px;
+    text-decoration: none;
+    font-weight: 600;
+  }
+  .jump a:hover {
+    border-color: var(--ink);
+  }
+  .small {
+    font-size: 0.9rem;
+  }
+</style>

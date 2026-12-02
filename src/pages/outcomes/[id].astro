@@ -1,0 +1,182 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { data, AREA_META, formatMinutes, type Outcome } from '../../lib/data';
+import { url } from '../../lib/url';
+import Icon from '../../components/Icon.astro';
+import Illustration from '../../components/Illustration.astro';
+import { outcomeArt } from '../../lib/illustrations';
+
+export async function getStaticPaths() {
+  const d = await data();
+  return d.outcomes.map((outcome) => ({ params: { id: outcome.id }, props: { outcome } }));
+}
+const { outcome } = Astro.props as { outcome: Outcome };
+const d = await data();
+const o = outcome.data;
+const { Content } = await render(outcome);
+const producers = d.producersOf(outcome.id);
+const area = AREA_META[o.area];
+const art = outcomeArt(outcome.id, o.recommended_activity.id);
+const rec = d.activityById.get(o.recommended_activity.id);
+const artColor = rec ? d.groupById.get(rec.data.group.id)?.data.color : undefined;
+const siblings = d.outcomes.filter((x) => x.data.area === o.area && x.id !== outcome.id);
+---
+
+<Base title={o.title} description={o.summary} section="outcomes">
+  <header class="head">
+    <div class="wrap head-grid">
+      <div class="head-main">
+      <p class="crumbs">
+        <a href={url('/outcomes')}>Outcomes</a> <span aria-hidden="true">/</span>
+        <a href={url(`/outcomes#${o.area}`)}>{area.title}</a>
+      </p>
+      <h1>{o.title}</h1>
+      <p class="lede">{o.summary}</p>
+      {o.also_known_as.length > 0 && <p class="muted">Also called {o.also_known_as.join(', ')}.</p>}
+      <p class="answers hand"><Icon name={area.icon} /> {area.title}: {area.question}</p>
+      </div>
+      {art && <div class:list={['head-art', artColor && `c-${artColor}`]}><Illustration svg={art} /></div>}
+    </div>
+  </header>
+
+  <div class="wrap layout">
+    <div class="prose">
+      <Content />
+    </div>
+    <aside class="side">
+      <section class="block">
+        <h2>How to make it</h2>
+        <ul class="makers">
+          {
+            producers.map((a) => {
+              const g = d.groupById.get(a.data.group.id)!;
+              return (
+                <li class={`c-${g.data.color}`}>
+                  <a href={url(`/activities/${a.id}`)}>{a.data.title}</a>
+                  <span class="muted">
+                    {formatMinutes(a.data.duration)}
+                    {a.id === o.recommended_activity.id && <strong class="rec"> recommended</strong>}
+                  </span>
+                </li>
+              );
+            })
+          }
+        </ul>
+      </section>
+      <section class="block">
+        <h2>Who uses it afterwards</h2>
+        <p>{o.used_by}</p>
+      </section>
+      {
+        siblings.length > 0 && (
+          <section class="block">
+            <h2>Other {area.title.toLowerCase()} outcomes</h2>
+            <ul class="plain">
+              {siblings.map((s) => (
+                <li>
+                  <a href={url(`/outcomes/${s.id}`)}>{s.data.title}</a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )
+      }
+    </aside>
+  </div>
+</Base>
+
+<style>
+  .head {
+    background: var(--paper);
+    border-bottom: 1px solid var(--rule);
+    padding-block: 36px 40px;
+  }
+  .head-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 48px;
+    align-items: start;
+  }
+  .head-art {
+    width: 320px;
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    padding: 8px;
+    box-shadow: var(--shadow-note);
+    transform: rotate(-1.5deg);
+  }
+  @media (max-width: 900px) {
+    .head-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .head-art {
+      display: none;
+    }
+  }
+  .crumbs {
+    font-size: 0.92rem;
+    display: flex;
+    gap: 8px;
+  }
+  .answers {
+    font-size: 1.2rem;
+    margin: 18px 0 0;
+    display: inline-block;
+    background: linear-gradient(transparent 50%, var(--highlight) 50%, var(--highlight) 90%, transparent 90%);
+  }
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 300px;
+    gap: clamp(28px, 5vw, 64px);
+    padding-block: 40px;
+  }
+  @media (max-width: 960px) {
+    .layout {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  .side {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .block {
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    font-size: 0.97rem;
+  }
+  .block h2 {
+    font-size: 1.05rem;
+  }
+  .block p {
+    margin: 0;
+  }
+  .makers,
+  .plain {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 10px;
+  }
+  .makers li {
+    display: grid;
+    border-left: 6px solid var(--note);
+    padding-left: 10px;
+  }
+  .makers a {
+    font-weight: 700;
+  }
+  .makers .muted {
+    font-size: 0.88rem;
+  }
+  .rec {
+    color: var(--ink);
+    background: var(--highlight);
+    padding: 0 4px;
+    font-weight: 600;
+  }
+</style>

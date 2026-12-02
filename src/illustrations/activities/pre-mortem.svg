@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 128">
+  <!-- The project's tombstone, with sticky notes of reasons it failed -->
+  <path class="i-soft" d="M30 116 C70 104 120 104 160 112 C200 104 240 106 270 116 Z"/>
+  <path class="i-ink" d="M24 116 H276"/>
+  <path class="i-paper" d="M86 114 V48 C86 18 156 18 156 48 V114 Z"/>
+  <text class="i-hand" x="121" y="52" text-anchor="middle" font-size="16">R.I.P.</text>
+  <text class="i-hand" x="121" y="70" text-anchor="middle" font-size="11">FreshCart</text>
+  <path class="i-thin" d="M102 82 H140 M106 92 H136"/>
+  <rect class="i-note" x="174" y="16" width="38" height="30" transform="rotate(-5 193 31)"/>
+  <rect class="i-note" x="220" y="26" width="38" height="30" transform="rotate(6 239 41)"/>
+  <rect class="i-note" x="182" y="58" width="38" height="30" transform="rotate(4 201 73)"/>
+  <path class="i-thin" d="M180 26 H204 M180 33 H200 M226 36 H250 M226 43 H244 M188 68 H212 M188 75 H206"/>
+  <text class="i-hand" x="242" y="86" text-anchor="middle" font-size="16">why?</text>
+</svg>

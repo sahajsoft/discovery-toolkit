@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 128">
+  <!-- Power / interest grid with people placed in it; the key players sit top right -->
+  <rect class="i-soft" x="152" y="10" width="90" height="48"/>
+  <path class="i-ink" d="M62 112 V8 M56 15 L62 7 L68 15 M62 112 H246 M239 106 L247 112 L239 118"/>
+  <path class="i-thin i-dash" d="M152 12 V108 M66 58 H242"/>
+  <text class="i-hand" x="40" y="66" text-anchor="middle" font-size="13" transform="rotate(-90 40 62)">power</text>
+  <text class="i-hand" x="154" y="125" text-anchor="middle" font-size="13">interest</text>
+  <circle class="i-note" cx="200" cy="24" r="7"/>
+  <path class="i-note" d="M189 46 C189 33 211 33 211 46 Z"/>
+  <circle class="i-note" cx="226" cy="30" r="5"/>
+  <path class="i-note" d="M218 46 C218 37 234 37 234 46 Z"/>
+  <circle class="i-paper" cx="98" cy="24" r="6"/>
+  <path class="i-paper" d="M88 44 C88 33 108 33 108 44 Z"/>
+  <circle class="i-paper" cx="200" cy="74" r="5"/>
+  <path class="i-paper" d="M192 92 C192 83 208 83 208 92 Z"/>
+  <circle class="i-paper" cx="224" cy="80" r="5"/>
+  <path class="i-paper" d="M216 98 C216 89 232 89 232 98 Z"/>
+  <circle class="i-paper" cx="100" cy="82" r="5"/>
+  <path class="i-paper" d="M92 100 C92 91 108 91 108 100 Z"/>
+  <circle class="i-pos" cx="182" cy="22" r="5"/>
+  <path class="i-ink" d="M179 22 H185 M182 19 V25" style="stroke-width:1.5"/>
+  <circle class="i-neg" cx="116" cy="20" r="5"/>
+  <path class="i-ink" d="M113 20 H119" style="stroke-width:1.5"/>
+</svg>

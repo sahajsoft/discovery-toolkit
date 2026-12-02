@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 128">
+  <!-- Options on the wall, with a cluster of voting dots on the favourite -->
+  <circle class="i-hl" cx="101" cy="62" r="40"/>
+  <rect class="i-note" x="72" y="34" width="52" height="52" transform="rotate(-3 98 60)"/>
+  <rect class="i-paper" x="138" y="36" width="52" height="52" transform="rotate(3 164 62)"/>
+  <path class="i-thin" d="M147 50 H181 M147 58 H173" transform="rotate(3 164 62)"/>
+  <rect class="i-paper" x="196" y="33" width="52" height="52" transform="rotate(-2 222 59)"/>
+  <path class="i-thin" d="M205 47 H239 M205 55 H231" transform="rotate(-2 222 59)"/>
+  <circle class="i-dot" cx="84" cy="58" r="4.5"/>
+  <circle class="i-dot" cx="96" cy="56" r="4.5"/>
+  <circle class="i-dot" cx="108" cy="58" r="4.5"/>
+  <circle class="i-dot" cx="88" cy="69" r="4.5"/>
+  <circle class="i-dot" cx="100" cy="69" r="4.5"/>
+  <circle class="i-dot" cx="112" cy="68" r="4.5"/>
+  <circle class="i-dot" cx="98" cy="79" r="4.5"/>
+  <circle class="i-dot" cx="156" cy="68" r="4.5"/>
+  <circle class="i-dot" cx="168" cy="72" r="4.5"/>
+  <circle class="i-dot" cx="222" cy="66" r="4.5"/>
+  <rect class="i-paper" x="26" y="94" width="40" height="22" rx="3" transform="rotate(-8 46 105)"/>
+  <path class="i-dot" d="M34 105 m-4 0 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0 M46 103 m-4 0 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0"/>
+  <text class="i-hand" x="98" y="122" font-size="14" text-anchor="middle">7 votes</text>
+</svg>

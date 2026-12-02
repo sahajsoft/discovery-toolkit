@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 128">
+  <!-- A long paper roll: domain events left to right, pivotal lines, people, a system and hot spots -->
+  <rect class="i-paper" x="20" y="14" width="246" height="86"/>
+  <ellipse class="i-paper" cx="268" cy="57" rx="9" ry="43"/>
+  <ellipse class="i-ink" cx="268" cy="57" rx="3" ry="14"/>
+  <path class="i-ink" d="M26 112 H236 M228 107 L237 112 L228 117"/>
+  <path class="i-ink i-dash" d="M110 20 V94 M190 20 V94"/>
+  <rect class="i-note" x="28" y="44" width="22" height="22" transform="rotate(-3 39 55)"/>
+  <rect class="i-note" x="54" y="42" width="22" height="22" transform="rotate(2 65 53)"/>
+  <rect class="i-note" x="80" y="46" width="22" height="22" transform="rotate(-2 91 57)"/>
+  <rect class="i-note" x="118" y="44" width="22" height="22" transform="rotate(3 129 55)"/>
+  <rect class="i-note" x="144" y="46" width="22" height="22" transform="rotate(-3 155 57)"/>
+  <rect class="i-note" x="198" y="43" width="22" height="22" transform="rotate(2 209 54)"/>
+  <rect class="i-note" x="224" y="46" width="22" height="22" transform="rotate(-2 235 57)"/>
+  <rect class="i-hl" x="34" y="24" width="12" height="12"/>
+  <rect class="i-hl" x="124" y="24" width="12" height="12"/>
+  <rect class="i-hl" x="204" y="23" width="12" height="12"/>
+  <rect class="i-soft" x="140" y="74" width="38" height="14"/>
+  <rect class="i-neg" x="62" y="72" width="16" height="16" transform="rotate(45 70 80)"/>
+  <rect class="i-neg" x="166" y="22" width="16" height="16" transform="rotate(45 174 30)"/>
+  <rect class="i-pos" x="226" y="74" width="16" height="14"/>
+</svg>

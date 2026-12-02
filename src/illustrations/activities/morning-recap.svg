@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 128">
+  <!-- Morning coffee in front of yesterday's wall, read back before the day starts -->
+  <rect class="i-soft" x="118" y="10" width="154" height="84" rx="3"/>
+  <text class="i-hand" x="195" y="26" text-anchor="middle" font-size="13">yesterday</text>
+  <rect class="i-note" x="130" y="34" width="24" height="22" transform="rotate(-3 142 45)"/>
+  <rect class="i-note" x="160" y="34" width="24" height="22" transform="rotate(2 172 45)"/>
+  <rect class="i-paper" x="192" y="34" width="68" height="50"/>
+  <path class="i-thin" d="M200 46 H252 M200 56 H246 M200 66 H252 M200 76 H240"/>
+  <rect class="i-note" x="130" y="62" width="24" height="22" transform="rotate(3 142 73)"/>
+  <rect class="i-paper" x="160" y="62" width="24" height="22" transform="rotate(-2 172 73)"/>
+  <circle class="i-pos" cx="152" cy="36" r="6"/>
+  <path class="i-ink" d="M149 36 l2.5 2.5 l4 -5" style="stroke-width:2"/>
+  <circle class="i-pos" cx="182" cy="64" r="6"/>
+  <path class="i-ink" d="M179 64 l2.5 2.5 l4 -5" style="stroke-width:2"/>
+  <path class="i-paper" d="M46 64 H98 L94 112 C93 118 89 120 84 120 H60 C55 120 51 118 50 112 Z"/>
+  <path class="i-ink" d="M97 74 C112 74 112 98 95 98"/>
+  <rect class="i-note" x="48" y="80" width="48" height="14"/>
+  <path class="i-thin" d="M60 54 C54 46 66 40 60 30 M72 54 C66 46 78 40 72 30 M84 54 C78 46 90 40 84 30"/>
+  <path class="i-ink" d="M24 120 H110"/>
+</svg>

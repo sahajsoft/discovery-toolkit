@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 128">
+  <!-- Three goal columns: a target on top, everyone's notes clustered underneath -->
+  <path class="i-thin i-dash" d="M120 10 V118 M180 10 V118"/>
+  <circle class="i-paper" cx="90" cy="24" r="15"/>
+  <circle class="i-note" cx="90" cy="24" r="9"/>
+  <circle class="i-dot" cx="90" cy="24" r="3.5"/>
+  <circle class="i-paper" cx="150" cy="24" r="15"/>
+  <circle class="i-note" cx="150" cy="24" r="9"/>
+  <circle class="i-dot" cx="150" cy="24" r="3.5"/>
+  <circle class="i-paper" cx="210" cy="24" r="15"/>
+  <circle class="i-note" cx="210" cy="24" r="9"/>
+  <circle class="i-dot" cx="210" cy="24" r="3.5"/>
+  <rect class="i-paper" x="68" y="48" width="24" height="22" transform="rotate(-5 80 59)"/>
+  <rect class="i-paper" x="90" y="56" width="24" height="22" transform="rotate(4 102 67)"/>
+  <rect class="i-paper" x="74" y="80" width="24" height="22" transform="rotate(3 86 91)"/>
+  <rect class="i-paper" x="128" y="48" width="24" height="22" transform="rotate(4 140 59)"/>
+  <rect class="i-paper" x="150" y="52" width="24" height="22" transform="rotate(-4 162 63)"/>
+  <rect class="i-paper" x="132" y="76" width="24" height="22" transform="rotate(-2 144 87)"/>
+  <rect class="i-paper" x="152" y="88" width="24" height="22" transform="rotate(5 164 99)"/>
+  <rect class="i-paper" x="190" y="50" width="24" height="22" transform="rotate(-3 202 61)"/>
+  <rect class="i-paper" x="204" y="74" width="24" height="22" transform="rotate(5 216 85)"/>
+  <path class="i-thin" d="M73 57 H87 M95 65 H109 M79 89 H93 M133 57 H147 M155 61 H169 M137 85 H151 M157 97 H171 M195 59 H209 M209 83 H223"/>
+  <rect class="i-paper" x="28" y="84" width="22" height="20" transform="rotate(-10 39 94)"/>
+  <path class="i-ink i-dash" d="M46 82 C54 66 60 62 66 62"/>
+</svg>

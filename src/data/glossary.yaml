@@ -1,0 +1,278 @@
+# Plain-language definitions of discovery jargon.
+# Each entry: id (kebab-case, unique), term, meaning (one or two plain sentences),
+# and optionally see: a root-relative link to an activity or outcome page.
+
+- id: discovery
+  term: "Discovery"
+  meaning: "A short, focused period, usually one to six weeks, spent working out what to build, for whom and why before committing to build it. It ends with a shared plan rather than working software."
+  see: "/outcomes/discovery-playback"
+
+- id: inception
+  term: "Inception"
+  meaning: "A discovery run as a set of intensive workshops, often in a single week, to align a team on a product's vision, scope and first release. Many consultancies use the word interchangeably with discovery."
+  see: "/activities/kickoff"
+
+- id: lean-inception
+  term: "Lean Inception"
+  meaning: "Paulo Caroli's one-week inception format of eleven activities, from kickoff to showcase, that ends with an agreed MVP canvas."
+  see: "/activities/mvp-canvas"
+
+- id: mvp
+  term: "MVP (minimum viable product)"
+  meaning: "The smallest version of a product that real users can get value from and that lets you learn whether your main idea works. It is an experiment, not phase one of the full product."
+  see: "/outcomes/mvp-definition"
+
+- id: mmp
+  term: "MMP (minimum marketable product)"
+  meaning: "The smallest version of a product you would confidently launch to the general market. It usually comes after one or more MVPs have proved the idea."
+  see: "/outcomes/release-plan"
+
+- id: product-vision
+  term: "Product vision"
+  meaning: "A sentence or two saying who the product is for, what need it meets and why it beats the alternatives. Lean Inception writes it as an elevator pitch."
+  see: "/outcomes/product-vision"
+
+- id: persona
+  term: "Persona"
+  meaning: "A short, realistic profile of a type of user, with their goals, habits and frustrations, based on research. It helps the team design for a specific person instead of an imagined everyone."
+  see: "/outcomes/personas"
+
+- id: user-journey
+  term: "User journey"
+  meaning: "The steps a person takes to reach a goal, drawn in order along with what they think and feel at each step. An as-is journey shows today; a to-be journey shows how it should work with the new product."
+  see: "/outcomes/to-be-journey"
+
+- id: backbone
+  term: "Backbone"
+  meaning: "The top row of a user story map: the main steps of the user's journey, left to right. Everything else on the map hangs beneath it."
+  see: "/outcomes/user-story-map"
+
+- id: walking-skeleton
+  term: "Walking skeleton"
+  meaning: "The thinnest possible version of a product that works end to end, crude in places but connecting every major part. Teams build it first to prove the architecture and the path to production."
+  see: "/outcomes/user-story-map"
+
+- id: slice
+  term: "Slice"
+  meaning: "A horizontal cut across a story map that picks just enough stories from every step to make a usable release. Slicing thin keeps each release small while still letting users finish their journey."
+  see: "/outcomes/user-story-map"
+
+- id: user-story
+  term: "User story"
+  meaning: "A small piece of work described from the user's point of view, often written as \"As a [user], I want [something] so that [reason]\". Stories are the unit a delivery team plans and builds."
+  see: "/activities/user-story-map"
+
+- id: epic
+  term: "Epic"
+  meaning: "A large piece of work that is too big to build in one go and will be split into several user stories. A feature on the wall during discovery often becomes an epic in the backlog."
+
+- id: feature
+  term: "Feature"
+  meaning: "Something the product lets a user do, described in a few words such as \"book a delivery slot\". In discovery, features are listed, rated and ordered before being broken into stories."
+  see: "/outcomes/feature-list"
+
+- id: backlog
+  term: "Backlog"
+  meaning: "The ordered list of work the team intends to do, with the most important items at the top. The product owner owns its order."
+
+- id: wave
+  term: "Wave"
+  meaning: "In Lean Inception, a small group of features the team would build together, produced by the sequencer. Waves are ordered, and the first few make up the MVP."
+  see: "/outcomes/prioritised-features"
+
+- id: increment
+  term: "Increment"
+  meaning: "A working addition to the product that builds on what came before. In Lean Inception, the waves after the MVP are grouped into increments."
+  see: "/outcomes/prioritised-features"
+
+- id: release
+  term: "Release"
+  meaning: "A version of the product that real users receive. A release plan says which features go into which release and roughly when."
+  see: "/outcomes/release-plan"
+
+- id: milestone
+  term: "Milestone"
+  meaning: "A dated checkpoint that people outside the delivery team depend on, such as a contract signed, staff trained or a go/no-go decision. Unlike a release, a milestone often involves no software."
+  see: "/outcomes/milestone-plan"
+
+- id: moscow
+  term: "MoSCoW"
+  meaning: "A way of prioritising by sorting items into Must have, Should have, Could have and Won't have (this time). It works best when Must is kept genuinely small."
+  see: "/activities/moscow"
+
+- id: cfr
+  term: "CFR / NFR (cross-functional or non-functional requirement)"
+  meaning: "A quality the whole system must have rather than a feature, such as speed, security, accessibility or availability. CFR is the newer name, chosen because these qualities cut across every feature."
+  see: "/outcomes/cross-functional-requirements"
+
+- id: adr
+  term: "ADR (architecture decision record)"
+  meaning: "A short document recording one technical decision, the options considered and why one was chosen. Kept together, ADRs let future team members understand why the system looks the way it does."
+  see: "/outcomes/architecture-decisions"
+
+- id: c4-model
+  term: "C4 model"
+  meaning: "Simon Brown's way of drawing software architecture at four zoom levels: context, containers, components and code. Most discoveries need only the first two."
+  see: "/outcomes/to-be-architecture"
+
+- id: spike
+  term: "Spike"
+  meaning: "A short, time-boxed piece of technical investigation to answer a specific question, such as whether an API can do what we need. The output is knowledge, not production code."
+  see: "/outcomes/architecture-decisions"
+
+- id: tech-debt
+  term: "Tech debt"
+  meaning: "Shortcuts and outdated choices in existing software that make every future change slower or riskier. Like financial debt, it is sometimes worth taking on, but the interest keeps growing until it is paid down."
+  see: "/outcomes/tech-health-assessment"
+
+- id: path-to-production
+  term: "Path to production"
+  meaning: "Every step a code change goes through from a developer's laptop to live users: builds, tests, environments, approvals and release. A short, automated path lets a team release safely and often."
+  see: "/outcomes/path-to-production-plan"
+
+- id: ci-cd
+  term: "CI/CD (continuous integration and delivery)"
+  meaning: "The practice of merging code changes many times a day and automatically building, testing and preparing each one for release. It keeps the product always close to releasable."
+  see: "/activities/path-to-production"
+
+- id: dora-metrics
+  term: "DORA metrics"
+  meaning: "Four measures of software delivery performance from the DORA research programme: how often you deploy, how long a change takes to reach users, how often changes fail, and how quickly you recover. They give a quick health check of a team's delivery."
+  see: "/activities/tech-landscape-review"
+
+- id: domain-event
+  term: "Domain event"
+  meaning: "Something meaningful that happens in the business, written in the past tense, such as \"Order placed\" or \"Delivery slot booked\". Domain events are the orange sticky notes of event storming."
+  see: "/activities/event-storming"
+
+- id: bounded-context
+  term: "Bounded context"
+  meaning: "A part of the business where words have one clear meaning and one team can own the model, such as Ordering or Picking. Boundaries between contexts are natural places to split software."
+  see: "/outcomes/domain-model"
+
+- id: okr
+  term: "OKR (objectives and key results)"
+  meaning: "A goal-setting format that pairs a qualitative objective with two to five measurable key results. The key results say how you will know the objective has been met."
+  see: "/outcomes/success-metrics"
+
+- id: north-star-metric
+  term: "North star metric"
+  meaning: "The single number that best captures the value customers get from the product, used to keep everyone pointed the same way. For a grocery app it might be weekly repeat orders."
+  see: "/outcomes/success-metrics"
+
+- id: leading-indicator
+  term: "Leading indicator"
+  meaning: "A measure that moves early and predicts a later result, such as checkout completion predicting revenue. It lets you react before it is too late."
+  see: "/outcomes/success-metrics"
+
+- id: lagging-indicator
+  term: "Lagging indicator"
+  meaning: "A measure that shows a result only after it has happened, such as quarterly revenue. It tells you whether you succeeded but is slow to warn you."
+  see: "/outcomes/success-metrics"
+
+- id: hypothesis
+  term: "Hypothesis"
+  meaning: "A belief written so it can be proved wrong, with what you will do, what you expect to see and the result that would count as success. It turns a hunch into an experiment."
+  see: "/outcomes/riskiest-assumptions"
+
+- id: assumption
+  term: "Assumption"
+  meaning: "Something the plan treats as true without evidence yet. The riskiest assumptions are the important ones with the least evidence, and they should be tested first."
+  see: "/outcomes/riskiest-assumptions"
+
+- id: raid
+  term: "RAID"
+  meaning: "Short for Risks, Assumptions, Issues and Dependencies, the four kinds of entry in a delivery risk log. Each entry gets an owner, an action and a review date."
+  see: "/outcomes/risk-register"
+
+- id: pre-mortem
+  term: "Pre-mortem"
+  meaning: "An exercise where the team imagines the project has already failed and writes down why. It surfaces risks people would otherwise keep to themselves."
+  see: "/activities/pre-mortem"
+
+- id: sponsor
+  term: "Sponsor"
+  meaning: "The senior person who funds the work and has the final say on big decisions such as scope, budget and dates. A discovery without an engaged sponsor tends to produce plans nobody approves."
+  see: "/outcomes/stakeholder-map"
+
+- id: stakeholder
+  term: "Stakeholder"
+  meaning: "Anyone who affects the product or is affected by it: sponsors, users, operations staff, other teams, suppliers. Mapping them early shows whose support you need."
+  see: "/outcomes/stakeholder-map"
+
+- id: product-owner
+  term: "Product owner"
+  meaning: "The person who decides what the team builds and in what order, and who is available to answer questions every day. Ideally they take part in the whole discovery."
+
+- id: facilitator
+  term: "Facilitator"
+  meaning: "The person who plans and runs the workshop sessions, keeps time and makes sure every voice is heard. A good facilitator stays neutral about the answers."
+
+- id: timebox
+  term: "Timebox"
+  meaning: "A fixed amount of time set aside for an activity, after which you stop and move on whether or not you have finished. It keeps workshops from overrunning and forces decisions."
+
+- id: parking-lot
+  term: "Parking lot"
+  meaning: "A visible space on the wall or whiteboard for off-topic questions and ideas, so they are captured without derailing the current session. Someone reviews it at the end of each day."
+
+- id: playback
+  term: "Playback / showcase"
+  meaning: "A session where the team presents what it has learned and decided to stakeholders, inviting challenge and agreement. Short playbacks during discovery and a fuller one at the end keep people aligned."
+  see: "/activities/showcase"
+
+- id: velocity
+  term: "Velocity"
+  meaning: "How much work a team completes in a typical iteration, measured from real history. It replaces guesswork in planning once delivery has run for a few weeks."
+  see: "/outcomes/estimates"
+
+- id: t-shirt-sizing
+  term: "T-shirt sizing"
+  meaning: "A quick way to estimate by sorting items into sizes like S, M and L relative to each other, rather than counting hours. It suits early estimates when details are still unknown."
+  see: "/activities/estimation"
+
+- id: relative-sizing
+  term: "Relative sizing"
+  meaning: "Estimating by comparing items with each other (this is about twice that) instead of guessing absolute time. People are much better at comparing than at predicting hours."
+  see: "/activities/estimation"
+
+- id: divergent-thinking
+  term: "Divergent thinking"
+  meaning: "The stage of a session where the group generates as many ideas as possible without judging them. It should come before any narrowing down."
+
+- id: convergent-thinking
+  term: "Convergent thinking"
+  meaning: "The stage of a session where the group groups, compares and chooses among the ideas it generated. Mixing it with divergent thinking tends to kill good ideas early."
+
+- id: dot-voting
+  term: "Dot voting"
+  meaning: "A quick way to see a group's preferences: each person gets a few sticky dots to place on the options they favour. It informs a decision but does not replace the decision maker."
+
+- id: silent-writing
+  term: "Silent writing"
+  meaning: "Asking everyone to write their own ideas on sticky notes in silence before anyone discusses them. It stops the loudest or most senior voice from setting the direction."
+
+- id: how-might-we
+  term: "How might we"
+  meaning: "A way of turning a problem into an open question that invites ideas, such as \"How might we make substitutions feel trustworthy?\". It is the usual starting point for a design studio."
+  see: "/activities/design-studio"
+
+- id: working-agreements
+  term: "Working agreements"
+  meaning: "A handful of rules the group sets for how it will work together, such as start times or how decisions get made. They let the facilitator hold the group to its own standards."
+  see: "/outcomes/shared-scope"
+
+- id: trade-off-sliders
+  term: "Trade-off sliders"
+  meaning: "An activity that ranks the forces on a project, such as scope, time, budget and quality, so everyone knows in advance which gives way first."
+  see: "/activities/trade-off-sliders"
+
+- id: impact-map
+  term: "Impact map"
+  meaning: "A mind map that links a business goal to the people who can help reach it, the change in behaviour needed from them, and the features that might cause that change."
+  see: "/outcomes/impact-map"
+
+- id: lean-canvas
+  term: "Lean canvas"
+  meaning: "Ash Maurya's one-page business model in nine boxes, from customer problem to revenue and costs. It shows quickly whether a product idea can pay its way."
+  see: "/outcomes/lean-canvas"

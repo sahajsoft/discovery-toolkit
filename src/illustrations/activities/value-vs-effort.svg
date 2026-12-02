@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 128">
+  <!-- Value against effort two-by-two, with the high-value, low-effort quick wins corner highlighted -->
+  <rect class="i-hl" x="82" y="12" width="68" height="50"/>
+  <path class="i-ink" d="M82 120 V8 M77 16 L82 7 L87 16"/>
+  <path class="i-ink" d="M82 112 H226 M218 107 L227 112 L218 117"/>
+  <path class="i-thin i-dash" d="M150 12 V112 M82 62 H220"/>
+  <text class="i-hand" x="116" y="28" font-size="13" text-anchor="middle">quick wins</text>
+  <text class="i-hand" x="70" y="66" font-size="12" text-anchor="middle" transform="rotate(-90 70 62)">value</text>
+  <text class="i-hand" x="188" y="126" font-size="12" text-anchor="middle">effort</text>
+  <rect class="i-note" x="96" y="36" width="20" height="18" transform="rotate(-5 106 45)"/>
+  <rect class="i-note" x="122" y="40" width="20" height="18" transform="rotate(4 132 49)"/>
+  <rect class="i-paper" x="166" y="22" width="20" height="18" transform="rotate(3 176 31)"/>
+  <rect class="i-paper" x="190" y="34" width="20" height="18" transform="rotate(-4 200 43)"/>
+  <rect class="i-paper" x="104" y="80" width="20" height="18" transform="rotate(3 114 89)"/>
+  <rect class="i-paper" x="180" y="84" width="20" height="18" transform="rotate(-3 190 93)"/>
+</svg>

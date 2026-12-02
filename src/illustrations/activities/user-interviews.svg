@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 128">
+  <!-- An interviewer asks, the user tells a story, and the notes fill up -->
+  <path class="i-ink" d="M26 118 H258"/>
+  <circle class="i-paper" cx="58" cy="58" r="13"/>
+  <circle class="i-dot" cx="64" cy="56" r="2"/>
+  <path class="i-note" d="M36 108 C36 82 80 82 80 108 Z"/>
+  <circle class="i-paper" cx="222" cy="58" r="13"/>
+  <circle class="i-dot" cx="216" cy="56" r="2"/>
+  <path class="i-soft" d="M200 108 C200 82 244 82 244 108 Z"/>
+  <path class="i-paper" d="M70 14 H100 Q104 14 104 18 V34 Q104 38 100 38 H80 L72 46 L74 38 H70 Q66 38 66 34 V18 Q66 14 70 14 Z"/>
+  <text class="i-hand" x="85" y="33" text-anchor="middle" font-size="16">?</text>
+  <path class="i-paper" d="M120 8 H210 Q216 8 216 14 V44 Q216 50 210 50 H200 L204 60 L190 50 H120 Q114 50 114 44 V14 Q114 8 120 8 Z"/>
+  <path class="i-thin" d="M124 19 H206 M124 28 H200 M124 37 H184"/>
+  <rect class="i-paper" x="120" y="66" width="56" height="44" rx="2" transform="rotate(-4 148 88)"/>
+  <path class="i-thin" d="M127 79 H168 M127 87 H166 M128 95 H156 M128 103 H162" transform="rotate(-4 148 88)"/>
+  <path class="i-ink" d="M182 72 L166 104"/>
+</svg>

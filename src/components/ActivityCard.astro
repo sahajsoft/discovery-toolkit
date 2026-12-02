@@ -1,0 +1,152 @@
+---
+import { data, formatMinutes, type Activity } from '../lib/data';
+import { url } from '../lib/url';
+import Icon from './Icon.astro';
+import Illustration from './Illustration.astro';
+import { activityArt } from '../lib/illustrations';
+import { UI_ICONS } from '../lib/icons';
+
+interface Props {
+  activity: Activity;
+  /** Hide the group tag when the card already sits under its group heading. */
+  hideGroup?: boolean;
+}
+const { activity, hideGroup = false } = Astro.props;
+const d = await data();
+const group = d.groupById.get(activity.data.group.id)!;
+const produces = activity.data.produces.map((p) => d.outcomeById.get(p.id)!).filter(Boolean);
+const a = activity.data;
+const art = activityArt(activity.id)!;
+---
+
+<article
+  class={`card c-${group.data.color}`}
+  data-group={group.id}
+  data-outcomes={a.produces.map((p) => p.id).join(' ')}
+  data-duration={a.duration}
+  data-difficulty={a.difficulty}
+  data-search={[a.title, a.summary, ...a.also_known_as].join(' ').toLowerCase()}
+>
+  <div class="art">
+    <Illustration svg={art} />
+    <span class="g-icon" title={group.data.title}><Icon name={group.data.icon} /></span>
+  </div>
+  <h3><a href={url(`/activities/${activity.id}`)}>{a.title}</a></h3>
+  <p class="summary">{a.summary}</p>
+  {
+    produces.length > 0 && (
+      <p class="makes">
+        <Icon name={UI_ICONS.produces} /> {produces.map((o) => o.data.title).join(', ')}
+      </p>
+    )
+  }
+  <ul class="meta">
+    {!hideGroup && <li class="tag">{group.data.title}</li>}
+    <li><Icon name={UI_ICONS.time} /> {formatMinutes(a.duration)}</li>
+    <li class={`diff diff-${a.difficulty}`}><span class="visually-hidden">Facilitation: </span>{a.difficulty}</li>
+    {a.lean_inception && <li class="li-badge" title="Part of the Lean Inception toolkit"><Icon name={UI_ICONS.leanInception} /> Lean Inception</li>}
+  </ul>
+</article>
+
+<style>
+  .card {
+    position: relative;
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-top: 7px solid var(--note);
+    border-radius: 2px;
+    padding: 18px 18px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .card:hover,
+  .card:focus-within {
+    box-shadow: var(--shadow-note);
+  }
+  h3 {
+    margin: 0;
+    font-size: 1.2rem;
+  }
+  .art {
+    position: relative;
+    margin: -18px -18px 6px;
+    border-bottom: 1px solid var(--rule);
+  }
+  .g-icon {
+    position: absolute;
+    bottom: -16px;
+    right: 14px;
+    box-shadow: 0 0 0 3px var(--paper);
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    font-size: 1.05rem;
+    background: var(--note);
+    color: var(--sticky-ink);
+    border-radius: 50%;
+  }
+  .makes :global(.icon) {
+    color: var(--ink-soft);
+    margin-right: 2px;
+  }
+  h3 a {
+    text-decoration: none;
+  }
+  h3 a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  h3 a:hover {
+    text-decoration: underline;
+    text-decoration-color: var(--highlight);
+    text-decoration-thickness: 4px;
+  }
+  .summary {
+    margin: 0;
+    font-size: 0.97rem;
+    color: var(--ink-soft);
+  }
+  .makes {
+    margin: 0;
+    font-size: 0.88rem;
+  }
+  .meta {
+    list-style: none;
+    padding: 0;
+    margin: auto 0 0;
+    padding-top: 6px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 12px;
+    font-size: 0.85rem;
+    color: var(--ink-soft);
+    align-items: center;
+  }
+  .diff::before {
+    content: '';
+    display: inline-block;
+    width: 0.55em;
+    height: 0.55em;
+    border-radius: 50%;
+    margin-right: 0.35em;
+    vertical-align: 0.05em;
+    border: 1.5px solid currentColor;
+  }
+  .diff-easy::before {
+    background: transparent;
+  }
+  .diff-medium::before {
+    background: linear-gradient(90deg, currentColor 50%, transparent 50%);
+  }
+  .diff-hard::before {
+    background: currentColor;
+  }
+  .li-badge {
+    font-family: var(--font-hand);
+    font-size: 0.95rem;
+    color: var(--ink);
+  }
+</style>

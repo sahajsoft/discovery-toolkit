@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 128">
+  <!-- A change travels from a laptop through pipeline stages, each checked, out to users; feedback loops back -->
+  <rect class="i-paper" x="22" y="40" width="42" height="30" rx="2"/>
+  <path class="i-thin" d="M28 48 H44 M32 54 H52 M32 60 H46"/>
+  <rect class="i-soft" x="16" y="70" width="54" height="7" rx="2"/>
+  <path class="i-ink" d="M74 58 H84 M79 53 L85 58 L79 63"/>
+  <path class="i-note" d="M90 42 H122 L132 58 L122 74 H90 L100 58 Z"/>
+  <path class="i-note" d="M132 42 H164 L174 58 L164 74 H132 L142 58 Z"/>
+  <path class="i-note" d="M174 42 H206 L216 58 L206 74 H174 L184 58 Z"/>
+  <circle class="i-pos" cx="113" cy="26" r="8"/>
+  <circle class="i-pos" cx="155" cy="26" r="8"/>
+  <circle class="i-pos" cx="197" cy="26" r="8"/>
+  <path class="i-ink" d="M109 26.5 l3 3.5 l5 -6.5 M151 26.5 l3 3.5 l5 -6.5 M193 26.5 l3 3.5 l5 -6.5" style="stroke-width:2"/>
+  <path class="i-ink" d="M220 58 H234 M229 53 L235 58 L229 63"/>
+  <circle class="i-paper" cx="252" cy="40" r="7"/>
+  <path class="i-note" d="M240 64 C240 50 264 50 264 64 Z"/>
+  <circle class="i-paper" cx="268" cy="56" r="7"/>
+  <path class="i-note" d="M256 80 C256 66 280 66 280 80 Z"/>
+  <path class="i-ink i-dash" d="M258 90 C230 116 90 116 50 86"/>
+  <path class="i-ink" d="M50 94 L48 85 L57 84"/>
+</svg>

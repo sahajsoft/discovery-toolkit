@@ -1,0 +1,116 @@
+---
+import type { Resource } from '../lib/data';
+import Icon from './Icon.astro';
+import { UI_ICONS } from '../lib/icons';
+
+interface Props {
+  resources: Resource[];
+  compact?: boolean;
+}
+const { resources, compact = false } = Astro.props;
+const TYPE_LABEL: Record<string, string> = {
+  book: 'Book',
+  article: 'Article',
+  video: 'Video',
+  tool: 'Tool or template',
+  course: 'Course',
+  podcast: 'Podcast',
+};
+const LEVEL_LABEL: Record<string, string> = {
+  'start-here': 'Start here',
+  practitioner: 'Practitioner',
+  'deep-dive': 'Deep dive',
+};
+const order = { 'start-here': 0, practitioner: 1, 'deep-dive': 2 } as const;
+const sorted = [...resources].sort((a, b) => order[a.data.level] - order[b.data.level]);
+---
+
+<ul class:list={['resources', { compact }]}>
+  {
+    sorted.map((r) => (
+      <li class={`res type-${r.data.type}`} data-type={r.data.type} data-level={r.data.level}>
+        <span class="kind">
+          <span><Icon name={UI_ICONS[r.data.type]} /> {TYPE_LABEL[r.data.type]}</span>
+          {r.data.level === 'start-here' && <span class="start hand">start here</span>}
+        </span>
+        <span class="title">
+          {r.data.url ? (
+            <a href={r.data.url} rel="noopener" target="_blank">
+              {r.data.title}
+              <span class="visually-hidden"> (opens in a new tab)</span>
+            </a>
+          ) : (
+            r.data.title
+          )}
+        </span>
+        <span class="by muted">
+          {r.data.author}
+          {r.data.year && `, ${r.data.year}`}
+        </span>
+        {!compact && <span class="sum">{r.data.summary}</span>}
+        <span class="visually-hidden">Level: {LEVEL_LABEL[r.data.level]}</span>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .resources {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 14px;
+  }
+  .res {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    border-left: 5px solid var(--ink-faint);
+  }
+  .type-book {
+    border-left-color: var(--clay);
+  }
+  .type-video {
+    border-left-color: var(--coral);
+  }
+  .type-article {
+    border-left-color: var(--sky);
+  }
+  .type-tool {
+    border-left-color: var(--mint);
+  }
+  .type-course,
+  .type-podcast {
+    border-left-color: var(--plum);
+  }
+  .kind {
+    font-size: 0.8rem;
+    color: var(--ink-soft);
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .start {
+    font-size: 0.95rem;
+    color: var(--ink);
+    background: var(--highlight);
+    padding: 0 6px;
+    transform: rotate(-2deg);
+  }
+  .title {
+    font: 700 1.02rem/1.3 var(--font-display);
+  }
+  .by {
+    font-size: 0.88rem;
+  }
+  .sum {
+    font-size: 0.93rem;
+    margin-top: 4px;
+  }
+</style>

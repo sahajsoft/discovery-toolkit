@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 128">
+  <!-- A 2x2 of importance against evidence, with the important-but-unproven corner lit up to test first -->
+  <rect class="i-hl" x="156" y="10" width="86" height="52" rx="3"/>
+  <path class="i-ink" d="M72 116 V12 M72 116 H246"/>
+  <path class="i-ink" d="M65 21 L72 9 L79 21 M237 109 L249 116 L237 123"/>
+  <path class="i-thin i-dash" d="M156 14 V112 M76 62 H242"/>
+  <rect class="i-note" x="166" y="16" width="26" height="22" transform="rotate(-6 179 27)"/>
+  <rect class="i-note" x="202" y="20" width="26" height="22" transform="rotate(5 215 31)"/>
+  <path class="i-thin" d="M171 25 H186 M171 31 H182 M207 29 H222 M207 35 H218"/>
+  <text class="i-hand" x="199" y="57" text-anchor="middle" font-size="13">test first</text>
+  <rect class="i-paper" x="92" y="22" width="22" height="18" transform="rotate(4 103 31)"/>
+  <rect class="i-paper" x="122" y="34" width="22" height="18" transform="rotate(-3 133 43)"/>
+  <rect class="i-paper" x="96" y="76" width="22" height="18" transform="rotate(-4 107 85)"/>
+  <rect class="i-paper" x="172" y="70" width="22" height="18" transform="rotate(3 183 79)"/>
+  <path class="i-thin" d="M96 31 H110 M126 43 H140 M100 85 H114 M176 79 H190"/>
+  <text class="i-hand" x="60" y="64" text-anchor="middle" font-size="12" transform="rotate(-90 60 64)">important</text>
+  <text class="i-hand" x="214" y="106" text-anchor="middle" font-size="12">no evidence</text>
+</svg>

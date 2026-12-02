@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 128">
+  <!-- Dave Gray's canvas: goal band on top, a head in the middle, zones all around -->
+  <rect class="i-paper" x="46" y="8" width="208" height="112"/>
+  <path class="i-soft" d="M47.5 9.5 H252.5 L178 46 H122 Z"/>
+  <path class="i-ink" d="M150 9.5 V40"/>
+  <path class="i-thin" d="M47.5 118.5 L126 86 M252.5 118.5 L176 88 M184 70 H252.5"/>
+  <circle class="i-paper" cx="150" cy="66" r="30"/>
+  <path class="i-paper" d="M178 56 L190 70 L178 72 L184 80 L174 84"/>
+  <path class="i-ink" d="M126 58 C116 58 116 76 126 76"/>
+  <ellipse class="i-dot" cx="168" cy="58" rx="2.5" ry="4"/>
+  <path class="i-thin" d="M146 46 V84 M132 84 H164"/>
+  <rect class="i-note" x="64" y="52" width="22" height="20" transform="rotate(-5 75 62)"/>
+  <rect class="i-note" x="206" y="38" width="22" height="18" transform="rotate(4 217 47)"/>
+  <rect class="i-note" x="208" y="80" width="22" height="18" transform="rotate(-4 219 89)"/>
+  <rect class="i-note" x="138" y="100" width="24" height="16" transform="rotate(3 150 108)"/>
+  <text class="i-hand" x="100" y="26" text-anchor="middle" font-size="12">who</text>
+  <text class="i-hand" x="200" y="26" text-anchor="middle" font-size="12">do</text>
+</svg>

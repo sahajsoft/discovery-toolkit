@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 128">
+  <!-- A timeline with release flags, each carrying a bigger bundle of features than the last -->
+  <path class="i-ink" d="M24 98 H272 M264 92 L274 98 L264 104"/>
+  <path class="i-thin" d="M60 94 V102 M100 94 V102 M140 94 V102 M180 94 V102 M220 94 V102"/>
+  <circle class="i-hl" cx="76" cy="30" r="17"/>
+  <path class="i-ink" d="M66 98 V16"/>
+  <path class="i-note" d="M66 16 L96 24 L66 32 Z"/>
+  <text class="i-hand" x="66" y="116" text-anchor="middle" font-size="13">R1</text>
+  <path class="i-ink" d="M148 98 V16"/>
+  <path class="i-note" d="M148 16 L178 24 L148 32 Z"/>
+  <text class="i-hand" x="148" y="116" text-anchor="middle" font-size="13">R2</text>
+  <path class="i-ink" d="M230 98 V16"/>
+  <path class="i-note" d="M230 16 L260 24 L230 32 Z"/>
+  <text class="i-hand" x="230" y="116" text-anchor="middle" font-size="13">R3</text>
+  <rect class="i-paper" x="72" y="76" width="22" height="14"/>
+  <rect class="i-paper" x="72" y="60" width="22" height="14"/>
+  <rect class="i-paper" x="154" y="76" width="22" height="14"/>
+  <rect class="i-paper" x="154" y="60" width="22" height="14"/>
+  <rect class="i-paper" x="154" y="44" width="22" height="14"/>
+  <rect class="i-paper" x="236" y="76" width="22" height="14"/>
+  <rect class="i-paper" x="236" y="60" width="22" height="14"/>
+  <rect class="i-paper" x="236" y="44" width="22" height="14"/>
+</svg>

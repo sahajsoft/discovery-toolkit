@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 128">
+  <!-- RACI grid: decisions down the side, roles across the top, one A per row -->
+  <rect class="i-paper" x="40" y="8" width="210" height="112" rx="2"/>
+  <path class="i-ink" d="M40 36 H250 M106 8 V120"/>
+  <path class="i-thin" d="M40 57 H250 M40 78 H250 M40 99 H250 M142 8 V120 M178 8 V120 M214 8 V120"/>
+  <circle class="i-note" cx="124" cy="18" r="5"/><path class="i-note" d="M116 32 C116 24 132 24 132 32 Z"/>
+  <circle class="i-note" cx="160" cy="18" r="5"/><path class="i-note" d="M152 32 C152 24 168 24 168 32 Z"/>
+  <circle class="i-note" cx="196" cy="18" r="5"/><path class="i-note" d="M188 32 C188 24 204 24 204 32 Z"/>
+  <circle class="i-note" cx="232" cy="18" r="5"/><path class="i-note" d="M224 32 C224 24 240 24 240 32 Z"/>
+  <path class="i-thin" d="M48 47 H96 M48 68 H90 M48 89 H96 M48 110 H86"/>
+  <circle class="i-hl" cx="124" cy="46.5" r="8"/>
+  <circle class="i-hl" cx="196" cy="67.5" r="8"/>
+  <circle class="i-hl" cx="124" cy="88.5" r="8"/>
+  <circle class="i-hl" cx="160" cy="109.5" r="8"/>
+  <g class="i-hand" font-size="14" text-anchor="middle">
+    <text x="124" y="51.5">A</text><text x="160" y="51.5">R</text><text x="196" y="51.5">C</text><text x="232" y="51.5">I</text>
+    <text x="124" y="72.5">I</text><text x="160" y="72.5">C</text><text x="196" y="72.5">A</text><text x="232" y="72.5">R</text>
+    <text x="124" y="93.5">A</text><text x="160" y="93.5">R</text><text x="196" y="93.5">C</text><text x="232" y="93.5">C</text>
+    <text x="124" y="114.5">C</text><text x="160" y="114.5">A</text><text x="196" y="114.5">R</text><text x="232" y="114.5">I</text>
+  </g>
+</svg>

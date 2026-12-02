@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 128">
+  <!-- Value over time if shipped now versus late; the highlighted gap is the cost of delay -->
+  <path class="i-hl" d="M70 110 C84 40 104 28 132 28 H184 C196 28 202 70 208 110 Z"/>
+  <path class="i-ink" d="M70 110 C84 40 104 28 132 28 H184 C196 28 202 70 208 110"/>
+  <path class="i-note" d="M128 110 C140 70 152 62 170 62 H184 C194 62 202 86 208 110 Z"/>
+  <path class="i-ink" d="M56 110 V10 M51 18 L56 9 L61 18"/>
+  <path class="i-ink" d="M56 110 H250 M242 105 L251 110 L242 115"/>
+  <text class="i-hand" x="102" y="74" font-size="14" text-anchor="middle">£ lost</text>
+  <path class="i-ink" d="M72 120 H126 M118 116 L127 120 L118 124"/>
+  <text class="i-hand" x="40" y="24" font-size="15" text-anchor="middle">£</text>
+  <rect class="i-paper" x="214" y="12" width="30" height="30" rx="2"/>
+  <path class="i-ink" d="M214 21 H244"/>
+  <path class="i-ink" d="M222 8 V15 M236 8 V15" style="stroke-width:2"/>
+  <text class="i-hand" x="229" y="38" font-size="13" text-anchor="middle">24</text>
+  <path class="i-thin i-dash" d="M208 110 V48"/>
+</svg>

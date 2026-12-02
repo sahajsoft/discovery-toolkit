@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 128">
+  <!-- A north star above a chart climbing from today's baseline to the target line -->
+  <path class="i-thin" d="M58 12 V20 M58 68 V76 M26 44 H34 M82 44 H90 M36 22 l5 5 M80 22 l-5 5 M36 66 l5 -5 M80 66 l-5 -5"/>
+  <path class="i-hl" d="M58 24 L63.5 37.5 L78 38.5 L67 48 L70.5 62 L58 54.5 L45.5 62 L49 48 L38 38.5 L52.5 37.5 Z"/>
+  <path class="i-ink" d="M58 24 L63.5 37.5 L78 38.5 L67 48 L70.5 62 L58 54.5 L45.5 62 L49 48 L38 38.5 L52.5 37.5 Z"/>
+  <text class="i-hand" x="58" y="98" text-anchor="middle" font-size="13">north star</text>
+  <path class="i-soft" d="M126 90 L144 84 L160 87 L176 72 L192 66 L208 52 L226 34 V104 H126 Z" style="stroke:none"/>
+  <path class="i-ink" d="M116 12 V104 H244"/>
+  <path class="i-ink i-dash" d="M116 32 H240"/>
+  <text class="i-hand" x="128" y="26" font-size="12">target</text>
+  <text class="i-hand" x="126" y="118" text-anchor="middle" font-size="12">now</text>
+  <path class="i-ink" d="M126 90 L144 84 L160 87 L176 72 L192 66 L208 52 L226 34"/>
+  <circle class="i-dot" cx="126" cy="90" r="4.5"/>
+  <circle class="i-note" cx="226" cy="34" r="7"/>
+</svg>

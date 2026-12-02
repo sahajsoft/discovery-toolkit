@@ -1,0 +1,452 @@
+/* ──────────────────────────────────────────────────────────────────────────
+   Discovery Toolkit — design tokens and base styles.
+   The page is a whiteboard; each activity group is a colour of sticky note.
+   ────────────────────────────────────────────────────────────────────────── */
+
+:root {
+  /* Board */
+  --board: #f5f7fa;
+  --paper: #ffffff;
+  --ink: #1a2340;
+  --ink-soft: #4d5673;
+  --ink-faint: #7d859c;
+  --rule: #dde2ea;
+  --highlight: #ffe45c;
+  --focus: #2d45c9;
+  --button: #1a2340;
+  --button-ink: #ffffff;
+
+  /* Sticky-note pads, one per activity group */
+  --sun: #ffd84d;
+  --coral: #ffa585;
+  --rose: #f6abc6;
+  --plum: #cfaeea;
+  --iris: #aeb8f6;
+  --sky: #95d3f4;
+  --teal: #84d8cb;
+  --mint: #b9e7a5;
+  --olive: #d9dc8a;
+  --clay: #ebc6a2;
+  --slate: #c6cfdb;
+  --peach: #ffc48a;
+  --sticky-ink: #1a2340;
+
+  --tint: 32%;
+  --shadow-note: 0 1px 1px rgb(26 35 64 / 0.08), 0 8px 18px -8px rgb(26 35 64 / 0.35);
+  --shadow-lift: 0 2px 2px rgb(26 35 64 / 0.1), 0 16px 28px -10px rgb(26 35 64 / 0.4);
+
+  --font-display: 'Fraunces', Georgia, 'Times New Roman', serif;
+  --font-body: 'Atkinson Hyperlegible Next', 'Atkinson Hyperlegible', system-ui, sans-serif;
+  --font-hand: 'Kalam', 'Comic Neue', cursive;
+
+  --measure: 68ch;
+  --page: 1180px;
+  --gutter: clamp(16px, 4vw, 40px);
+  --radius: 4px;
+
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --board: #141b22;
+    --paper: #1c252f;
+    --ink: #e9edf3;
+    --ink-soft: #b3bccb;
+    --ink-faint: #8792a3;
+    --rule: #2c3845;
+    --highlight: #b89b12;
+    --focus: #9fb0ff;
+    --button: #e9edf3;
+    --button-ink: #141b22;
+    --tint: 13%;
+    --shadow-note: 0 1px 1px rgb(0 0 0 / 0.3), 0 10px 20px -8px rgb(0 0 0 / 0.7);
+    --shadow-lift: 0 2px 2px rgb(0 0 0 / 0.35), 0 18px 30px -10px rgb(0 0 0 / 0.8);
+    color-scheme: dark;
+  }
+}
+
+/* Reset-ish */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-padding-top: 88px;
+}
+body {
+  margin: 0;
+  background-color: var(--board);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  text-rendering: optimizeLegibility;
+}
+img,
+svg {
+  max-width: 100%;
+  display: block;
+}
+a {
+  color: inherit;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+}
+a:hover {
+  text-decoration-color: var(--highlight);
+  text-decoration-thickness: 4px;
+}
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+::selection {
+  background: var(--highlight);
+  color: var(--sticky-ink);
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-display);
+  line-height: 1.12;
+  letter-spacing: -0.01em;
+  margin: 0 0 0.5em;
+  font-weight: 600;
+  font-optical-sizing: auto;
+  text-wrap: balance;
+}
+h1 {
+  font-size: clamp(2.2rem, 5vw, 3.6rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+h2 {
+  font-size: clamp(1.5rem, 3vw, 2.1rem);
+}
+h3 {
+  font-size: 1.25rem;
+}
+p {
+  margin: 0 0 1em;
+}
+
+.wrap {
+  max-width: var(--page);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+.lede {
+  font-size: clamp(1.1rem, 2vw, 1.3rem);
+  color: var(--ink-soft);
+  max-width: 60ch;
+}
+.muted {
+  color: var(--ink-soft);
+}
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Highlighter mark, used for emphasis the way you would on a wall */
+mark,
+.hl {
+  background: linear-gradient(transparent 45%, var(--highlight) 45%, var(--highlight) 88%, transparent 88%);
+  color: inherit;
+  padding-inline: 0.1em;
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  font: 600 1rem/1 var(--font-display);
+  padding: 0.85em 1.2em;
+  border-radius: var(--radius);
+  border: 2px solid var(--button);
+  background: var(--button);
+  color: var(--button-ink);
+  text-decoration: none;
+  cursor: pointer;
+}
+.btn:hover {
+  text-decoration: none;
+  box-shadow: 4px 4px 0 var(--highlight);
+}
+.btn.ghost {
+  background: transparent;
+  color: var(--ink);
+}
+.btn.small {
+  font-size: 0.875rem;
+  padding: 0.6em 0.9em;
+}
+
+/* Long-form prose (activity bodies, guide, outcome pages) */
+.prose {
+  max-width: var(--measure);
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+.prose h2 {
+  margin-top: 2em;
+  font-size: 1.5rem;
+}
+.prose h3 {
+  margin-top: 1.6em;
+}
+.prose ol,
+.prose ul {
+  padding-left: 1.3em;
+  margin: 0 0 1.2em;
+}
+.prose li {
+  margin-bottom: 0.45em;
+}
+.prose ol > li::marker {
+  font-family: var(--font-display);
+  font-weight: 700;
+}
+.prose table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1.2em 0 1.6em;
+  font-size: 0.95rem;
+  display: block;
+  overflow-x: auto;
+}
+.prose th,
+.prose td {
+  text-align: left;
+  vertical-align: top;
+  padding: 0.55em 0.75em;
+  border-bottom: 1px solid var(--rule);
+}
+.prose th {
+  font-family: var(--font-display);
+  border-bottom: 2px solid var(--ink);
+}
+.prose pre {
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-left: 4px solid var(--highlight);
+  padding: 1em 1.2em;
+  overflow-x: auto;
+  font-size: 0.9rem;
+  border-radius: var(--radius);
+}
+.prose code {
+  font-size: 0.92em;
+}
+.prose blockquote {
+  margin: 1.4em 0;
+  padding: 0.9em 1.2em;
+  background: var(--paper);
+  border-left: 4px solid var(--ink);
+  font-size: 1.05em;
+}
+.prose hr {
+  border: 0;
+  border-top: 1px dashed var(--rule);
+  margin: 2.5em 0;
+}
+
+/* Group colour helpers: .c-sun, .c-coral ... */
+.c-sun { --note: var(--sun); }
+.c-coral { --note: var(--coral); }
+.c-rose { --note: var(--rose); }
+.c-plum { --note: var(--plum); }
+.c-iris { --note: var(--iris); }
+.c-sky { --note: var(--sky); }
+.c-teal { --note: var(--teal); }
+.c-mint { --note: var(--mint); }
+.c-olive { --note: var(--olive); }
+.c-clay { --note: var(--clay); }
+.c-slate { --note: var(--slate); }
+.c-peach { --note: var(--peach); }
+
+/* A sticky note */
+.note {
+  background: var(--note, var(--sun));
+  color: var(--sticky-ink);
+  box-shadow: var(--shadow-note);
+  border-radius: 2px 2px 3px 14px / 2px 2px 3px 6px;
+  padding: 14px 14px 16px;
+}
+.hand {
+  font-family: var(--font-hand);
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+/* Small coloured pill showing a group */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em;
+  font-size: 0.85rem;
+  font-weight: 600;
+  padding: 0.2em 0.6em 0.2em 0.45em;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--note) 45%, var(--paper));
+  color: var(--ink);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.tag::before {
+  content: '';
+  width: 0.7em;
+  height: 0.7em;
+  border-radius: 2px;
+  background: var(--note);
+  box-shadow: inset 0 0 0 1px rgb(26 35 64 / 0.15);
+}
+a.tag:hover {
+  background: var(--note);
+}
+
+/* Page section rhythm */
+.section {
+  padding-block: clamp(48px, 8vw, 88px);
+}
+.section-tight {
+  padding-block: clamp(32px, 5vw, 56px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+@media print {
+  body {
+    background: #fff;
+    color: #000;
+  }
+  .site-header,
+  .site-footer,
+  .no-print {
+    display: none !important;
+  }
+}
+
+/* GitHub-style task lists ("- [ ] item") used in "What good looks like" */
+.prose .contains-task-list {
+  list-style: none;
+  padding-left: 0;
+}
+.prose .task-list-item {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+}
+.prose .task-list-item input[type='checkbox'] {
+  appearance: none;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  border: 1.5px solid var(--ink-soft);
+  border-radius: 3px;
+  transform: translateY(2px);
+  background: var(--paper);
+}
+
+/* Lucide icons, sized to the text around them */
+.icon {
+  width: 1em;
+  height: 1em;
+  flex: none;
+  display: inline-block;
+  vertical-align: -0.14em;
+  stroke-width: 2;
+}
+
+/* ── Card illustrations (src/illustrations/*.svg) ─────────────────────────
+   Drawings use these classes instead of colours, so one drawing works on any
+   group colour. They are always drawn as ink on paper, also in dark mode,
+   like the sticky notes. */
+.ill {
+  background: color-mix(in srgb, var(--note, var(--slate)) var(--tint), var(--paper));
+}
+.ill svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  --ink: #1a2340;
+  --ink-soft: #4d5673;
+  --paper: #ffffff;
+  --highlight: #ffe45c;
+}
+.ill svg * {
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.ill .i-ink { fill: none; stroke: var(--ink); stroke-width: 2.5; }
+.ill .i-thin { fill: none; stroke: var(--ink-soft); stroke-width: 1.5; }
+.ill .i-paper { fill: var(--paper); stroke: var(--ink); stroke-width: 2.5; }
+.ill .i-note { fill: var(--note, var(--slate)); stroke: var(--ink); stroke-width: 2.5; }
+.ill .i-soft { fill: color-mix(in srgb, var(--note, var(--slate)) 45%, #fff); stroke: var(--ink); stroke-width: 2.5; }
+.ill .i-hl { fill: var(--highlight); stroke: none; }
+.ill .i-pos { fill: var(--mint); stroke: var(--ink); stroke-width: 2.5; }
+.ill .i-neg { fill: var(--coral); stroke: var(--ink); stroke-width: 2.5; }
+.ill .i-dot { fill: var(--ink); stroke: none; }
+.ill .i-hand { font-family: var(--font-hand); fill: var(--ink); stroke: none; }
+.ill .i-dash { stroke-dasharray: 5 6; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .ill {
+    background: color-mix(in srgb, var(--note, var(--slate)) 38%, #dfe4ec);
+  }
+}
+:root[data-theme='dark'] .ill {
+  background: color-mix(in srgb, var(--note, var(--slate)) 38%, #dfe4ec);
+}
+
+/* ── Diagrams (```mermaid blocks in content) ─────────────────────────────
+   Drawn on a white sheet in both themes, like the illustrations. */
+.diagram {
+  margin: 1.6em 0;
+  padding: 18px;
+  background: #ffffff;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  overflow-x: auto;
+  color-scheme: light;
+}
+.diagram pre.mermaid {
+  margin: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  text-align: center;
+  color: #1a2340;
+}
+/* Hide the diagram's source text for the moment before it is drawn. */
+.diagram pre.mermaid:not([data-processed]) {
+  visibility: hidden;
+  min-height: 160px;
+}
+.diagram svg {
+  height: auto;
+}
+@media (max-width: 640px) {
+  /* Keep labels readable on phones: scroll sideways instead of shrinking. */
+  .diagram svg {
+    min-width: 600px;
+  }
+}

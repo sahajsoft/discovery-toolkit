@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 128">
+  <!-- Options A, B, C weighed with pros and cons; the winner becomes an accepted decision record -->
+  <rect class="i-paper" x="26" y="10" width="76" height="30" rx="3"/>
+  <rect class="i-hl" x="20" y="44" width="88" height="38" rx="4"/>
+  <rect class="i-paper" x="26" y="48" width="76" height="30" rx="3"/>
+  <rect class="i-paper" x="26" y="86" width="76" height="30" rx="3"/>
+  <text class="i-hand" x="36" y="31" font-size="15">A</text>
+  <text class="i-hand" x="36" y="69" font-size="15">B</text>
+  <text class="i-hand" x="36" y="107" font-size="15">C</text>
+  <circle class="i-pos" cx="70" cy="25" r="7"/>
+  <circle class="i-neg" cx="88" cy="25" r="7"/>
+  <circle class="i-pos" cx="70" cy="63" r="7"/>
+  <circle class="i-pos" cx="88" cy="63" r="7"/>
+  <circle class="i-neg" cx="70" cy="101" r="7"/>
+  <circle class="i-neg" cx="88" cy="101" r="7"/>
+  <path class="i-ink" d="M66.5 25.5 l2.5 3 l4.5 -6 M66.5 63.5 l2.5 3 l4.5 -6 M84.5 63.5 l2.5 3 l4.5 -6" style="stroke-width:2"/>
+  <path class="i-ink" d="M85 22 l6 6 M91 22 l-6 6 M67 98 l6 6 M73 98 l-6 6 M85 98 l6 6 M91 98 l-6 6" style="stroke-width:2"/>
+  <path class="i-ink" d="M110 63 H140 M134 57 L141 63 L134 69"/>
+  <g transform="rotate(2 196 64)">
+    <rect class="i-paper" x="150" y="8" width="94" height="112" rx="2"/>
+    <text class="i-hand" x="160" y="28" font-size="14">ADR 4</text>
+    <path class="i-ink" d="M160 46 H184 M160 70 H188 M160 94 H200"/>
+    <path class="i-thin" d="M160 54 H232 M160 60 H220 M160 78 H232 M160 84 H214 M160 102 H232 M160 108 H222"/>
+  </g>
+  <g transform="rotate(-10 222 26)">
+    <rect class="i-pos" x="196" y="16" width="52" height="20" rx="4"/>
+    <text class="i-hand" x="222" y="30.5" text-anchor="middle" font-size="11">accepted</text>
+  </g>
+</svg>

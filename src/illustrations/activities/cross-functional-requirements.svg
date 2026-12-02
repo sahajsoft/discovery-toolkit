@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 128">
+  <!-- Measurable qualities: a load gauge, a response-time stopwatch, a security shield -->
+  <path class="i-soft" d="M30 96 A48 48 0 0 1 126 96 Z"/>
+  <path class="i-neg" d="M111.6 66 A40 40 0 0 1 118 96 H126 A48 48 0 0 0 118.4 70 Z"/>
+  <path class="i-thin" d="M38 96 H46 M49.7 66 l5.6 5.6 M78 56 v8 M106.3 66 l-5.6 5.6"/>
+  <path class="i-ink" d="M78 96 L98 68"/>
+  <circle class="i-dot" cx="78" cy="96" r="5"/>
+  <path class="i-ink" d="M24 96 H132"/>
+  <rect class="i-paper" x="166" y="30" width="14" height="7" rx="2"/>
+  <path class="i-ink" d="M173 37 V42 M193 46 l5 -5"/>
+  <circle class="i-paper" cx="173" cy="70" r="28"/>
+  <path class="i-thin" d="M173 46 v5 M173 89 v5 M149 70 h5 M192 70 h5"/>
+  <path class="i-ink" d="M173 70 V54 M173 70 L184 76"/>
+  <circle class="i-dot" cx="173" cy="70" r="3"/>
+  <text class="i-hand" x="173" y="119" text-anchor="middle" font-size="14">under 1s</text>
+  <path class="i-note" d="M238 32 C228 40 218 42 212 42 V68 C212 88 226 100 238 106 C250 100 264 88 264 68 V42 C258 42 248 40 238 32 Z"/>
+  <path class="i-ink" d="M226 70 l8 8 l15 -18" style="stroke-width:3.5"/>
+</svg>

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 128">
+  <!-- A lightning bolt of energy and people jumping up from their seats -->
+  <path class="i-hl" d="M60 6 L30 66 H54 L40 122 L92 50 H66 L84 6 Z"/>
+  <path class="i-ink" d="M60 6 L30 66 H54 L40 122 L92 50 H66 L84 6 Z"/>
+  <circle class="i-paper" cx="146" cy="24" r="11"/>
+  <path class="i-ink" d="M146 35 V72 M146 46 L126 22 M146 46 L168 26 M146 72 L130 96 L120 92 M146 72 L162 94 L176 90"/>
+  <path class="i-thin" d="M118 108 C130 104 160 104 176 108"/>
+  <path class="i-thin" d="M114 14 C110 20 110 28 114 34 M180 16 C184 22 184 30 180 36"/>
+  <circle class="i-paper" cx="226" cy="34" r="11"/>
+  <path class="i-ink" d="M226 45 V80 M226 54 L208 36 M226 54 L246 40 M226 80 L212 104 M226 80 L242 104"/>
+  <path class="i-thin" d="M200 26 C196 32 196 40 200 46 M254 28 C258 34 258 42 254 48"/>
+  <path class="i-ink" d="M196 116 H252"/>
+</svg>

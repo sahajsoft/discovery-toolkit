@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 128">
+  <!-- Two columns: hopes under a sun, concerns under a rain cloud -->
+  <rect class="i-paper" x="50" y="8" width="200" height="112" rx="2"/>
+  <path class="i-ink" d="M150 8 V120"/>
+  <circle class="i-hl" cx="100" cy="27" r="11"/>
+  <path class="i-thin" d="M100 10 V13 M100 41 V44 M83 27 H86 M114 27 H117 M88 15 l2 2 M110 37 l2 2 M112 15 l-2 2 M90 37 l-2 2"/>
+  <path class="i-soft" d="M182 34 C174 34 174 22 183 23 C184 14 198 13 201 20 C210 17 216 26 210 31 C214 35 210 39 205 38 L186 38 C183 38 182 36 182 34 Z"/>
+  <path class="i-thin" d="M188 42 l-3 6 M198 42 l-3 6 M208 42 l-3 6"/>
+  <rect class="i-pos" x="62" y="54" width="34" height="26" transform="rotate(-4 79 67)"/>
+  <rect class="i-pos" x="104" y="56" width="34" height="26" transform="rotate(3 121 69)"/>
+  <rect class="i-pos" x="80" y="86" width="34" height="26" transform="rotate(-2 97 99)"/>
+  <rect class="i-neg" x="162" y="55" width="34" height="26" transform="rotate(3 179 68)"/>
+  <rect class="i-neg" x="204" y="54" width="34" height="26" transform="rotate(-3 221 67)"/>
+  <rect class="i-neg" x="182" y="86" width="34" height="26" transform="rotate(2 199 99)"/>
+  <path class="i-thin" d="M68 64 H90 M68 70 H84 M110 67 H132 M86 96 H108 M86 102 H100 M168 66 H190 M210 64 H232 M210 70 H224 M188 97 H210"/>
+</svg>

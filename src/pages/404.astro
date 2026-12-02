@@ -1,0 +1,33 @@
+---
+import Base from '../layouts/Base.astro';
+import { url } from '../lib/url';
+---
+
+<Base title="Page not found">
+  <section class="wrap lost">
+    <p class="note hand c-sun">This note fell off the wall.</p>
+    <h1>We could not find that page</h1>
+    <p class="lede">It may have been renamed or moved. Try the activity list, or start from the plan builder.</p>
+    <p class="ctas">
+      <a class="btn" href={url('/activities')}>Browse activities</a>
+      <a class="btn ghost" href={url('/')}>Go to the home page</a>
+    </p>
+  </section>
+</Base>
+
+<style>
+  .lost {
+    padding-block: 80px;
+  }
+  .note {
+    display: inline-block;
+    font-size: 1.3rem;
+    transform: rotate(-4deg);
+    margin-bottom: 28px;
+  }
+  .ctas {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+</style>

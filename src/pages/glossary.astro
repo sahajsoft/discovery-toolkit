@@ -1,0 +1,90 @@
+---
+import Base from '../layouts/Base.astro';
+import { data } from '../lib/data';
+import { url } from '../lib/url';
+
+const d = await data();
+const letters = [...new Set(d.glossary.map((g) => g.data.term[0].toUpperCase()))];
+---
+
+<Base title="Glossary" description="Plain-language definitions of discovery and product jargon.">
+  <section class="wrap intro">
+    <h1>Glossary</h1>
+    <p class="lede">
+      Discovery comes with a lot of jargon. Here is what each term means in plain words, with a link to where it is used.
+    </p>
+    <nav class="letters" aria-label="Jump to a letter">
+      {letters.map((l) => <a href={`#letter-${l}`}>{l}</a>)}
+    </nav>
+  </section>
+  <dl class="wrap terms">
+    {
+      d.glossary.map((g, i) => {
+        const letter = g.data.term[0].toUpperCase();
+        const first = i === 0 || d.glossary[i - 1].data.term[0].toUpperCase() !== letter;
+        return (
+          <div class="term" id={first ? `letter-${letter}` : undefined}>
+            <dt id={g.id}>{g.data.term}</dt>
+            <dd>
+              {g.data.meaning}
+              {g.data.see && (
+                <>
+                  {' '}
+                  <a href={url(g.data.see)}>See more</a>
+                </>
+              )}
+            </dd>
+          </div>
+        );
+      })
+    }
+  </dl>
+</Base>
+
+<style>
+  .intro {
+    padding-block: 48px 16px;
+  }
+  .letters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .letters a {
+    display: inline-grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    font: 700 1rem var(--font-display);
+    text-decoration: none;
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+  }
+  .letters a:hover {
+    background: var(--highlight);
+    color: var(--sticky-ink);
+  }
+  .terms {
+    columns: 2 380px;
+    column-gap: 48px;
+    margin-block: 24px;
+  }
+  .term {
+    break-inside: avoid;
+    padding: 14px 0;
+    border-bottom: 1px dashed var(--rule);
+  }
+  dt {
+    font: 700 1.1rem var(--font-display);
+    scroll-margin-top: 90px;
+  }
+  dd {
+    margin: 4px 0 0;
+    color: var(--ink-soft);
+  }
+  dt:target {
+    background: var(--highlight);
+    color: var(--sticky-ink);
+  }
+</style>

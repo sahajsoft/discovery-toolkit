@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 128">
+  <!-- End of the day: a flip chart of what was done, decided and still open, and tomorrow's page -->
+  <path class="i-hl" d="M246 10 C230 14 226 36 240 44 C252 50 266 42 268 32 C258 38 244 32 246 10 Z"/>
+  <path class="i-ink" d="M80 108 L94 70 M164 108 L150 70 M122 108 V70"/>
+  <rect class="i-ink" x="70" y="10" width="104" height="6" rx="2"/>
+  <rect class="i-paper" x="76" y="14" width="92" height="76"/>
+  <circle class="i-pos" cx="90" cy="30" r="6"/>
+  <path class="i-ink" d="M87 30 l2.5 2.5 l4 -5" style="stroke-width:2"/>
+  <path class="i-thin" d="M102 30 H156"/>
+  <circle class="i-pos" cx="90" cy="50" r="6"/>
+  <path class="i-ink" d="M87 50 l2.5 2.5 l4 -5" style="stroke-width:2"/>
+  <path class="i-thin" d="M102 50 H150"/>
+  <text class="i-hand" x="90" y="76" text-anchor="middle" font-size="15">?</text>
+  <path class="i-thin" d="M102 71 H146"/>
+  <path class="i-ink" d="M174 50 C182 38 196 38 204 44 M196 38 L205 45 L195 48"/>
+  <rect class="i-paper" x="184" y="56" width="64" height="46" rx="3"/>
+  <rect class="i-note" x="184" y="56" width="64" height="14" rx="3"/>
+  <path class="i-ink" d="M202 52 V60 M232 52 V60" style="stroke-width:2"/>
+  <text class="i-hand" x="216" y="90" text-anchor="middle" font-size="12">tomorrow</text>
+</svg>

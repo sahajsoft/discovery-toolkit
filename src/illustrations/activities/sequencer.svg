@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 128">
+  <!-- Feature cards in numbered waves of up to three, with the MVP line drawn under the first waves -->
+  <rect class="i-paper" x="50" y="6" width="190" height="116" rx="2"/>
+  <text class="i-hand" x="62" y="27" font-size="13" text-anchor="middle">1</text>
+  <rect class="i-note" x="76" y="12" width="38" height="20"/>
+  <path class="i-thin" d="M81 20 H102 M81 26 H96"/>
+  <circle class="i-pos" cx="109" cy="17" r="3.5"/>
+  <rect class="i-note" x="120" y="12" width="38" height="20"/>
+  <path class="i-thin" d="M125 20 H146 M125 26 H140"/>
+  <circle class="i-pos" cx="153" cy="17" r="3.5"/>
+  <rect class="i-note" x="164" y="12" width="38" height="20"/>
+  <path class="i-thin" d="M169 20 H190 M169 26 H184"/>
+  <circle class="i-hl" cx="197" cy="17" r="3.5"/>
+  <text class="i-hand" x="62" y="53" font-size="13" text-anchor="middle">2</text>
+  <rect class="i-note" x="76" y="38" width="38" height="20"/>
+  <path class="i-thin" d="M81 46 H102 M81 52 H96"/>
+  <circle class="i-pos" cx="109" cy="43" r="3.5"/>
+  <rect class="i-note" x="120" y="38" width="38" height="20"/>
+  <path class="i-thin" d="M125 46 H146 M125 52 H140"/>
+  <circle class="i-hl" cx="153" cy="43" r="3.5"/>
+  <rect class="i-note" x="164" y="38" width="38" height="20"/>
+  <path class="i-thin" d="M169 46 H190 M169 52 H184"/>
+  <circle class="i-neg" cx="197" cy="43" r="3.5"/>
+  <text class="i-hand" x="62" y="85" font-size="13" text-anchor="middle">3</text>
+  <rect class="i-note" x="76" y="70" width="38" height="20"/>
+  <path class="i-thin" d="M81 78 H102 M81 84 H96"/>
+  <circle class="i-pos" cx="109" cy="75" r="3.5"/>
+  <rect class="i-note" x="120" y="70" width="38" height="20"/>
+  <path class="i-thin" d="M125 78 H146 M125 84 H140"/>
+  <circle class="i-hl" cx="153" cy="75" r="3.5"/>
+  <text class="i-hand" x="62" y="111" font-size="13" text-anchor="middle">4</text>
+  <rect class="i-note" x="76" y="96" width="38" height="20"/>
+  <path class="i-thin" d="M81 104 H102 M81 110 H96"/>
+  <circle class="i-pos" cx="109" cy="101" r="3.5"/>
+  <rect class="i-note" x="120" y="96" width="38" height="20"/>
+  <path class="i-thin" d="M125 104 H146 M125 110 H140"/>
+  <circle class="i-hl" cx="153" cy="101" r="3.5"/>
+  <rect class="i-note" x="164" y="96" width="38" height="20"/>
+  <path class="i-thin" d="M169 104 H190 M169 110 H184"/>
+  <circle class="i-hl" cx="197" cy="101" r="3.5"/>
+  <path class="i-thin" d="M56 35 H234 M56 93 H234"/>
+  <path class="i-ink i-dash" d="M40 64 H252" style="stroke-width:3"/>
+  <rect class="i-hl" x="222" y="38" width="40" height="22" transform="rotate(6 242 49)"/>
+  <text class="i-hand" x="242" y="54" font-size="14" text-anchor="middle" transform="rotate(6 242 49)">MVP</text>
+</svg>

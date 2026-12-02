@@ -1,0 +1,947 @@
+---
+import Base from '../layouts/Base.astro';
+import { data, AREA_META, AREA_ORDER } from '../lib/data';
+import { iconSvg } from '../lib/icons';
+
+const d = await data();
+
+// Everything the browser needs to build plans, serialised once at build time.
+const payload = {
+  areas: AREA_ORDER.map((id) => ({ id, title: AREA_META[id].title, question: AREA_META[id].question, icon: iconSvg(AREA_META[id].icon) })),
+  activities: d.activities.map((a) => {
+    const g = d.groupById.get(a.data.group.id)!;
+    return {
+      id: a.id,
+      title: a.data.title,
+      summary: a.data.summary,
+      group: g.data.title,
+      color: g.data.color,
+      icon: iconSvg(g.data.icon),
+      sequence: a.data.sequence,
+      duration: a.data.duration,
+      produces: a.data.produces.map((p) => p.id),
+      needs: a.data.needs.map((n) => n.id),
+      prework: a.data.prework,
+      ritual: a.data.ritual ?? null,
+      people: a.data.people,
+    };
+  }),
+  outcomes: d.outcomes.map((o) => ({
+    id: o.id,
+    title: o.data.title,
+    area: o.data.area,
+    recommended: o.data.recommended_activity.id,
+    producers: d.producersOf(o.id).map((a) => a.id),
+  })),
+  types: [...d.discoveryTypes].sort((a, b) => a.data.order - b.data.order).map((t) => ({
+    id: t.id,
+    title: t.data.title,
+    description: t.data.description,
+    suggestedDays: t.data.suggested_days,
+    essential: t.data.essential.map((x) => x.id),
+    helpful: t.data.helpful.map((x) => x.id),
+  })),
+  plans: d.plans.map((p) => ({
+    id: p.id,
+    title: p.data.title,
+    type: p.data.discovery_type.id,
+    days: p.data.days.filter((day) => !day.sessions.every((s) => d.activityById.get(s.id)?.data.prework)).length,
+    mode: p.data.mode,
+    activities: [...new Set(p.data.days.flatMap((day) => day.sessions.map((s) => s.id)))],
+    // The plan's own days, so the builder keeps its order and day breaks.
+    layout: p.data.days
+      .map((day) => day.sessions.map((s) => s.id).filter((id) => !d.activityById.get(id)?.data.prework))
+      .filter((ids) => ids.length),
+  })),
+};
+---
+
+<Base title="Plan builder" description="Build a discovery workshop agenda in three questions." section="planner">
+  <section class="wrap intro no-print">
+    <h1>Build your discovery plan</h1>
+    <p class="lede">
+      Answer three questions and you will get a day-by-day agenda with the right activities in a sensible order. Change
+      anything you like; the plan rebuilds as you go, and the link always holds your latest version.
+    </p>
+  </section>
+
+  <div class="wrap planner">
+    <form id="controls" class="controls no-print" onsubmit="return false" aria-label="Plan settings">
+      <fieldset>
+        <legend><span class="step">1</span> What are you discovering?</legend>
+        <div class="types" id="types"></div>
+      </fieldset>
+
+      <fieldset>
+        <legend><span class="step">2</span> How much time do you have?</legend>
+        <div class="seg" role="radiogroup" aria-label="Number of workshop days">
+          <label><input type="radio" name="days" value="1" /><span>1 day</span></label>
+          <label><input type="radio" name="days" value="3" /><span>3 days</span></label>
+          <label><input type="radio" name="days" value="5" checked /><span>1 week</span></label>
+          <label><input type="radio" name="days" value="10" /><span>2 weeks</span></label>
+        </div>
+        <div class="seg small" role="radiogroup" aria-label="Session length">
+          <label><input type="radio" name="mode" value="half" checked /><span>Half days</span></label>
+          <label><input type="radio" name="mode" value="full" /><span>Full days</span></label>
+        </div>
+        <label class="check toggle"><input type="checkbox" name="rituals" checked /><span>Add daily rituals: an ice breaker, a morning recap, an energiser after lunch, and an end-of-day recap and retro (about 45 minutes a day)</span></label>
+        <p class="hint" id="days-hint"></p>
+        <p class="hint">
+          Half days (09:00 to about 13:30 with rituals) let people keep up with their day jobs and are easier to stay
+          sharp in. Full days fit more but tire people out by day three.
+        </p>
+      </fieldset>
+
+      <fieldset>
+        <legend><span class="step">3</span> What do you need to leave with?</legend>
+        <p class="hint">
+          We have ticked the must-haves for this kind of discovery. Untick what you already have, and add the ones marked
+          worth adding if you have spare time.
+        </p>
+        <div id="outcomes"></div>
+      </fieldset>
+    </form>
+
+    <section class="plan" aria-labelledby="plan-title">
+      <div class="plan-head">
+        <h2 id="plan-title">Your plan</h2>
+        <div class="actions no-print">
+          <button type="button" class="btn small" id="copy">Copy as Markdown</button>
+          <button type="button" class="btn small ghost" id="share">Copy link</button>
+          <button type="button" class="btn small ghost" id="print">Print</button>
+        </div>
+      </div>
+      <p class="toast" id="toast" role="status" aria-live="polite"></p>
+      <div id="summary"></div>
+      <div id="plan"></div>
+      <div class="add no-print">
+        <label for="add-activity">Add another activity</label>
+        <div class="add-row">
+          <select id="add-activity" name="add-activity"></select>
+          <button type="button" class="btn small" id="add">Add to plan</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script type="application/json" id="planner-data" set:html={JSON.stringify(payload)} />
+</Base>
+
+<script>
+  type A = {
+    id: string; title: string; summary: string; group: string; color: string; icon: string; sequence: number;
+    duration: number; produces: string[]; needs: string[]; prework: boolean; ritual: Slot | null; people: string[];
+  };
+  type Slot = 'first-day-start' | 'day-start' | 'mid-day' | 'day-end';
+  type O = { id: string; title: string; area: string; recommended: string; producers: string[] };
+  type T = { id: string; title: string; description: string; suggestedDays: number; essential: string[]; helpful: string[] };
+  type P = { id: string; title: string; type: string; days: number; mode: 'half' | 'full'; activities: string[]; layout: string[][] };
+  type Payload = { areas: { id: string; title: string; question: string; icon: string }[]; activities: A[]; outcomes: O[]; types: T[]; plans: P[] };
+
+  const DATA: Payload = JSON.parse(document.getElementById('planner-data')!.textContent!);
+  const BASE = import.meta.env.BASE_URL.replace(/\/$/, '');
+  const act = new Map(DATA.activities.map((a) => [a.id, a]));
+  const out = new Map(DATA.outcomes.map((o) => [o.id, o]));
+  // Minutes available per day, including the short breaks between activities.
+  // A half day runs 09:00 to about 13:00 (with ten minutes of slack, as a
+  // facilitator would allow); a full day runs 09:00 to 17:00 less an hour for lunch.
+  const CAPACITY = { half: 250, full: 420 } as const;
+  const START = { half: 9 * 60, full: 9 * 60 };
+  const BREAK = 10;
+  const LUNCH = { at: 12 * 60, length: 60 };
+  const RITUALS = DATA.activities.filter((a) => a.ritual).sort((x, y) => x.sequence - y.sequence);
+  const ritualsFor = (slot: Slot) => RITUALS.filter((a) => a.ritual === slot);
+
+  type State = {
+    type: string;
+    days: number;
+    mode: 'half' | 'full';
+    outcomes: string[];
+    swaps: Record<string, string>; // outcome id -> chosen activity id
+    extra: string[];
+    removed: string[];
+    /** Daily rituals: ice breaker, morning recap, energiser, recap and retro. */
+    rituals: boolean;
+    /** Sample plan this started from; its order and day breaks are kept. */
+    plan?: string;
+  };
+
+  const esc = (s: string) =>
+    s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+  const fmt = (min: number) => (min < 60 ? `${min} min` : `${Math.floor(min / 60)} h${min % 60 ? ` ${min % 60} min` : ''}`);
+  const clock = (min: number) => `${String(Math.floor(min / 60)).padStart(2, '0')}:${String(min % 60).padStart(2, '0')}`;
+
+  /** A new plan starts with only the must-haves ticked, so it fits its suggested length. */
+  function defaults(typeId: string, _days?: number): string[] {
+    const t = DATA.types.find((x) => x.id === typeId) ?? DATA.types[0];
+    return [...t.essential];
+  }
+
+  // ── State in the URL, so a plan can be shared or bookmarked ───────────────
+  function readState(): State {
+    const p = new URLSearchParams(location.hash.slice(1));
+    const plan = DATA.plans.find((x) => x.id === (new URLSearchParams(location.search).get('plan') || p.get('p')));
+    const type = p.get('t') || plan?.type || DATA.types[0].id;
+    const preset = DATA.types.find((x) => x.id === type) ?? DATA.types[0];
+    const days = Number(p.get('d') || (plan ? [1, 3, 5, 10].find((n) => n >= plan.days) ?? 10 : preset.suggestedDays));
+    const base: State = {
+      type,
+      days: [1, 3, 5, 10].includes(days) ? days : 5,
+      mode: p.get('m') ? (p.get('m') === 'full' ? 'full' : 'half') : (plan?.mode ?? 'half'),
+      outcomes: p.has('o') ? (p.get('o') || '').split(',').filter((x) => out.has(x)) : plan ? [] : defaults(type, days),
+      swaps: Object.fromEntries(
+        (p.get('s') || '').split(',').filter(Boolean).map((x) => x.split(':')).filter(([o, a]) => out.has(o) && act.has(a)),
+      ),
+      extra: p.has('x') ? (p.get('x') || '').split(',').filter((x) => act.has(x)) : plan?.activities ?? [],
+      removed: (p.get('r') || '').split(',').filter((x) => act.has(x)),
+      rituals: p.get('w') !== '0',
+      plan: plan?.id,
+    };
+    return base;
+  }
+  function writeState(s: State) {
+    const p = new URLSearchParams();
+    p.set('t', s.type);
+    p.set('d', String(s.days));
+    p.set('m', s.mode);
+    p.set('o', s.outcomes.join(','));
+    const swaps = Object.entries(s.swaps).map(([o, a]) => `${o}:${a}`).join(',');
+    if (swaps) p.set('s', swaps);
+    if (s.extra.length) p.set('x', s.extra.join(','));
+    if (s.removed.length) p.set('r', s.removed.join(','));
+    if (!s.rituals) p.set('w', '0');
+    if (s.plan) p.set('p', s.plan);
+    history.replaceState(null, '', `${location.pathname}#${p.toString()}`);
+  }
+
+  let state = readState();
+
+  // ── Turning chosen outcomes into an ordered, day-by-day plan ──────────────
+  type Item = { a: A; forOutcomes: string[]; reason?: string; manual?: boolean };
+
+  function build(s: State) {
+    const items = new Map<string, Item>();
+    const add = (id: string, patch: Partial<Item>) => {
+      const a = act.get(id);
+      if (!a || s.removed.includes(id)) return;
+      const cur = items.get(id) ?? { a, forOutcomes: [] };
+      if (patch.forOutcomes) cur.forOutcomes.push(...patch.forOutcomes);
+      if (patch.reason && !cur.reason && !cur.forOutcomes.length) cur.reason = patch.reason;
+      if (patch.manual) cur.manual = true;
+      items.set(id, cur);
+    };
+    for (const oid of s.outcomes) {
+      const o = out.get(oid);
+      if (!o) continue;
+      add(s.swaps[oid] || o.recommended, { forOutcomes: [oid] });
+    }
+    for (const id of s.extra) add(id, { manual: true });
+    // Pull in prerequisites, repeatedly, so chains (A needs B needs C) resolve.
+    let grew = true;
+    while (grew) {
+      grew = false;
+      for (const it of [...items.values()]) {
+        for (const n of it.a.needs) {
+          if (!items.has(n) && act.has(n) && !s.removed.includes(n)) {
+            add(n, { reason: `${act.get(it.a.id)!.title} needs it` });
+            grew = true;
+          }
+        }
+      }
+    }
+    for (const r of RITUALS) items.delete(r.id); // rituals are placed by the timeline, not packed
+
+    const all = [...items.values()].sort((x, y) => x.a.sequence - y.a.sequence);
+    const prework = all.filter((i) => i.a.prework);
+    let sessions = all.filter((i) => !i.a.prework);
+
+    // A sample plan keeps its own order and starts a new day where it does.
+    // Anything added on top slots in by sequence after the plan's sessions.
+    const layout = DATA.plans.find((x) => x.id === s.plan)?.layout ?? [];
+    const breaks = new Set<string>();
+    if (layout.length) {
+      const pos = new Map(layout.flat().map((id, i) => [id, i]));
+      const ordered = sessions.filter((i) => pos.has(i.a.id)).sort((x, y) => pos.get(x.a.id)! - pos.get(y.a.id)!);
+      for (const it of sessions.filter((i) => !pos.has(i.a.id))) {
+        let at = ordered.length;
+        while (at > 0 && ordered[at - 1].a.sequence > it.a.sequence) at--;
+        ordered.splice(at, 0, it);
+      }
+      sessions = ordered;
+      for (const day of layout.slice(1)) {
+        const first = day.find((id) => items.has(id));
+        if (first) breaks.add(first);
+      }
+    }
+
+    // Pack sessions into days. Capacity counts sessions and the breaks between
+    // them; rituals and lunch are added around them afterwards.
+    const cap = CAPACITY[s.mode];
+    const days: Item[][] = [[]];
+    let used = 0;
+    for (const it of sessions) {
+      if (used > 0 && (used + BREAK + it.a.duration > cap || breaks.has(it.a.id))) {
+        days.push([]);
+        used = 0;
+      }
+      // The first session of a day has no break before it.
+      used += (used > 0 ? BREAK : 0) + it.a.duration;
+      days[days.length - 1].push(it);
+    }
+    if (!sessions.length) days.length = 0;
+
+    const timelines = days.map((day, i) => timeline(day, i, days.length, s));
+    const total = timelines.flat().reduce((n, r) => n + (r.kind === 'lunch' ? 0 : r.minutes), 0);
+    const covered = new Set(all.flatMap((i) => i.a.produces));
+    return { prework, days, timelines, total, covered };
+  }
+
+  type Row =
+    | { kind: 'session'; start: number; minutes: number; item: Item }
+    | { kind: 'ritual'; start: number; minutes: number; a: A }
+    | { kind: 'lunch'; start: number; minutes: number };
+
+  /** Lays out one day: opening ritual, sessions with breaks, lunch, energiser, closing rituals. */
+  function timeline(day: Item[], index: number, dayCount: number, s: State): Row[] {
+    const rows: Row[] = [];
+    // `t` is when the previous row ended. Sessions get a short break before
+    // them when they follow another session; rituals and lunch flow straight on.
+    let t = START[s.mode];
+    const push = (r: Row) => {
+      rows.push(r);
+      t = r.start + r.minutes;
+    };
+    const after = () => (rows.length && rows[rows.length - 1].kind === 'session' ? t + BREAK : t);
+    const ritual = (a: A) => push({ kind: 'ritual', start: t, minutes: a.duration, a });
+    if (s.rituals) ritualsFor(index === 0 ? 'first-day-start' : 'day-start').forEach(ritual);
+    let midDayDone = false;
+    day.forEach((item, k) => {
+      const more = k < day.length - 1;
+      push({ kind: 'session', start: after(), minutes: item.a.duration, item });
+      // Full days break for lunch once the morning is used up, then re-energise.
+      if (more && !midDayDone && s.mode === 'full' && t >= LUNCH.at) {
+        push({ kind: 'lunch', start: t, minutes: LUNCH.length });
+        if (s.rituals) ritualsFor('mid-day').forEach(ritual);
+        midDayDone = true;
+      }
+    });
+    if (s.rituals) {
+      const last = index === dayCount - 1;
+      const lastSeq = day.length ? day[day.length - 1].a.sequence : 0;
+      // On the final day, skip closing rituals that belong before the last session
+      // (no "plan for tomorrow" after the showcase), but keep the final retro.
+      ritualsFor('day-end')
+        .filter((a) => !last || a.sequence > lastSeq)
+        .forEach(ritual);
+    }
+    return rows;
+  }
+
+  // ── Rendering ────────────────────────────────────────────────────────────
+  const el = (id: string) => document.getElementById(id)!;
+
+  function renderControls() {
+    el('types').innerHTML = DATA.types
+      .map(
+        (t) => `<label class="type"><input type="radio" name="type" value="${t.id}" ${t.id === state.type ? 'checked' : ''}/>
+          <span><strong>${esc(t.title)}</strong><em>${esc(t.description)}</em></span></label>`,
+      )
+      .join('');
+    (document.querySelector(`input[name=days][value="${state.days}"]`) as HTMLInputElement).checked = true;
+    (document.querySelector(`input[name=mode][value="${state.mode}"]`) as HTMLInputElement).checked = true;
+    (document.querySelector('input[name=rituals]') as HTMLInputElement).checked = state.rituals;
+    const t = DATA.types.find((x) => x.id === state.type)!;
+    const label = (n: number) => (n === 1 ? 'one day' : n === 5 ? 'a week' : n === 10 ? 'two weeks' : `${n} days`);
+    el('days-hint').textContent = `Discoveries like this usually take ${label(t.suggestedDays)}.`;
+    el('outcomes').innerHTML = DATA.areas
+      .map((area) => {
+        const list = DATA.outcomes.filter((o) => o.area === area.id);
+        return `<div class="area"><p class="area-title"><strong>${area.icon} ${esc(area.title)}</strong> <span>${esc(area.question)}</span></p>
+          ${list
+            .map(
+              (o) => `<label class="check"><input type="checkbox" name="outcome" value="${o.id}" ${state.outcomes.includes(o.id) ? 'checked' : ''}/>
+              <span>${esc(o.title)}${t.essential.includes(o.id) ? ' <i class="must">must have</i>' : t.helpful.includes(o.id) ? ' <i class="worth">worth adding</i>' : ''}</span></label>`,
+            )
+            .join('')}</div>`;
+      })
+      .join('');
+  }
+
+  function itemHtml(it: Item, start: number | null) {
+    const a = it.a;
+    const swapOptions = it.forOutcomes
+      .flatMap((oid) => out.get(oid)!.producers.map((pid) => ({ oid, pid })))
+      .filter((x, i, arr) => arr.findIndex((y) => y.pid === x.pid) === i);
+    const why = it.forOutcomes.length
+      ? `For ${it.forOutcomes.map((o) => esc(out.get(o)!.title)).join(', ')}`
+      : it.reason
+        ? `Added because ${esc(it.reason)}`
+        : a.produces.length
+          ? `Leaves you with ${a.produces.map((o) => esc(out.get(o)?.title ?? o)).join(', ')}`
+          : 'Added by you';
+    const swap =
+      it.forOutcomes.length === 1 && swapOptions.length > 1
+        ? `<label class="swap no-print"><span class="visually-hidden">Swap ${esc(a.title)} for</span>
+            <select name="swap-${a.id}" data-swap="${it.forOutcomes[0]}">
+              ${swapOptions
+                .map((x) => `<option value="${x.pid}" ${x.pid === a.id ? 'selected' : ''}>${x.pid === a.id ? 'Swap for…' : esc(act.get(x.pid)!.title)}</option>`)
+                .join('')}
+            </select></label>`
+        : '';
+    return `<li class="item c-${a.color}">
+      ${start !== null ? `<span class="time">${clock(start)}</span>` : ''}
+      <span class="item-icon" title="${esc(a.group)}">${a.icon}</span>
+      <div class="item-body">
+        <a class="item-title" href="${BASE}/activities/${a.id}">${esc(a.title)}</a>
+        <span class="item-meta">${fmt(a.duration)} · ${esc(a.group)}</span>
+        <span class="item-why">${why}</span>
+      </div>
+      <div class="item-actions no-print">${swap}
+        <button type="button" class="remove" data-remove="${a.id}" aria-label="Remove ${esc(a.title)}">Remove</button>
+      </div>
+    </li>`;
+  }
+
+  function render() {
+    const plan = build(state);
+    const capacityTotal = state.days * CAPACITY[state.mode];
+    const over = plan.days.length > state.days;
+    const pct = Math.min(100, Math.round((plan.total / capacityTotal) * 100));
+    const missing = state.outcomes.filter((o) => !plan.covered.has(o));
+
+    el('summary').innerHTML = `
+      <div class="meter ${over ? 'over' : ''}">
+        <p><strong>${plan.days.flat().length} activities</strong>, about ${fmt(plan.total)} of workshop time${state.rituals ? ' including daily rituals' : ''},
+        across <strong>${plan.days.length} ${plan.days.length === 1 ? 'day' : 'days'}</strong> of ${state.mode}-day sessions.</p>
+        <div class="meter-bar" aria-hidden="true"><span style="width:${pct}%"></span></div>
+        ${
+          over
+            ? `<p class="warn">This needs ${plan.days.length} days but you have ${state.days}. Untick outcomes you can live without,
+               swap in shorter activities, or move interviews and reading into pre-work.</p>`
+            : `<p class="muted">${plan.days.length < state.days ? `That leaves ${state.days - plan.days.length} spare ${state.days - plan.days.length === 1 ? 'day' : 'days'} for overruns, deeper dives or pre-work.` : 'A full schedule. Protect the timeboxes.'}</p>`
+        }
+        ${missing.length ? `<p class="warn">Not covered because you removed its activity: ${missing.map((m) => esc(out.get(m)!.title)).join(', ')}.</p>` : ''}
+      </div>`;
+
+    const parts: string[] = [];
+    if (plan.prework.length) {
+      parts.push(`<section class="day prework"><h3>Before the workshop</h3>
+        <p class="muted">Schedule these in the week or two before day one, so the workshop starts from evidence rather than opinion.</p>
+        <ol class="items">${plan.prework.map((it) => itemHtml(it, null)).join('')}</ol></section>`);
+    }
+    plan.timelines.forEach((rows, i) => {
+      const html = rows.map((r) => {
+        if (r.kind === 'session') return itemHtml(r.item, r.start);
+        if (r.kind === 'lunch')
+          return `<li class="item lunch"><span class="time">${clock(r.start)}</span><span class="item-icon"></span><div class="item-body"><span class="item-title">Lunch</span></div></li>`;
+        return `<li class="item ritual c-${r.a.color}"><span class="time">${clock(r.start)}</span><span class="item-icon">${r.a.icon}</span><div class="item-body">
+          <a class="item-title" href="${BASE}/activities/${r.a.id}">${esc(r.a.title)}</a>
+          <span class="item-meta">${fmt(r.minutes)} · daily ritual</span></div></li>`;
+      });
+      parts.push(`<section class="day ${i >= state.days ? 'overflow' : ''}"><h3>Day ${i + 1}</h3><ol class="items">${html.join('')}</ol></section>`);
+    });
+    if (!plan.days.flat().length && !plan.prework.length) {
+      parts.push(`<p class="emptyplan">Tick at least one outcome on the left, or add an activity below, to start your plan.</p>`);
+    }
+    el('plan').innerHTML = parts.join('');
+
+    const inPlan = new Set([...plan.prework, ...plan.days.flat()].map((i) => i.a.id));
+    el('add-activity').innerHTML = DATA.activities
+      .filter((a) => !inPlan.has(a.id) && !a.ritual)
+      .map((a) => `<option value="${a.id}">${esc(a.title)} (${fmt(a.duration)})</option>`)
+      .join('');
+    writeState(state);
+  }
+
+  function markdown() {
+    const plan = build(state);
+    const t = DATA.types.find((x) => x.id === state.type)!;
+    const lines = [`# Discovery plan: ${t.title}`, '', `${state.days} ${state.days === 1 ? 'day' : 'days'} of ${state.mode}-day sessions. Built with Discovery Toolkit.`, ''];
+    const line = (it: Item, start?: number) =>
+      `- ${start !== undefined ? `${clock(start)} ` : ''}**${it.a.title}** (${fmt(it.a.duration)})${it.forOutcomes.length ? ` for ${it.forOutcomes.map((o) => out.get(o)!.title).join(', ')}` : ''}`;
+    if (plan.prework.length) lines.push('## Before the workshop', ...plan.prework.map((it) => line(it)), '');
+    plan.timelines.forEach((rows, i) => {
+      lines.push(`## Day ${i + 1}`);
+      for (const r of rows) {
+        if (r.kind === 'session') lines.push(line(r.item, r.start));
+        else if (r.kind === 'lunch') lines.push(`- ${clock(r.start)} Lunch`);
+        else lines.push(`- ${clock(r.start)} ${r.a.title} (${fmt(r.minutes)})`);
+      }
+      lines.push('');
+    });
+    lines.push('## What we will leave with', ...state.outcomes.filter((o) => plan.covered.has(o)).map((o) => `- [ ] ${out.get(o)!.title}`), '');
+    lines.push(`Edit this plan: ${location.href}`);
+    return lines.join('\n');
+  }
+
+  function toast(msg: string) {
+    const t = el('toast');
+    t.textContent = msg;
+    setTimeout(() => (t.textContent = ''), 2500);
+  }
+
+  // ── Events ───────────────────────────────────────────────────────────────
+  el('controls').addEventListener('change', (e) => {
+    const target = e.target as HTMLInputElement;
+    if (target.name === 'type') {
+      const days = DATA.types.find((x) => x.id === target.value)!.suggestedDays;
+      state = { ...state, type: target.value, days, outcomes: defaults(target.value, days), swaps: {}, extra: [], removed: [], plan: undefined };
+      renderControls();
+    } else if (target.name === 'days') {
+      state.days = Number(target.value);
+    } else if (target.name === 'rituals') {
+      state.rituals = target.checked;
+    } else if (target.name === 'mode') {
+      state.mode = target.value as State['mode'];
+    } else if (target.name === 'outcome') {
+      state.outcomes = Array.from(document.querySelectorAll<HTMLInputElement>('input[name=outcome]:checked')).map((x) => x.value);
+      // Re-ticking an outcome should bring back its activity even if removed before.
+      if (target.checked) {
+        const o = out.get(target.value)!;
+        state.removed = state.removed.filter((r) => r !== (state.swaps[o.id] || o.recommended));
+      }
+    }
+    render();
+  });
+
+  el('plan').addEventListener('change', (e) => {
+    const s = e.target as HTMLSelectElement;
+    if (s.dataset.swap) {
+      state.swaps[s.dataset.swap] = s.value;
+      state.removed = state.removed.filter((r) => r !== s.value);
+      render();
+    }
+  });
+
+  el('plan').addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest('[data-remove]') as HTMLElement | null;
+    if (!b) return;
+    const id = b.dataset.remove!;
+    state.extra = state.extra.filter((x) => x !== id);
+    if (!state.removed.includes(id)) state.removed.push(id);
+    render();
+  });
+
+  el('add').addEventListener('click', () => {
+    const id = (el('add-activity') as HTMLSelectElement).value;
+    if (!id) return;
+    state.removed = state.removed.filter((r) => r !== id);
+    if (!state.extra.includes(id)) state.extra.push(id);
+    render();
+  });
+
+  el('copy').addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(markdown());
+      toast('Plan copied as Markdown. Paste it into Confluence, Notion, a doc or Slack.');
+    } catch {
+      toast('Your browser blocked the clipboard. Use Print instead, or copy the link.');
+    }
+  });
+  el('share').addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(location.href);
+      toast('Link copied. Anyone who opens it sees this exact plan.');
+    } catch {
+      toast('Your browser blocked the clipboard. Copy the address bar instead.');
+    }
+  });
+  el('print').addEventListener('click', () => window.print());
+
+  renderControls();
+  render();
+</script>
+
+<style is:global>
+  .planner {
+    display: grid;
+    grid-template-columns: minmax(300px, 400px) minmax(0, 1fr);
+    gap: clamp(24px, 4vw, 48px);
+    align-items: start;
+    padding-bottom: 40px;
+  }
+  @media (max-width: 960px) {
+    .planner {
+      grid-template-columns: 1fr;
+    }
+  }
+  .intro {
+    padding-block: 48px 28px;
+  }
+  .controls {
+    display: grid;
+    gap: 22px;
+  }
+  .controls fieldset {
+    border: 1px solid var(--rule);
+    background: var(--paper);
+    border-radius: var(--radius);
+    padding: 18px 18px 20px;
+    margin: 0;
+    min-width: 0;
+  }
+  .controls legend {
+    font: 700 1.1rem var(--font-display);
+    padding: 0 6px;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+  .step {
+    display: inline-grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    background: var(--highlight);
+    color: var(--sticky-ink);
+    border-radius: 50%;
+    font-size: 0.95rem;
+  }
+  .hint {
+    font-size: 0.9rem;
+    color: var(--ink-soft);
+    margin: 10px 0 0;
+  }
+  .types {
+    display: grid;
+    gap: 8px;
+  }
+  .type {
+    cursor: pointer;
+  }
+  .type input,
+  .seg input,
+  .check input {
+    position: absolute;
+    opacity: 0;
+  }
+  .type span {
+    display: grid;
+    gap: 2px;
+    padding: 10px 12px;
+    border: 1.5px solid var(--rule);
+    border-radius: var(--radius);
+  }
+  .type em {
+    font-style: normal;
+    font-size: 0.88rem;
+    color: var(--ink-soft);
+  }
+  .type input:checked + span {
+    border-color: var(--ink);
+    background: color-mix(in srgb, var(--highlight) 30%, var(--paper));
+    box-shadow: 3px 3px 0 var(--ink);
+  }
+  .type input:focus-visible + span,
+  .seg input:focus-visible + span,
+  .check input:focus-visible + span {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
+  }
+  .seg {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 4px;
+  }
+  .seg.small {
+    margin-top: 10px;
+  }
+  .seg label {
+    position: relative;
+    cursor: pointer;
+  }
+  .seg span {
+    display: inline-block;
+    padding: 8px 14px;
+    border: 1.5px solid var(--rule);
+    border-radius: var(--radius);
+    font-weight: 600;
+  }
+  .seg.small span {
+    padding: 5px 10px;
+    font-size: 0.9rem;
+  }
+  .seg input:checked + span {
+    background: var(--ink);
+    color: var(--paper);
+    border-color: var(--ink);
+  }
+  .area {
+    margin-top: 16px;
+  }
+  .area-title {
+    margin: 0 0 6px;
+    font-size: 0.9rem;
+  }
+  .area-title span {
+    color: var(--ink-soft);
+  }
+  .check {
+    position: relative;
+    display: block;
+    cursor: pointer;
+    font-size: 0.95rem;
+  }
+  .check span {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    padding: 4px 0;
+  }
+  .check span::before {
+    content: '';
+    flex: none;
+    width: 16px;
+    height: 16px;
+    border: 1.5px solid var(--ink-soft);
+    border-radius: 3px;
+    transform: translateY(3px);
+  }
+  .check input:checked + span::before {
+    background: var(--ink)
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='white' stroke-width='2.2'/%3E%3C/svg%3E")
+      center/12px no-repeat;
+    border-color: var(--ink);
+  }
+  .must {
+    font-family: var(--font-hand);
+    font-style: normal;
+    font-size: 0.9rem;
+    background: var(--highlight);
+    color: var(--sticky-ink);
+    padding: 0 5px;
+    white-space: nowrap;
+  }
+  .worth {
+    font-family: var(--font-hand);
+    font-style: normal;
+    font-size: 0.9rem;
+    border: 1.5px dashed var(--ink-faint);
+    padding: 0 5px;
+    white-space: nowrap;
+  }
+  .plan-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+  .plan-head h2 {
+    margin: 0;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .toast {
+    min-height: 1.5em;
+    font-weight: 600;
+    margin: 8px 0;
+  }
+  .meter {
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    margin-bottom: 20px;
+  }
+  .meter p {
+    margin: 0 0 8px;
+  }
+  .meter p:last-child {
+    margin: 0;
+  }
+  .meter-bar {
+    height: 10px;
+    background: var(--board);
+    border-radius: 5px;
+    overflow: hidden;
+    margin-bottom: 10px;
+    border: 1px solid var(--rule);
+  }
+  .meter-bar span {
+    display: block;
+    height: 100%;
+    background: var(--mint);
+  }
+  .meter.over .meter-bar span {
+    background: var(--coral);
+  }
+  .warn {
+    font-weight: 600;
+    background: color-mix(in srgb, var(--coral) 30%, var(--paper));
+    padding: 8px 10px;
+    border-radius: var(--radius);
+  }
+  .day {
+    margin-bottom: 22px;
+  }
+  .day h3 {
+    font-size: 1.15rem;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+  }
+  .day.overflow h3::after {
+    content: 'beyond your time';
+    font: 400 0.95rem var(--font-hand);
+    background: var(--coral);
+    color: var(--sticky-ink);
+    padding: 0 6px;
+  }
+  .items {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 8px;
+  }
+  .item-icon {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--note, var(--slate)) 55%, var(--paper));
+    color: var(--sticky-ink);
+    font-size: 1rem;
+  }
+  .item {
+    display: grid;
+    grid-template-columns: auto auto 1fr auto;
+    gap: 12px;
+    align-items: start;
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-left: 8px solid var(--note, var(--slate));
+    border-radius: 2px;
+    padding: 10px 12px;
+  }
+  .prework .item {
+    grid-template-columns: auto 1fr auto;
+  }
+  .item.ritual,
+  .item.lunch {
+    background: transparent;
+    border-style: dashed;
+    padding-block: 6px;
+  }
+  .item.lunch {
+    border-left: 8px solid var(--rule);
+  }
+  .item.lunch .item-icon {
+    background: transparent;
+  }
+  .item.ritual .item-title,
+  .item.lunch .item-title {
+    font-size: 0.95rem;
+  }
+  .toggle {
+    margin-top: 12px;
+    font-size: 0.92rem;
+  }
+  .time {
+    font: 700 0.95rem var(--font-display);
+    font-variant-numeric: tabular-nums;
+    padding-top: 1px;
+  }
+  .item-body {
+    display: grid;
+    gap: 1px;
+    min-width: 0;
+  }
+  .item-title {
+    font: 700 1.02rem var(--font-display);
+    text-decoration: none;
+  }
+  .item-title:hover {
+    text-decoration: underline;
+    text-decoration-color: var(--highlight);
+    text-decoration-thickness: 4px;
+  }
+  .item-meta,
+  .item-why {
+    font-size: 0.86rem;
+    color: var(--ink-soft);
+  }
+  .item-actions {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+  .item-actions select {
+    font: inherit;
+    font-size: 0.85rem;
+    padding: 4px 6px;
+    max-width: 160px;
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    background: var(--paper);
+    color: var(--ink);
+  }
+  .remove {
+    font: inherit;
+    font-size: 0.85rem;
+    background: none;
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    padding: 4px 8px;
+    cursor: pointer;
+    color: var(--ink-soft);
+  }
+  .remove:hover {
+    color: var(--ink);
+    border-color: var(--ink);
+  }
+  @media (max-width: 560px) {
+    .item {
+      grid-template-columns: auto auto 1fr;
+    }
+    .item-actions {
+      grid-column: 1 / -1;
+      justify-content: flex-start;
+    }
+  }
+  .emptyplan {
+    padding: 28px;
+    background: var(--paper);
+    border: 1.5px dashed var(--rule);
+    text-align: center;
+  }
+  .add {
+    margin-top: 24px;
+    display: grid;
+    gap: 6px;
+    font-weight: 600;
+  }
+  .add-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .add select {
+    flex: 1;
+    min-width: 0;
+    font: inherit;
+    font-weight: 400;
+    padding: 8px 10px;
+    border: 1.5px solid var(--rule);
+    border-radius: var(--radius);
+    background: var(--paper);
+    color: var(--ink);
+  }
+  @media print {
+    .planner {
+      display: block;
+    }
+    .item {
+      break-inside: avoid;
+    }
+  }
+</style>

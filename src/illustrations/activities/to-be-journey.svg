@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 128">
+  <!-- A persona walks steps to a goal flag; features hang under each step -->
+  <g transform="translate(0 6)">
+    <circle class="i-paper" cx="34" cy="30" r="8"/>
+    <path class="i-note" d="M20 60 C20 42 48 42 48 60 Z"/>
+    <path class="i-ink" d="M50 44 H62 M57 39 L62 44 L57 49"/>
+    <rect class="i-note" x="66" y="32" width="34" height="24"/>
+    <rect class="i-note" x="112" y="32" width="34" height="24"/>
+    <rect class="i-note" x="158" y="32" width="34" height="24"/>
+    <rect class="i-note" x="204" y="32" width="34" height="24"/>
+    <path class="i-ink" d="M100 44 H110 M146 44 H156 M192 44 H202 M238 44 H248"/>
+    <path class="i-thin" d="M72 41 H94 M72 47 H88 M118 41 H140 M118 47 H134 M164 41 H186 M164 47 H180 M210 41 H232 M210 47 H226"/>
+    <path class="i-ink" d="M252 54 V14"/>
+    <path class="i-note" d="M252 14 L276 21 L252 28 Z"/>
+    <path class="i-thin i-dash" d="M83 56 V66 M129 56 V66 M175 56 V66 M221 56 V66"/>
+    <rect class="i-paper" x="70" y="66" width="26" height="15" transform="rotate(-3 83 73)"/>
+    <rect class="i-paper" x="71" y="86" width="26" height="15" transform="rotate(2 84 93)"/>
+    <rect class="i-paper" x="116" y="66" width="26" height="15" transform="rotate(3 129 73)"/>
+    <rect class="i-paper" x="162" y="66" width="26" height="15" transform="rotate(-2 175 73)"/>
+    <rect class="i-hl" x="162" y="86" width="26" height="15" transform="rotate(3 175 93)"/>
+    <rect class="i-ink" x="162" y="86" width="26" height="15" transform="rotate(3 175 93)"/>
+    <rect class="i-paper" x="208" y="66" width="26" height="15" transform="rotate(2 221 73)"/>
+    <path class="i-thin" d="M75 74 H91 M76 94 H92 M121 74 H137 M167 74 H183 M167 94 H183 M213 74 H229"/>
+  </g>
+</svg>

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 128">
+  <!-- A road into the distance with dated signposts and milestone diamonds, ending at go-live -->
+  <path class="i-soft" d="M44 122 C94 92 172 62 224 30 L236 30 C214 62 200 92 186 122 Z"/>
+  <path class="i-ink" d="M44 122 C94 92 172 62 224 30 M186 122 C200 92 214 62 236 30"/>
+  <path class="i-ink i-dash" d="M115 122 C147 92 193 62 230 30"/>
+  <path class="i-ink" d="M44 106 V72"/>
+  <rect class="i-paper" x="22" y="56" width="44" height="18" rx="2"/>
+  <text class="i-hand" x="44" y="70" text-anchor="middle" font-size="13">Mar</text>
+  <path class="i-ink" d="M118 80 V50"/>
+  <rect class="i-paper" x="96" y="34" width="44" height="18" rx="2"/>
+  <text class="i-hand" x="118" y="48" text-anchor="middle" font-size="13">Jul</text>
+  <path class="i-ink" d="M254 86 V60"/>
+  <rect class="i-hl" x="232" y="44" width="44" height="18" rx="2"/>
+  <text class="i-hand" x="254" y="58" text-anchor="middle" font-size="13">Nov</text>
+  <path class="i-ink" d="M230 30 V8"/>
+  <path class="i-note" d="M230 8 L254 15 L230 22 Z"/>
+  <path class="i-note" d="M130 106 L139 97 L148 106 L139 115 Z"/>
+  <path class="i-note" d="M178 72 L185 65 L192 72 L185 79 Z"/>
+  <path class="i-note" d="M208 49 L213 44 L218 49 L213 54 Z"/>
+</svg>

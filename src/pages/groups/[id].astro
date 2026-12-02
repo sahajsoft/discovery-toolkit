@@ -1,0 +1,214 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import ActivityCard from '../../components/ActivityCard.astro';
+import ResourceList from '../../components/ResourceList.astro';
+import { data, formatMinutes, type Group } from '../../lib/data';
+import { url } from '../../lib/url';
+import Icon from '../../components/Icon.astro';
+
+export async function getStaticPaths() {
+  const d = await data();
+  return d.groups.map((group) => ({ params: { id: group.id }, props: { group } }));
+}
+const { group } = Astro.props as { group: Group };
+const d = await data();
+const { Content } = await render(group);
+const list = d.activitiesIn(group.id);
+const phase = d.phaseOf(group.id);
+const resources = d.resourcesFor({ group: group.id });
+const idx = d.groups.findIndex((g) => g.id === group.id);
+const next = d.groups[idx + 1];
+---
+
+<Base title={group.data.title} description={group.data.question} section="activities">
+  <div class={`c-${group.data.color}`}>
+    <header class="head">
+      <div class="wrap head-grid">
+        <div>
+          <p class="crumbs"><a href={url('/activities')}>Activities</a> <span aria-hidden="true">/</span> {phase ? `${phase.title} phase` : 'Every day of the workshop'}</p>
+          <h1>{group.data.title}</h1>
+          <p class="lede">{list.length} activities that help you answer one question.</p>
+        </div>
+        <p class="big note hand"><span class="big-icon"><Icon name={group.data.icon} /></span>{group.data.question}</p>
+      </div>
+    </header>
+
+    <section class="wrap section-tight">
+      <h2>Compare them at a glance</h2>
+      <div class="table-wrap">
+        <table class="compare">
+          <thead>
+            <tr>
+              <th scope="col">Activity</th>
+              <th scope="col">Best when</th>
+              <th scope="col">Time</th>
+              <th scope="col">Facilitation</th>
+              <th scope="col">Leaves you with</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              list.map((a) => (
+                <tr>
+                  <th scope="row">
+                    <a href={url(`/activities/${a.id}`)}>{a.data.title}</a>
+                  </th>
+                  <td>{a.data.use_when[0]}</td>
+                  <td class="nowrap">{formatMinutes(a.data.duration)}</td>
+                  <td>{a.data.difficulty}</td>
+                  <td>
+                    {a.data.produces
+                      .map((p) => d.outcomeById.get(p.id)?.data.title)
+                      .filter(Boolean)
+                      .join(', ')}
+                  </td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="wrap section-tight split">
+      <div class="prose">
+        <Content />
+      </div>
+      <div class="cards">
+        {list.map((a) => <ActivityCard activity={a} hideGroup />)}
+      </div>
+    </section>
+
+    {
+      resources.length > 0 && (
+        <section class="wrap section-tight">
+          <h2>Learn more</h2>
+          <ResourceList resources={resources} />
+        </section>
+      )
+    }
+
+    {
+      next && (
+        <nav class="wrap nextgroup" aria-label="Next group">
+          <a href={url(`/groups/${next.id}`)} class={`c-${next.data.color}`}>
+            <span class="muted">Next in a typical discovery</span>
+            <strong>{next.data.title}</strong>
+          </a>
+        </nav>
+      )
+    }
+  </div>
+</Base>
+
+<style>
+  .head {
+    background: color-mix(in srgb, var(--note) var(--tint), var(--board));
+    border-bottom: 1px solid var(--rule);
+    padding-block: 40px 44px;
+  }
+  .head-grid {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 32px;
+    align-items: center;
+  }
+  .crumbs {
+    font-size: 0.92rem;
+    display: flex;
+    gap: 8px;
+  }
+  .big {
+    width: 260px;
+    min-height: 200px;
+    font-size: 1.45rem;
+    line-height: 1.25;
+    transform: rotate(2.5deg);
+    display: flex;
+    align-items: center;
+    padding: 24px;
+    margin: 0;
+  }
+  .big {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 10px;
+  }
+  .big-icon {
+    font-size: 2rem;
+    line-height: 1;
+  }
+  @media (max-width: 720px) {
+    .head-grid {
+      grid-template-columns: 1fr;
+    }
+    .big {
+      width: auto;
+      min-height: 0;
+      transform: rotate(-1deg);
+    }
+  }
+  .table-wrap {
+    overflow-x: auto;
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+  }
+  .compare {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.95rem;
+    min-width: 720px;
+  }
+  .compare th,
+  .compare td {
+    text-align: left;
+    vertical-align: top;
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--rule);
+  }
+  .compare thead th {
+    font-family: var(--font-display);
+    border-bottom: 2px solid var(--ink);
+    background: color-mix(in srgb, var(--note) 18%, var(--paper));
+  }
+  .compare tbody th {
+    font-family: var(--font-display);
+    white-space: nowrap;
+  }
+  .nowrap {
+    white-space: nowrap;
+  }
+  .split {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    gap: 48px;
+    align-items: start;
+  }
+  @media (max-width: 960px) {
+    .split {
+      grid-template-columns: 1fr;
+    }
+  }
+  .cards {
+    display: grid;
+    gap: 14px;
+  }
+  .nextgroup a {
+    display: inline-grid;
+    gap: 2px;
+    padding: 16px 20px;
+    text-decoration: none;
+    background: var(--note);
+    color: var(--sticky-ink);
+    box-shadow: var(--shadow-note);
+    border-radius: 2px 2px 3px 12px;
+  }
+  .nextgroup .muted {
+    color: var(--sticky-ink);
+    opacity: 0.75;
+    font-size: 0.88rem;
+  }
+</style>

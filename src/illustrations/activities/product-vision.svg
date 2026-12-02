@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 128">
+  <!-- A flag on the far hill and the path that leads there -->
+  <circle class="i-hl" cx="86" cy="38" r="14"/>
+  <path class="i-thin" d="M86 14 V19 M86 57 V62 M62 38 H67 M105 38 H110 M69 21 l3 3 M100 52 l3 3 M103 21 l-3 3 M72 52 l-3 3"/>
+  <path class="i-soft" d="M126 114 C146 74 170 54 196 54 C224 54 248 82 266 114 Z"/>
+  <path class="i-note" d="M30 114 C56 94 92 92 120 114 Z"/>
+  <path class="i-ink" d="M22 114 H278"/>
+  <path class="i-ink i-dash" d="M84 122 C112 110 150 112 164 98 C176 86 178 70 192 60"/>
+  <path class="i-ink" d="M196 54 V22"/>
+  <path class="i-note" d="M196 22 L224 30 L196 38 Z"/>
+</svg>

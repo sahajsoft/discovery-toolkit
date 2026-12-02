@@ -1,0 +1,845 @@
+# Learning resources for the "Learn more" library.
+# Every url below was checked to resolve to the named resource (HTTP fetch or
+# YouTube oEmbed) on 2026-12-02. Books without a url could not be verified
+# against an author or publisher page; do not add one without checking it.
+
+# ---------------------------------------------------------------------------
+# Start here: what discovery and inception are
+# ---------------------------------------------------------------------------
+
+- id: lean-inception-book
+  title: "Lean Inception: How to Align People and Build the Right Product"
+  author: Paulo Caroli
+  type: book
+  url: https://caroli.org/en/livro/lean-inception-how-to-align-people-and-build-the-right-product/
+  summary: "The short, practical book behind most of this portal's workshop: a one-week sequence of activities that takes a group from a fuzzy idea to an agreed MVP. If you only read one book before facilitating, make it this one."
+  level: start-here
+  activities: [kickoff, product-vision, is-is-not, product-goals, personas, feature-brainstorming, tech-business-ux-review, to-be-journey, sequencer, mvp-canvas, showcase]
+  groups: [kick-off, vision, goals, users, solution, prioritise, playback]
+
+- id: lean-inception-fowler-article
+  title: "Lean Inception"
+  author: Paulo Caroli
+  type: article
+  url: https://martinfowler.com/articles/lean-inception/
+  summary: "Caroli's own overview of the Lean Inception on Martin Fowler's site, walking through the week's agenda and why each activity is there. A free, 20-minute way to see the whole shape before you dive into any single exercise."
+  level: start-here
+  activities: [kickoff, product-vision, is-is-not, product-goals, personas, feature-brainstorming, tech-business-ux-review, to-be-journey, sequencer, mvp-canvas, showcase]
+  groups: [kick-off, vision, prioritise, playback]
+
+- id: lean-inception-video
+  title: "Lean Inception — How Teams Align to Build the Right Product"
+  author: Paulo Caroli
+  type: video
+  url: https://www.youtube.com/watch?v=SQY3v3M3jrQ
+  summary: "A seven-minute introduction from Caroli himself. Watch it first if you have never seen an inception and want a feel for what the week looks like before reading anything longer."
+  level: start-here
+  activities: [kickoff, mvp-canvas, sequencer]
+  groups: [kick-off, prioritise]
+
+- id: lean-inception-agenda-template
+  title: "Lean Inception Agenda Template"
+  author: Paulo Caroli
+  type: tool
+  url: https://caroli.org/en/lean-inception-agenda-template/
+  summary: "Two ready-made agendas for a Lean Inception, with a description of each session and a preparation checklist. Useful when you are turning a plan into an actual calendar invite and need to know what fits in a morning."
+  level: practitioner
+  activities: [kickoff, daily-recap, showcase]
+  groups: [kick-off, playback]
+
+- id: art-of-lean-inceptions-podcast
+  title: "The art of Lean inceptions"
+  author: Thoughtworks Technology Podcast with Paulo Caroli
+  type: podcast
+  url: https://www.thoughtworks.com/insights/podcasts/technology-podcasts/the-art-of-lean-incpetions
+  summary: "Caroli talks about where the Lean Inception came from, why it lasts a week, and how it blends design thinking with lean startup. A good listen on a commute before your first inception."
+  level: start-here
+  activities: [kickoff, mvp-canvas]
+  groups: [kick-off, prioritise]
+
+- id: agile-inception-deck-post
+  title: "The Agile Inception Deck"
+  author: Jonathan Rasmusson
+  type: article
+  url: https://agilewarrior.wordpress.com/2010/11/06/the-agile-inception-deck/
+  year: 2010
+  summary: "The ten questions every project should answer before it starts, from the elevator pitch and the NOT list to what keeps us up at night and what is going to give. Many inception agendas, including ours, are descendants of this short post."
+  level: start-here
+  activities: [kickoff, product-vision, is-is-not, stakeholder-map, trade-off-sliders, to-be-architecture, pre-mortem, estimation, team-shape-and-cost]
+  groups: [kick-off, vision, goals, risks, delivery]
+
+- id: agile-samurai-book
+  title: "The Agile Samurai: How Agile Masters Deliver Great Software"
+  author: Jonathan Rasmusson
+  type: book
+  url: https://pragprog.com/titles/jtrap/the-agile-samurai/
+  year: 2010
+  summary: "A friendly, cartoon-filled introduction to agile delivery whose early chapters explain the inception deck in depth. Ideal for someone new to software projects who wants to understand why we align people before we build."
+  level: start-here
+  activities: [kickoff, product-vision, is-is-not, stakeholder-map, trade-off-sliders, estimation, release-plan, team-shape-and-cost]
+  groups: [kick-off, vision, goals, delivery]
+
+- id: gov-uk-discovery-phase
+  title: "How the discovery phase works"
+  author: GOV.UK Service Manual
+  type: article
+  url: https://www.gov.uk/service-manual/agile-delivery/how-the-discovery-phase-works
+  summary: "The UK government's plain-English guide to what a discovery is for, what to find out, and when to stop. A clear, sober reference for explaining discovery to a client or a sceptical stakeholder."
+  level: start-here
+  activities: [stakeholder-interviews, user-interviews, as-is-journey, showcase]
+  groups: [kick-off, users, playback]
+
+# ---------------------------------------------------------------------------
+# Product thinking: the books colleagues will quote at you
+# ---------------------------------------------------------------------------
+
+
+- id: inspired-book
+  title: "INSPIRED: How to Create Tech Products Customers Love"
+  author: Marty Cagan
+  type: book
+  url: https://www.svpg.com/books/inspired-how-to-create-tech-products-customers-love-2nd-edition/
+  year: 2017
+  summary: "The standard text on how strong product teams discover what to build, covering value, usability, feasibility and viability risks. Read it to understand the product manager's side of a discovery."
+  level: practitioner
+  activities: [product-vision, product-goals, user-interviews, assumption-mapping]
+  groups: [vision, goals, risks]
+
+- id: escaping-the-build-trap-book
+  title: "Escaping the Build Trap: How Effective Product Management Creates Real Value"
+  author: Melissa Perri
+  type: book
+  url: https://melissaperri.com/book
+  year: 2018
+  summary: "Why teams that measure success by features shipped end up building the wrong things, and how to anchor work on outcomes instead. Useful background for the goals and success-measures sessions."
+  level: practitioner
+  activities: [product-goals, success-metrics, impact-mapping]
+  groups: [goals]
+
+- id: continuous-discovery-habits-book
+  title: "Continuous Discovery Habits"
+  author: Teresa Torres
+  type: book
+  url: https://www.producttalk.org/continuous-discovery-habits/
+  year: 2021
+  summary: "A practical guide to weekly customer conversations, opportunity solution trees and assumption testing. It is written for ongoing product teams, but its interviewing and assumption chapters are gold for anyone preparing user research for a discovery."
+  level: practitioner
+  activities: [user-interviews, product-goals, feature-brainstorming, assumption-mapping]
+  groups: [users, goals, risks]
+
+- id: torres-modern-product-discovery-video
+  title: "Introduction to Modern Product Discovery"
+  author: Teresa Torres
+  type: video
+  url: https://www.youtube.com/watch?v=l7-5x0ra2tc
+  summary: "A 37-minute talk that introduces Torres's way of connecting business outcomes, customer opportunities and solution ideas. A gentle starting point before her book."
+  level: start-here
+  activities: [product-goals, user-interviews, feature-brainstorming]
+  groups: [goals, users]
+
+# ---------------------------------------------------------------------------
+# Facilitation: running the room
+# ---------------------------------------------------------------------------
+
+
+- id: gamestorming-book
+  title: "Gamestorming: A Playbook for Innovators, Rulebreakers, and Changemakers"
+  author: Dave Gray, Sunni Brown and James Macanufo
+  type: book
+  url: https://gamestorming.com/
+  year: 2010
+  summary: "A big catalogue of short workshop games for opening, exploring and closing a discussion, with the companion website listing many of them for free. Keep it nearby whenever you need a fresh way to get a quiet room talking."
+  level: start-here
+  activities: [hopes-and-fears, stakeholder-map, empathy-map, feature-brainstorming, design-studio, dot-voting, ice-breakers, energisers]
+  groups: [kick-off, users, solution, rituals]
+
+- id: liberating-structures
+  title: "Liberating Structures"
+  author: Henri Lipmanowicz and Keith McCandless
+  type: tool
+  url: https://www.liberatingstructures.com/
+  summary: "A free library of 33 simple meeting formats designed so that every voice in the room is heard, not only the loudest. Learn two or three and you will facilitate noticeably better."
+  level: practitioner
+  activities: [hopes-and-fears, feature-brainstorming, daily-recap, showcase, ice-breakers]
+  groups: [kick-off, solution, playback, rituals]
+
+- id: ls-what-so-what-now-what
+  title: "What, So What, Now What (W3)"
+  author: Liberating Structures
+  type: tool
+  url: https://www.liberatingstructures.com/what-so-what-now-what
+  summary: "A three-step debrief that moves a group from what happened, to why it matters, to what to do next. A natural shape for the end-of-day recap and for closing the showcase."
+  level: start-here
+  activities: [daily-recap, daily-retro, showcase]
+  groups: [playback, rituals]
+
+- id: kaner-participatory-decision-making
+  title: "Facilitator's Guide to Participatory Decision-Making"
+  author: Sam Kaner
+  type: book
+  summary: "The classic handbook on helping a group think together and reach decisions it will stand behind, including what to do when discussion turns into conflict. Worth reading before you facilitate scope negotiations."
+  level: deep-dive
+  activities: [scope-negotiation, dot-voting, moscow, tech-business-ux-review]
+  groups: [kick-off, prioritise]
+
+- id: art-of-gathering
+  title: "The Art of Gathering: How We Meet and Why It Matters"
+  author: Priya Parker
+  type: book
+  url: https://www.priyaparker.com/
+  year: 2018
+  summary: "A thoughtful, very readable book on designing gatherings with a clear purpose, from how you open to how you close. It will change how you plan the kickoff and the showcase."
+  level: practitioner
+  activities: [kickoff, hopes-and-fears, showcase]
+  groups: [kick-off, playback]
+
+# ---------------------------------------------------------------------------
+# Kick off and align people
+# ---------------------------------------------------------------------------
+
+- id: opl-hopes-and-fears
+  title: "Hopes and Fears"
+  author: Open Practice Library
+  type: article
+  url: https://openpracticelibrary.com/practice/hopes-and-fears/
+  summary: "A one-page guide to the hopes-and-fears exercise: what to ask, how to group the notes, and how to come back to them later in the week."
+  level: start-here
+  activities: [hopes-and-fears]
+  groups: [kick-off]
+
+- id: opl-stakeholder-mapping
+  title: "Stakeholder Mapping"
+  author: Open Practice Library
+  type: article
+  url: https://openpracticelibrary.com/practice/stakeholder-mapping/
+  summary: "How to map the people who influence or are affected by the product, so you know who to interview, who to keep informed and who must sign off."
+  level: start-here
+  activities: [stakeholder-map, stakeholder-interviews]
+  groups: [kick-off]
+
+- id: atlassian-raci-chart
+  title: "RACI Chart: What is it & How to Use"
+  author: Atlassian
+  type: article
+  url: https://www.atlassian.com/work-management/project-management/raci-chart
+  summary: "A plain explanation of RACI (responsible, accountable, consulted, informed) with examples and a template. Use it to settle who decides what before the workshop days begin."
+  level: start-here
+  activities: [raci, kickoff]
+  groups: [kick-off]
+
+# ---------------------------------------------------------------------------
+# Shape the product vision
+# ---------------------------------------------------------------------------
+
+
+- id: atlassian-elevator-pitch
+  title: "How to Write an Elevator Pitch"
+  author: Atlassian Team Playbook
+  type: tool
+  url: https://www.atlassian.com/team-playbook/plays/elevator-pitch
+  summary: "A step-by-step play and template for writing a one-breath product pitch together. It uses the same fill-in-the-blanks shape as the Lean Inception product vision."
+  level: start-here
+  activities: [product-vision]
+  groups: [vision]
+
+- id: pichler-product-vision-board
+  title: "The Product Vision Board"
+  author: Roman Pichler
+  type: tool
+  url: https://www.romanpichler.com/tools/product-vision-board/
+  summary: "A free one-page canvas that captures the vision, target group, needs, product and business goals. Simple enough to fill in with a client in a single session."
+  level: start-here
+  activities: [product-canvas, product-vision, product-goals]
+  groups: [vision, goals]
+
+- id: vogels-working-backwards
+  title: "Working Backwards"
+  author: Werner Vogels
+  type: article
+  url: https://www.allthingsdistributed.com/2006/11/working_backwards.html
+  year: 2006
+  summary: "Amazon's CTO explains the practice of writing the press release and FAQ before building anything. A five-minute read that tells you everything you need to run the press-release activity."
+  level: start-here
+  activities: [press-release, product-vision]
+  groups: [vision]
+
+- id: working-backwards-book
+  title: "Working Backwards: Insights, Stories, and Secrets from Inside Amazon"
+  author: Colin Bryar and Bill Carr
+  type: book
+  url: https://workingbackwards.com/
+  year: 2021
+  summary: "Two former Amazon executives describe how the press release and FAQ process really works, with examples. Read it if your client is drawn to the Amazon way and you want to run it properly."
+  level: deep-dive
+  activities: [press-release, product-vision]
+  groups: [vision]
+
+- id: maurya-lean-canvas-video
+  title: "Capture Your Business Model in 20 Minutes - Lean Canvas"
+  author: Ash Maurya
+  type: video
+  url: https://www.youtube.com/watch?v=7o8uYdUaFR4
+  summary: "The creator of the Lean Canvas walks through each of its nine boxes and the order to fill them in. The fastest way to learn the canvas before running the activity."
+  level: start-here
+  activities: [lean-canvas]
+  groups: [vision]
+
+- id: running-lean-book
+  title: "Running Lean: Iterate from Plan A to a Plan That Works"
+  author: Ash Maurya
+  type: book
+  summary: "The book that introduced the Lean Canvas, showing how to treat a business idea as a set of risky assumptions to test. Best for discoveries where the business model itself is uncertain."
+  level: practitioner
+  activities: [lean-canvas, assumption-mapping]
+  groups: [vision, risks]
+
+# ---------------------------------------------------------------------------
+# Goals and success measures
+# ---------------------------------------------------------------------------
+
+
+- id: impact-mapping-book
+  title: "Impact Mapping: Making a Big Impact with Software Products and Projects"
+  author: Gojko Adzic
+  type: book
+  url: https://www.impactmapping.org/
+  year: 2012
+  summary: "A slim book, with a free companion site, on connecting a business goal to the people whose behaviour must change and the features that might change it. Read it before facilitating your first impact map."
+  level: practitioner
+  activities: [impact-mapping, product-goals, feature-brainstorming]
+  groups: [goals, solution]
+
+- id: adzic-facilitating-impact-mapping-video
+  title: "Facilitating Impact Mapping sessions"
+  author: Gojko Adzic
+  type: video
+  url: https://www.youtube.com/watch?v=ZgHkdJ6T8oQ
+  summary: "The inventor of impact mapping explains how to run the session itself, including the questions to ask and the mistakes groups usually make. Watch it if you are the one holding the marker."
+  level: practitioner
+  activities: [impact-mapping]
+  groups: [goals]
+
+- id: atlassian-trade-offs
+  title: "Project Trade-Off Analysis"
+  author: Atlassian Team Playbook
+  type: tool
+  url: https://www.atlassian.com/team-playbook/plays/trade-offs
+  summary: "Atlassian's version of trade-off sliders: the team rates how flexible scope, time, cost and quality are, then discusses the differences. A good printable reference for the exercise."
+  level: start-here
+  activities: [trade-off-sliders, scope-negotiation]
+  groups: [goals, prioritise]
+
+- id: atlassian-goals-signals-measures
+  title: "Goals, Signals, and Measures"
+  author: Atlassian Team Playbook
+  type: tool
+  url: https://www.atlassian.com/team-playbook/plays/goals-signals-measures
+  summary: "A play that turns a goal into the signals that show progress and the measures you can actually track. A gentle route into the success-metrics session for people new to measurement."
+  level: start-here
+  activities: [success-metrics, product-goals]
+  groups: [goals]
+
+- id: measure-what-matters-book
+  title: "Measure What Matters"
+  author: John Doerr
+  type: book
+  url: https://www.whatmatters.com/
+  year: 2018
+  summary: "The popular book on OKRs (objectives and key results), told through stories from Google, Intel and others. Helpful when a client wants the discovery's goals expressed as OKRs."
+  level: practitioner
+  activities: [success-metrics, product-goals]
+  groups: [goals]
+
+# ---------------------------------------------------------------------------
+# Understand the users
+# ---------------------------------------------------------------------------
+
+
+- id: mom-test-book
+  title: "The Mom Test"
+  author: Rob Fitzpatrick
+  type: book
+  url: https://www.momtestbook.com/
+  year: 2013
+  summary: "A short, funny book on asking questions people cannot lie to you about, by talking about their past behaviour rather than your idea. Read it before your first user or stakeholder interview."
+  level: start-here
+  activities: [user-interviews, stakeholder-interviews]
+  groups: [users, kick-off]
+
+- id: nng-user-interviews
+  title: "User Interviews 101"
+  author: Nielsen Norman Group
+  type: article
+  url: https://www.nngroup.com/articles/user-interviews/
+  summary: "The essentials of planning and running a research interview: setting goals, writing a guide, building rapport and avoiding leading questions."
+  level: start-here
+  activities: [user-interviews, stakeholder-interviews]
+  groups: [users, kick-off]
+
+- id: nng-personas
+  title: "Personas Make Users Memorable"
+  author: Nielsen Norman Group
+  type: article
+  url: https://www.nngroup.com/articles/persona/
+  summary: "What a persona is, why teams use them, and how to base them on research rather than guesswork. Read it to avoid the common trap of personas that are just stereotypes."
+  level: start-here
+  activities: [personas]
+  groups: [users]
+
+- id: nng-empathy-mapping
+  title: "Empathy Mapping: The First Step in Design Thinking"
+  author: Nielsen Norman Group
+  type: article
+  url: https://www.nngroup.com/articles/empathy-mapping/
+  summary: "A clear explanation of the empathy map's four quadrants (says, thinks, does, feels) and how to fill one in from research. Everything you need to run the empathy map session."
+  level: start-here
+  activities: [empathy-map, personas]
+  groups: [users]
+
+- id: nng-journey-mapping-101
+  title: "Journey Mapping 101"
+  author: Nielsen Norman Group
+  type: article
+  url: https://www.nngroup.com/articles/journey-mapping-101/
+  summary: "The basics of a customer journey map: the actor, the scenario, the phases, the actions and emotions, and the opportunities you find. Read it before running either the as-is or the to-be journey."
+  level: start-here
+  activities: [as-is-journey, to-be-journey]
+  groups: [users, solution]
+
+# ---------------------------------------------------------------------------
+# Understand today's systems
+# ---------------------------------------------------------------------------
+
+
+- id: eventstorming-site
+  title: "EventStorming"
+  author: Alberto Brandolini
+  type: tool
+  url: https://www.eventstorming.com/
+  summary: "The official home of EventStorming, with an overview of the format, the different flavours (big picture, process, design) and links to further material."
+  level: start-here
+  activities: [event-storming]
+  groups: [current-state]
+
+- id: brandolini-50000-stickies-video
+  title: "Event Storming: 50.000 Orange Stickies Later"
+  author: Alberto Brandolini
+  type: video
+  url: https://www.youtube.com/watch?v=NGXl1D-KwRI
+  summary: "The inventor of EventStorming reflects on what he learned from running it hundreds of times, with plenty of practical facilitation tips. Watch it before running your first big-picture event storm."
+  level: practitioner
+  year: 2018
+  activities: [event-storming]
+  groups: [current-state]
+
+- id: introducing-eventstorming-book
+  title: "Introducing EventStorming"
+  author: Alberto Brandolini
+  type: book
+  url: https://leanpub.com/introducing_eventstorming
+  summary: "Brandolini's own book on the format, covering how to prepare the room, run the session and read the results. The definitive reference once you start using EventStorming seriously."
+  level: deep-dive
+  activities: [event-storming]
+  groups: [current-state]
+
+- id: thoughtworks-tech-radar
+  title: "Technology Radar"
+  author: Thoughtworks
+  type: tool
+  url: https://www.thoughtworks.com/radar
+  summary: "Thoughtworks' twice-yearly opinion on tools, techniques, platforms and languages to adopt, trial, assess or hold. A useful prompt when reviewing a client's current technology landscape."
+  level: practitioner
+  activities: [tech-landscape-review, tech-options-and-decisions]
+  groups: [current-state, tech]
+
+- id: dora-metrics
+  title: "DORA's software delivery performance metrics"
+  author: DORA
+  type: article
+  url: https://dora.dev/guides/dora-metrics/
+  summary: "The research-backed measures of delivery performance, such as how often a team deploys and how quickly it recovers from failure. They give the tech landscape review a shared vocabulary for how healthy delivery is today."
+  level: start-here
+  activities: [tech-landscape-review, path-to-production]
+  groups: [current-state, tech]
+
+- id: accelerate-book
+  title: "Accelerate: The Science of Lean Software and DevOps"
+  author: Nicole Forsgren, Jez Humble and Gene Kim
+  type: book
+  url: https://itrevolution.com/product/accelerate/
+  year: 2018
+  summary: "The research behind the DORA metrics, showing which practices actually predict high-performing delivery. Read it to back up your recommendations on engineering practice with evidence."
+  level: deep-dive
+  activities: [tech-landscape-review, path-to-production, team-shape-and-cost]
+  groups: [current-state, tech, delivery]
+
+# ---------------------------------------------------------------------------
+# Shape the solution
+# ---------------------------------------------------------------------------
+
+
+- id: user-story-mapping-book
+  title: "User Story Mapping: Discover the Whole Story, Build the Right Product"
+  author: Jeff Patton
+  type: book
+  year: 2014
+  summary: "The book on story mapping: laying out a user's journey left to right and slicing it into releases top to bottom. Read it before you facilitate a story map, and again before you plan releases from one."
+  level: practitioner
+  activities: [user-story-map, release-plan, sequencer, mvp-canvas]
+  groups: [solution, prioritise, delivery]
+
+- id: patton-new-backlog-is-a-map
+  title: "The New User Story Backlog is a Map"
+  author: Jeff Patton
+  type: article
+  url: https://jpattonassociates.com/the-new-backlog/
+  summary: "Patton's original, free article explaining why a flat backlog loses the big picture and how a story map fixes it. The best short introduction to the idea."
+  level: start-here
+  activities: [user-story-map]
+  groups: [solution]
+
+- id: patton-story-mapping-mistakes-video
+  title: "Five common mistakes teams make when User Story Mapping (from the author)"
+  author: Jeff Patton
+  type: video
+  url: https://www.youtube.com/watch?v=0W9g-D3oTm8
+  summary: "A 30-minute talk in which Patton explains the most common ways story mapping goes wrong and how to avoid them. Watch it once you know the basics and are about to run a session."
+  level: practitioner
+  activities: [user-story-map]
+  groups: [solution]
+
+- id: sprint-book
+  title: "Sprint: How to Solve Big Problems and Test New Ideas in Just Five Days"
+  author: Jake Knapp, John Zeratsky and Braden Kowitz
+  type: book
+  url: https://www.character.vc/sprint
+  year: 2016
+  summary: "The design sprint book from GV, with a day-by-day recipe for mapping a problem, sketching solutions, deciding and testing a prototype. Its sketching and decision techniques are the basis of our design studio."
+  level: start-here
+  activities: [design-studio, to-be-journey, dot-voting, user-interviews]
+  groups: [solution, users]
+
+- id: gv-design-sprint
+  title: "The Design Sprint"
+  author: GV
+  type: tool
+  url: https://www.gv.com/sprint/
+  summary: "GV's free overview of the design sprint, with the schedule, checklists and short videos for each day."
+  level: start-here
+  activities: [design-studio, to-be-journey]
+  groups: [solution]
+
+# ---------------------------------------------------------------------------
+# Set the technical direction
+# ---------------------------------------------------------------------------
+
+
+- id: c4-model
+  title: "The C4 model for visualising software architecture"
+  author: Simon Brown
+  type: tool
+  url: https://c4model.com/
+  summary: "A simple, widely used way to draw software architecture at four zoom levels: context, containers, components and code. Learn the first two levels and you can draw both the as-is and the to-be architecture clearly."
+  level: start-here
+  activities: [as-is-architecture, to-be-architecture]
+  groups: [current-state, tech]
+
+- id: brown-c4-video
+  title: "Visualising software architecture with the C4 model"
+  author: Simon Brown
+  type: video
+  url: https://www.youtube.com/watch?v=x2-rSnhpw0g
+  year: 2019
+  summary: "Simon Brown's own talk introducing the C4 model, recorded at Agile on the Beach 2019. Watch it to see why most architecture diagrams confuse people and how C4 fixes that."
+  level: start-here
+  activities: [as-is-architecture, to-be-architecture]
+  groups: [current-state, tech]
+
+- id: fundamentals-of-software-architecture
+  title: "Fundamentals of Software Architecture"
+  author: Mark Richards and Neal Ford
+  type: book
+  url: https://www.thoughtworks.com/insights/books/fundamentals-of-software-architecture
+  summary: "A broad, modern introduction to architecture styles, trade-offs and architecture characteristics (what this portal calls cross-functional requirements). The book to read if you are leading the tech sessions for the first time."
+  level: practitioner
+  activities: [cross-functional-requirements, to-be-architecture, tech-options-and-decisions]
+  groups: [tech]
+
+- id: thoughtworks-shift-cfr-tests-left
+  title: "Shift your CFR tests left"
+  author: Thoughtworks
+  type: article
+  url: https://www.thoughtworks.com/insights/blog/testing/Shift-cfr-tests-left
+  summary: "Why cross-functional requirements such as performance, security and accessibility should be identified during inception rather than discovered late, and how to make them testable."
+  level: practitioner
+  activities: [cross-functional-requirements, path-to-production]
+  groups: [tech]
+
+- id: nygard-documenting-architecture-decisions
+  title: "Documenting Architecture Decisions"
+  author: Michael Nygard
+  type: article
+  url: https://www.cognitect.com/blog/2011/11/15/documenting-architecture-decisions
+  year: 2011
+  summary: "The short blog post that introduced architecture decision records: a one-page note per decision with its context and consequences. Everything you need to start writing ADRs in the tech options session."
+  level: start-here
+  activities: [tech-options-and-decisions]
+  groups: [tech]
+
+- id: adr-github
+  title: "Architectural Decision Records"
+  author: ADR GitHub organization
+  type: tool
+  url: https://adr.github.io/
+  summary: "A community hub of ADR templates, tools and examples. Use it to pick a template your client's team will actually keep using after the discovery."
+  level: practitioner
+  activities: [tech-options-and-decisions]
+  groups: [tech]
+
+- id: fowler-deployment-pipeline
+  title: "Deployment Pipeline"
+  author: Martin Fowler
+  type: article
+  url: https://martinfowler.com/bliki/DeploymentPipeline.html
+  summary: "A short explanation of the deployment pipeline, the automated path a change takes from commit to production. A good primer before you sketch the path to production."
+  level: start-here
+  activities: [path-to-production]
+  groups: [tech]
+
+# ---------------------------------------------------------------------------
+# Prioritise and define the MVP
+# ---------------------------------------------------------------------------
+
+
+- id: gov-uk-deciding-on-priorities
+  title: "Deciding on priorities"
+  author: GOV.UK Service Manual
+  type: article
+  url: https://www.gov.uk/service-manual/agile-delivery/deciding-on-priorities
+  summary: "A plain guide to prioritising a backlog, including the MoSCoW method of sorting items into must, should, could and won't have. A clear, neutral explanation to share with clients."
+  level: start-here
+  activities: [moscow, value-vs-effort]
+  groups: [prioritise]
+
+- id: nng-prioritization-matrices
+  title: "Using Prioritization Matrices to Inform UX Decisions"
+  author: Nielsen Norman Group
+  type: article
+  url: https://www.nngroup.com/articles/prioritization-matrices/
+  summary: "How to build a two-axis prioritisation matrix, such as value versus effort, and run it as a group exercise. Exactly the shape of the value-versus-effort session."
+  level: start-here
+  activities: [value-vs-effort, tech-business-ux-review]
+  groups: [prioritise]
+
+- id: nng-dot-voting
+  title: "Dot Voting: A Decision-Making Technique in UX"
+  author: Nielsen Norman Group
+  type: article
+  url: https://www.nngroup.com/articles/dot-voting/
+  summary: "When dot voting helps a group converge, when it misleads, and how to run it so the result is trustworthy. Short and practical."
+  level: start-here
+  activities: [dot-voting, design-studio, feature-brainstorming]
+  groups: [prioritise, solution]
+
+- id: foldingburritos-kano-model
+  title: "The Complete Guide to the Kano Model"
+  author: Daniel Zacarias
+  type: article
+  url: https://foldingburritos.com/blog/kano-model/
+  summary: "A long, thorough guide to the Kano model, which sorts features into basic expectations, performance features and delighters. Read it before running a Kano exercise or survey."
+  level: practitioner
+  activities: [kano-model]
+  groups: [prioritise]
+
+- id: blackswan-cost-of-delay
+  title: "Cost of Delay"
+  author: Joshua Arnold (Black Swan Farming)
+  type: article
+  url: https://blackswanfarming.com/cost-of-delay/
+  summary: "A clear explanation of cost of delay, the idea of asking what it costs us each week this is not done. It turns prioritisation arguments into a conversation about value and urgency."
+  level: practitioner
+  activities: [cost-of-delay, scope-negotiation]
+  groups: [prioritise]
+
+- id: reinertsen-product-development-flow
+  title: "The Principles of Product Development Flow"
+  author: Donald G. Reinertsen
+  type: book
+  year: 2009
+  summary: "A dense but influential book on the economics of product development, and the origin of much thinking about cost of delay and batch size. For those who want the theory behind prioritisation."
+  level: deep-dive
+  activities: [cost-of-delay, sequencer]
+  groups: [prioritise]
+
+# ---------------------------------------------------------------------------
+# Risks and assumptions
+# ---------------------------------------------------------------------------
+
+- id: hbr-project-premortem
+  title: "Performing a Project Premortem"
+  author: Gary Klein
+  type: article
+  url: https://hbr.org/2007/09/performing-a-project-premortem
+  year: 2007
+  summary: "The short Harvard Business Review piece that introduced the pre-mortem: imagine the project has failed and ask why. A two-minute read that explains why the exercise works so well."
+  level: start-here
+  activities: [pre-mortem]
+  groups: [risks]
+
+- id: atlassian-pre-mortem
+  title: "Pre-mortem"
+  author: Atlassian Team Playbook
+  type: tool
+  url: https://www.atlassian.com/team-playbook/plays/pre-mortem
+  summary: "A ready-to-run play for a pre-mortem, with timings, instructions and a template. Pair it with Klein's article and you are ready to facilitate."
+  level: start-here
+  activities: [pre-mortem]
+  groups: [risks]
+
+- id: precoil-assumptions-mapping
+  title: "Assumptions Mapping"
+  author: David J. Bland (Precoil)
+  type: tool
+  url: https://www.precoil.com/assumptions-mapping
+  summary: "David Bland's description of assumptions mapping: plot your assumptions by importance and by how much evidence you have, then test the risky ones first."
+  level: start-here
+  activities: [assumption-mapping]
+  groups: [risks]
+
+- id: testing-business-ideas-book
+  title: "Testing Business Ideas"
+  author: David J. Bland and Alexander Osterwalder
+  type: book
+  url: https://www.strategyzer.com/library/testing-business-ideas-book
+  year: 2019
+  summary: "A visual library of 44 experiments for testing whether customers want something, whether it can be built and whether it can make money. Use it to suggest next steps for the riskiest assumptions."
+  level: practitioner
+  activities: [assumption-mapping, mvp-canvas]
+  groups: [risks, prioritise]
+
+- id: atlassian-raid-log
+  title: "RAID Log Explained: How to Keep Projects on Track"
+  author: Atlassian
+  type: article
+  url: https://www.atlassian.com/agile/project-management/raid-log
+  summary: "What goes into a RAID log (risks, assumptions, issues, dependencies), how to set one up and how to keep it alive after the workshop."
+  level: start-here
+  activities: [raid-log]
+  groups: [risks]
+
+# ---------------------------------------------------------------------------
+# Plan the delivery
+# ---------------------------------------------------------------------------
+
+- id: agile-estimating-and-planning-book
+  title: "Agile Estimating and Planning"
+  author: Mike Cohn
+  type: book
+  url: https://www.mountaingoatsoftware.com/books/agile-estimating-and-planning
+  year: 2005
+  summary: "The standard book on relative estimation, story points, velocity and release planning. Read it before you estimate and plan releases at the end of a discovery."
+  level: practitioner
+  activities: [estimation, release-plan, milestone-planning]
+  groups: [delivery]
+
+- id: fowler-purpose-of-estimation
+  title: "Purpose Of Estimation"
+  author: Martin Fowler
+  type: article
+  url: https://martinfowler.com/bliki/PurposeOfEstimation.html
+  summary: "A short reminder that an estimate is only worth making if it helps someone decide something. Read it before the estimation session so you know what the numbers are for."
+  level: start-here
+  activities: [estimation]
+  groups: [delivery]
+
+- id: pichler-go-product-roadmap
+  title: "GO Product Roadmap"
+  author: Roman Pichler
+  type: tool
+  url: https://www.romanpichler.com/tools/the-go-product-roadmap/
+  summary: "A free, goal-oriented roadmap template where each release has a date, a goal, features and a metric. Handy for turning the sequencer's waves into a release and milestone plan."
+  level: practitioner
+  activities: [release-plan, milestone-planning]
+  groups: [delivery]
+
+- id: team-topologies-book
+  title: "Team Topologies: Organizing Business and Technology Teams for Fast Flow"
+  author: Matthew Skelton and Manuel Pais
+  type: book
+  url: https://teamtopologies.com/book
+  year: 2019
+  summary: "A practical model for designing teams around the flow of work, with four team types and three ways they interact. Use it when proposing the shape of the delivery team."
+  level: practitioner
+  activities: [team-shape-and-cost]
+  groups: [delivery]
+
+# ---------------------------------------------------------------------------
+# Play back and hand over
+# ---------------------------------------------------------------------------
+
+
+- id: opl-showcase
+  title: "Showcase"
+  author: Open Practice Library
+  type: article
+  url: https://openpracticelibrary.com/practice/showcase/
+  summary: "How to run a showcase that tells the story of what was learned and decided, rather than a slide-by-slide report. Useful for planning the final playback of the discovery."
+  level: start-here
+  activities: [showcase]
+  groups: [playback]
+
+# ---------------------------------------------------------------------------
+# Warm up, energise and reflect: daily rituals
+# ---------------------------------------------------------------------------
+
+- id: retromat
+  title: "Retromat"
+  author: Corinna Baldauf
+  type: tool
+  url: https://retromat.org/en/
+  summary: "A free, searchable collection of hundreds of retrospective activities, grouped by the stage of a retro they fit: opening, gathering data, finding insights, deciding what to do, and closing. Browse its closing activities when you want a fresh way to run the daily retro."
+  level: start-here
+  activities: [daily-retro]
+  groups: [rituals]
+
+- id: agile-retrospectives-book
+  title: "Agile Retrospectives: Making Good Teams Great"
+  author: Esther Derby and Diana Larsen
+  type: book
+  url: https://pragprog.com/titles/dlret/agile-retrospectives/
+  year: 2006
+  summary: "The standard guide to running retrospectives, built around a simple five-stage structure and a toolbox of activities for each stage. Plus/delta, ROTI-style closings and many of the check-ins used across this portal are explained here, along with why they work. A second edition was published in 2024."
+  level: practitioner
+  activities: [daily-retro, morning-recap]
+  groups: [rituals]
+
+- id: ls-impromptu-networking
+  title: "Impromptu Networking"
+  author: Liberating Structures
+  type: tool
+  url: https://www.liberatingstructures.com/impromptu-networking
+  summary: "A twenty-minute opener in which people meet in quick pairs to share what they hope to get from the work and what they bring to it. Everyone is talking within the first minute, which makes it a strong ice breaker for a room of strangers."
+  level: start-here
+  activities: [ice-breakers]
+  groups: [rituals]
+
+- id: sessionlab-energisers
+  title: "Energizers and Ice Breaker Games"
+  author: SessionLab
+  type: tool
+  url: https://www.sessionlab.com/library/energiser
+  summary: "A large, free library of energisers and ice breakers written up by facilitators, each with timings, group size and step-by-step instructions. Handy when you need a new idea for the after-lunch slot, though check each one is inclusive before you use it."
+  level: start-here
+  activities: [energisers, ice-breakers]
+  groups: [rituals]
+
+- id: art-of-gathering-book
+  title: "The Art of Gathering: How We Meet and Why It Matters"
+  author: Priya Parker
+  type: book
+  url: https://www.priyaparker.com/the-art-of-gathering
+  year: 2018
+  summary: "A readable book on why some gatherings come alive and others fall flat, with practical advice on openings and closings. It will change how you think about the first ten minutes and the last ten minutes of every workshop day."
+  level: practitioner
+  activities: [ice-breakers, daily-retro]
+  groups: [rituals]

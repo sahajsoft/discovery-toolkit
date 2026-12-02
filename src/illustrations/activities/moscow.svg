@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 128">
+  <!-- Four buckets labelled M, S, C and W, from full to empty -->
+  <rect class="i-note" x="42" y="38" width="20" height="22" transform="rotate(-12 52 50)"/>
+  <rect class="i-note" x="54" y="32" width="20" height="22" transform="rotate(4 64 50)"/>
+  <rect class="i-note" x="66" y="38" width="20" height="22" transform="rotate(14 76 50)"/>
+  <path class="i-ink" d="M40 52 C44 26 76 26 80 52" style="stroke-width:2"/>
+  <path class="i-paper" d="M34 52 H86 L80 112 H40 Z"/>
+  <text class="i-hand" x="60" y="92" font-size="24" text-anchor="middle">M</text>
+  <rect class="i-note" x="106" y="38" width="20" height="22" transform="rotate(-12 116 50)"/>
+  <rect class="i-note" x="118" y="32" width="20" height="22" transform="rotate(4 128 50)"/>
+  <path class="i-ink" d="M104 52 C108 26 140 26 144 52" style="stroke-width:2"/>
+  <path class="i-paper" d="M98 52 H150 L144 112 H104 Z"/>
+  <text class="i-hand" x="124" y="92" font-size="24" text-anchor="middle">S</text>
+  <rect class="i-note" x="170" y="38" width="20" height="22" transform="rotate(-12 180 50)"/>
+  <path class="i-ink" d="M168 52 C172 26 204 26 208 52" style="stroke-width:2"/>
+  <path class="i-paper" d="M162 52 H214 L208 112 H168 Z"/>
+  <text class="i-hand" x="188" y="92" font-size="24" text-anchor="middle">C</text>
+  <path class="i-ink" d="M232 52 C236 26 268 26 272 52" style="stroke-width:2"/>
+  <path class="i-paper" d="M226 52 H278 L272 112 H232 Z"/>
+  <text class="i-hand" x="252" y="92" font-size="24" text-anchor="middle">W</text>
+  <g transform="rotate(16 262 26)"><rect class="i-paper" x="252" y="14" width="20" height="22"/><path class="i-ink" d="M256 19 l12 12 M268 19 l-12 12" style="stroke-width:2"/></g>
+</svg>

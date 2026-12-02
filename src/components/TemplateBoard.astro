@@ -1,0 +1,434 @@
+---
+// Draws an activity's template the way it looks in the room: a whiteboard
+// with marker lines and sticky notes (board, matrix and lanes), or a flipchart
+// sheet (table). Example stickies come from the template's `notes`, table rows
+// and matrix notes; boxes without examples get blank stickies so the wall
+// still reads as a wall. `print` draws the empty template for an A3 sheet.
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  template: NonNullable<CollectionEntry<'activities'>['data']['template']>;
+  color: string;
+  print?: boolean;
+}
+const { template: t, color, print = false } = Astro.props;
+
+// Blank stickies for boxes without examples: more in bigger boxes.
+const blanks = (span = 1, rows = 1) => (print ? 0 : rows > 1 || span > 2 ? 2 : 1);
+// Lanes without examples get a natural-looking scatter of blank stickies.
+const laneBlank = (lane: number, step: number) => !print && (lane * 2 + step) % 3 !== 2;
+const surface = t.kind === 'table' ? 'flipchart' : 'whiteboard';
+// Matrix notes sit in the lower part of their quadrant, clear of its heading.
+const pinY = (y: number) => (y >= 0.5 ? 0.5 + (y - 0.5) * 0.6 : y * 0.6) + 0.04;
+---
+
+<figure class:list={['wall', surface, `c-${color}`, `kind-${t.kind}`, { print }]}>
+  <div class="surface">
+    {
+      t.kind === 'board' && (
+        <div class="grid" style={`--cols:${t.columns}`}>
+          {t.cells!.map((cell) => (
+            <div class:list={['zone', { blank: !cell.title && !cell.hint }]} style={`--span:${cell.span};--rows:${cell.rows}`}>
+              {cell.title && <span class="zone-title">{cell.title}</span>}
+              {cell.hint && <span class="zone-hint">{cell.hint}</span>}
+              {(cell.title || cell.hint) && !print && (
+                <div class="stickies">
+                  {cell.notes?.length
+                    ? cell.notes.map((n) => <span class="sticky">{n}</span>)
+                    : Array.from({ length: blanks(cell.span, cell.rows) }, () => <span class="sticky empty" aria-hidden="true" />)}
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+      )
+    }
+    {
+      t.kind === 'matrix' && (
+        <div class="matrix">
+          <div class="y-label">
+            <span>{t.y_axis!.low}</span>
+            <strong>{t.y_axis!.label}</strong>
+            <span>{t.y_axis!.high}</span>
+          </div>
+          <div class="quads">
+            {t.quadrants!.map((q) => (
+              <div class="zone">
+                <span class="zone-title">{q.title}</span>
+                {q.hint && <span class="zone-hint">{q.hint}</span>}
+              </div>
+            ))}
+            {!print &&
+              (t.notes ?? []).map((n) => (
+                <span class="sticky pin" style={`left:${n.x * 100}%;bottom:${pinY(n.y) * 100}%`}>
+                  {n.text}
+                </span>
+              ))}
+          </div>
+          <div class="x-label">
+            <span>{t.x_axis!.low}</span>
+            <strong>{t.x_axis!.label}</strong>
+            <span>{t.x_axis!.high}</span>
+          </div>
+        </div>
+      )
+    }
+    {
+      t.kind === 'table' && (
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>{t.headers!.map((h) => <th scope="col">{h}</th>)}</tr>
+            </thead>
+            <tbody>
+              {!print &&
+                (t.rows ?? []).map((r) => (
+                  <tr>
+                    {r.map((c, i) => (
+                      <td>{c && (i === 0 ? <span class="label">{c}</span> : <span class="sticky">{c}</span>)}</td>
+                    ))}
+                  </tr>
+                ))}
+              {Array.from({ length: print ? 8 : 2 }, () => (
+                <tr class="empty">{t.headers!.map(() => <td />)}</tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )
+    }
+    {
+      t.kind === 'lanes' && (
+        <div class="lanes" style={`--steps:${t.steps!.length}`}>
+          <span class="corner" />
+          {t.steps!.map((s) => <span class="sticky step">{s}</span>)}
+          {t.lanes!.map((lane, li) => (
+            <>
+              <div class="lane-title">
+                <span class="zone-title">{lane.title}</span>
+                {lane.hint && <span class="zone-hint">{lane.hint}</span>}
+              </div>
+              {t.steps!.map((_, si) => (
+                <div class="slot">
+                  {lane.notes?.length
+                    ? !print && lane.notes[si] && <span class="sticky">{lane.notes[si]}</span>
+                    : laneBlank(li, si) && <span class="sticky empty" aria-hidden="true" />}
+                </div>
+              ))}
+            </>
+          ))}
+        </div>
+      )
+    }
+  </div>
+  {surface === 'whiteboard' && !print && <div class="tray" aria-hidden="true" />}
+  {t.caption && <figcaption>{t.caption}</figcaption>}
+</figure>
+
+<style>
+  /* The wall is a physical object, so it keeps its colours in dark mode too. */
+  .wall {
+    --surface: #fcfdfe;
+    --marker: #253262;
+    --marker-soft: #5b6487;
+    --line: 3px;
+    margin: 0;
+  }
+  .surface {
+    overflow-x: auto;
+    color: var(--marker);
+    background: var(--surface);
+    padding: clamp(14px, 2.5vw, 24px);
+  }
+
+  /* Whiteboard: aluminium frame, a faint sheen, and a marker tray. */
+  .whiteboard .surface {
+    border: 10px solid #cfd5dd;
+    border-radius: 6px;
+    box-shadow:
+      inset 0 0 0 1px #b8c0cb,
+      0 1px 0 #aab2be,
+      0 10px 24px -14px rgb(26 35 64 / 0.45);
+    background-image: linear-gradient(115deg, transparent 0 55%, rgb(255 255 255 / 0.9) 62%, transparent 70%);
+  }
+  .tray {
+    height: 10px;
+    margin: 0 12%;
+    border-radius: 0 0 6px 6px;
+    background:
+      linear-gradient(90deg, transparent 18%, #2f6fd0 18% 26%, transparent 26% 30%, #d24b3c 30% 38%, transparent 38%) top / 100% 5px no-repeat,
+      #c1c8d1;
+  }
+
+  /* Flipchart: a paper sheet hanging from a binding strip. */
+  .flipchart .surface {
+    background: #fffefa;
+    border: 1px solid #e2ddcf;
+    border-top: 14px solid #3b4357;
+    border-radius: 3px 3px 0 0;
+    box-shadow: 0 10px 24px -14px rgb(26 35 64 / 0.45);
+  }
+
+  .zone-title {
+    font: 700 1.05rem/1.2 var(--font-hand);
+    color: var(--marker);
+  }
+  .zone-hint {
+    font: 400 0.92rem/1.25 var(--font-hand);
+    color: var(--marker-soft);
+  }
+  figcaption {
+    margin-top: 12px;
+    font-size: 0.9rem;
+    color: var(--ink-soft);
+  }
+
+  /* Sticky notes */
+  .sticky {
+    display: block;
+    width: 88px;
+    min-height: 70px;
+    padding: 6px 7px;
+    background: var(--note);
+    color: #1a2340;
+    font: 400 0.84rem/1.2 var(--font-hand);
+    box-shadow:
+      0 1px 1px rgb(26 35 64 / 0.12),
+      0 6px 10px -6px rgb(26 35 64 / 0.45);
+    transform: rotate(-1.5deg);
+    overflow-wrap: anywhere;
+  }
+  .stickies .sticky:nth-child(2n),
+  .slot:nth-child(2n) .sticky {
+    transform: rotate(1.8deg);
+  }
+  .stickies .sticky:nth-child(3n),
+  .grid .zone:nth-child(4n) .sticky:last-child {
+    background-color: #ffe27a;
+  }
+  .sticky.empty {
+    width: 70px;
+    height: 50px;
+    min-height: 0;
+    background-image: linear-gradient(
+      transparent 0 14px,
+      rgb(26 35 64 / 0.28) 14px 16px,
+      transparent 16px 26px,
+      rgb(26 35 64 / 0.28) 26px 28px,
+      transparent 28px
+    );
+    background-size: 70% 100%;
+    background-position: 8px 4px;
+    background-repeat: no-repeat;
+    background-color: var(--note);
+  }
+  .stickies {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 8px;
+  }
+
+  /* board: boxes drawn as marker lines (the gaps show the marker colour) */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+    gap: var(--line);
+    background: var(--marker);
+    border: var(--line) solid var(--marker);
+    border-radius: 4px;
+  }
+  .grid .zone {
+    grid-column: span min(var(--span), var(--cols));
+    grid-row: span var(--rows);
+    min-height: 120px;
+    padding: 10px 12px 12px;
+    background: var(--surface);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .grid .zone.blank {
+    background: var(--surface);
+  }
+
+  /* matrix: marker axes with arrowheads and dashed quadrant lines */
+  .matrix {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 8px;
+  }
+  .y-label,
+  .x-label {
+    display: flex;
+    justify-content: space-between;
+    font: 400 0.92rem var(--font-hand);
+    color: var(--marker-soft);
+  }
+  .y-label {
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+  }
+  .x-label {
+    grid-column: 2;
+  }
+  .y-label strong,
+  .x-label strong {
+    color: var(--marker);
+    font-size: 1.05rem;
+  }
+  .quads {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border-left: var(--line) solid var(--marker);
+    border-bottom: var(--line) solid var(--marker);
+    background:
+      linear-gradient(var(--marker-soft), var(--marker-soft)) center / 2px 100% no-repeat,
+      linear-gradient(var(--marker-soft), var(--marker-soft)) center / 100% 2px no-repeat;
+  }
+  .quads::before,
+  .quads::after {
+    content: '';
+    position: absolute;
+    border: 7px solid transparent;
+  }
+  .quads::before {
+    top: -12px;
+    left: -8.5px;
+    border-bottom: 12px solid var(--marker);
+    border-top: 0;
+  }
+  .quads::after {
+    right: -12px;
+    bottom: -8.5px;
+    border-left: 12px solid var(--marker);
+    border-right: 0;
+  }
+  .quads .zone {
+    min-height: 175px;
+    padding: 10px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .pin {
+    position: absolute;
+    width: auto;
+    max-width: 150px;
+    min-height: 0;
+    transform: translate(-50%, 50%) rotate(-2deg);
+    z-index: 1;
+  }
+  .pin:nth-of-type(2n) {
+    transform: translate(-50%, 50%) rotate(2deg);
+  }
+
+  /* table: a marker-ruled grid on flipchart paper, examples on stickies */
+  .table-wrap {
+    overflow-x: auto;
+  }
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    min-width: max-content;
+  }
+  th {
+    font: 700 1rem/1.2 var(--font-hand);
+    text-align: left;
+    color: var(--marker);
+    padding: 6px 10px 8px;
+    border-bottom: var(--line) solid var(--marker);
+    max-width: 170px;
+  }
+  td {
+    padding: 8px 10px;
+    vertical-align: top;
+    border-bottom: 1.5px solid rgb(37 50 98 / 0.3);
+  }
+  th + th,
+  td + td {
+    border-left: 2px solid rgb(37 50 98 / 0.45);
+  }
+  td .sticky {
+    display: inline-block;
+    width: max-content;
+    min-width: 40px;
+    max-width: 170px;
+    min-height: 36px;
+    text-align: center;
+  }
+  td .label {
+    font: 700 0.95rem/1.2 var(--font-hand);
+    color: var(--marker);
+    display: block;
+    max-width: 170px;
+  }
+  tr.empty td {
+    height: 3em;
+  }
+
+  /* lanes: step stickies across the top, lanes ruled in marker */
+  .lanes {
+    display: grid;
+    grid-template-columns: minmax(110px, 0.9fr) repeat(var(--steps), minmax(0, 1fr));
+    column-gap: 10px;
+  }
+  .lanes .step {
+    width: auto;
+    min-height: 0;
+    margin-bottom: 10px;
+    font-weight: 700;
+    font-size: 0.95rem;
+  }
+  .lane-title,
+  .slot {
+    border-top: 2px solid rgb(37 50 98 / 0.4);
+    padding: 10px 0;
+    min-height: 92px;
+  }
+  .lane-title {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding-right: 6px;
+  }
+  .slot .sticky {
+    width: auto;
+    max-width: 100%;
+  }
+
+  /* Wide walls scroll sideways on phones rather than squashing. */
+  @media (max-width: 640px) {
+    .surface {
+      overflow-x: auto;
+    }
+    .grid {
+      min-width: calc(var(--cols) * 104px);
+    }
+    .lanes {
+      min-width: calc(var(--steps) * 108px + 140px);
+    }
+    .quads .zone {
+      min-height: 120px;
+    }
+  }
+
+  /* The A3 print version: an empty wall with room to stick notes. */
+  .print .surface {
+    border: 0;
+    box-shadow: none;
+    padding: 0;
+    background: #fff;
+  }
+  .print .grid {
+    grid-auto-rows: minmax(130px, 1fr);
+  }
+  .print .quads .zone {
+    min-height: 240px;
+  }
+  .print .slot,
+  .print .lane-title {
+    min-height: 120px;
+  }
+</style>

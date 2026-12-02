@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 128">
+  <!-- One-to-one conversation: the stakeholder talks, the interviewer asks short questions and takes notes -->
+  <path class="i-ink" d="M44 104 H256"/>
+  <circle class="i-paper" cx="84" cy="62" r="11"/>
+  <circle class="i-dot" cx="89" cy="60" r="1.6"/>
+  <path class="i-paper" d="M64 104 C64 80 104 80 104 104 Z"/>
+  <circle class="i-note" cx="212" cy="58" r="12"/>
+  <circle class="i-dot" cx="206" cy="56" r="1.6"/>
+  <path class="i-note" d="M190 104 C190 78 234 78 234 104 Z"/>
+  <path class="i-paper" d="M66 14 H100 V38 H82 L74 46 L75 38 H66 Z"/>
+  <text class="i-hand" x="83" y="33" text-anchor="middle" font-size="18">?</text>
+  <path class="i-paper" d="M136 10 H256 V48 H226 L218 58 L216 48 H136 Z"/>
+  <path class="i-thin" d="M146 21 H246 M146 29 H240 M146 37 H222"/>
+  <rect class="i-paper" x="112" y="84" width="40" height="20" transform="rotate(-6 132 94)"/>
+  <path class="i-thin" d="M118 92 H144 M119 98 H140" transform="rotate(-6 132 94)"/>
+  <path class="i-ink" d="M104 96 L124 84" style="stroke-width:2"/>
+</svg>

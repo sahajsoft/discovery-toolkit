@@ -1,0 +1,22 @@
+{
+  "name": "discovery-toolkit",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro build",
+    "linkcheck": "BASE_PATH=/discovery-toolkit astro build && node scripts/linkcheck.mjs dist /discovery-toolkit"
+  },
+  "dependencies": {
+    "@astrojs/markdown-remark": "^7.3.10",
+    "astro": "^7.4.14",
+    "lucide-static": "^1.86.0",
+    "mermaid": "^12.4.1"
+  },
+  "engines": {
+    "node": ">=22.23"
+  }
+}

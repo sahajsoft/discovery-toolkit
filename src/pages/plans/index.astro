@@ -1,0 +1,124 @@
+---
+import Base from '../../layouts/Base.astro';
+import { data, formatMinutes } from '../../lib/data';
+import { url } from '../../lib/url';
+
+const d = await data();
+const plans = d.plans.map((p) => {
+  const ids = p.data.days.flatMap((day) => day.sessions.map((s) => s.id));
+  const acts = ids.map((id) => d.activityById.get(id)!).filter(Boolean);
+  const type = d.discoveryTypes.find((t) => t.id === p.data.discovery_type.id);
+  return { p, acts, type, minutes: acts.filter((a) => !a.data.prework).reduce((n, a) => n + a.data.duration, 0) };
+});
+---
+
+<Base title="Sample plans" description="Ready-made discovery agendas you can copy and adapt." section="plans">
+  <section class="wrap intro">
+    <h1>Sample plans</h1>
+    <p class="lede">
+      Proven shapes for common situations. Pick the one closest to yours, read why it is ordered the way it is, then
+      open it in the plan builder to make it your own.
+    </p>
+  </section>
+  <ul class="wrap plans">
+    {
+      plans.map(({ p, acts, type, minutes }) => (
+        <li class="plan">
+          <div class="plan-text">
+            <p class="length hand">{p.data.length}</p>
+            <h2>
+              <a href={url(`/plans/${p.id}`)}>{p.data.title}</a>
+            </h2>
+            <p>{p.data.summary}</p>
+            <p class="muted small">
+              {type?.data.title} · {acts.length} activities · about {formatMinutes(minutes)} of workshop time
+            </p>
+          </div>
+          <ol class="strip" aria-label={`Activities in ${p.data.title}`}>
+            {acts.map((a) => {
+              const g = d.groupById.get(a.data.group.id)!;
+              return (
+                <li class={`c-${g.data.color}`} title={a.data.title}>
+                  <span class="visually-hidden">{a.data.title}</span>
+                </li>
+              );
+            })}
+          </ol>
+        </li>
+      ))
+    }
+  </ul>
+</Base>
+
+<style>
+  .intro {
+    padding-block: 48px 24px;
+  }
+  .plans {
+    list-style: none;
+    margin: 0 auto;
+    display: grid;
+    gap: 18px;
+  }
+  .plan {
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    padding: 22px 24px;
+    display: grid;
+    gap: 16px;
+    position: relative;
+  }
+  .plan h2 {
+    font-size: 1.45rem;
+    margin-bottom: 0.3em;
+  }
+  .plan h2 a {
+    text-decoration: none;
+  }
+  .plan h2 a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  .plan:hover {
+    box-shadow: var(--shadow-note);
+  }
+  .plan p {
+    margin-bottom: 0.4em;
+  }
+  .small {
+    font-size: 0.9rem;
+  }
+  .length {
+    display: inline-block;
+    background: var(--highlight);
+    color: var(--sticky-ink);
+    padding: 0 8px;
+    transform: rotate(-1.5deg);
+    font-size: 1.05rem;
+  }
+  /* A strip of tiny sticky notes: one per activity, coloured by group,
+     so you can see each plan's emphasis at a glance. */
+  .strip {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  .strip li {
+    width: 22px;
+    height: 22px;
+    background: var(--note);
+    border-radius: 1px 1px 1px 6px;
+    box-shadow: 0 1px 2px rgb(26 35 64 / 0.25);
+  }
+  .strip li:nth-child(3n) {
+    transform: rotate(-4deg);
+  }
+  .strip li:nth-child(4n + 1) {
+    transform: rotate(3deg);
+  }
+</style>

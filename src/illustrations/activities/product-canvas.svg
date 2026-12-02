@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 128">
+  <!-- Product vision board: the vision across the top, then target group, needs, product and business goals as a chain -->
+  <rect class="i-paper" x="34" y="8" width="232" height="112" rx="2"/>
+  <rect class="i-soft" x="34" y="8" width="232" height="30" rx="2"/>
+  <path class="i-ink" d="M116 31 V15"/>
+  <path class="i-note" d="M116 15 L130 19 L116 23 Z"/>
+  <path class="i-thin" d="M138 20 H190 M138 27 H176"/>
+  <path class="i-ink" d="M34 38 H266 M92 38 V120 M150 38 V120 M208 38 V120"/>
+  <circle class="i-note" cx="54" cy="62" r="7"/>
+  <path class="i-note" d="M43 86 C43 74 65 74 65 86 Z"/>
+  <circle class="i-note" cx="74" cy="70" r="6"/>
+  <path class="i-note" d="M65 92 C65 81 83 81 83 92 Z"/>
+  <rect class="i-note" x="104" y="54" width="34" height="30" transform="rotate(-4 121 69)"/>
+  <path class="i-ink" d="M113 70 l5 5 l9 -11" style="stroke-width:2"/>
+  <rect class="i-paper" x="167" y="50" width="24" height="44" rx="5"/>
+  <path class="i-thin" d="M172 60 H186 M172 67 H186 M172 74 H182"/>
+  <circle class="i-dot" cx="179" cy="87" r="2"/>
+  <rect class="i-note" x="218" y="80" width="10" height="16"/>
+  <rect class="i-note" x="231" y="70" width="10" height="26"/>
+  <rect class="i-note" x="244" y="56" width="10" height="40"/>
+  <path class="i-ink" d="M216 96 H258"/>
+  <g class="i-paper"><circle cx="92" cy="108" r="6"/><circle cx="150" cy="108" r="6"/><circle cx="208" cy="108" r="6"/></g>
+  <path class="i-ink" d="M89 108 H95 M93 105.5 L95.5 108 L93 110.5 M147 108 H153 M151 105.5 L153.5 108 L151 110.5 M205 108 H211 M209 105.5 L211.5 108 L209 110.5" style="stroke-width:1.8"/>
+</svg>

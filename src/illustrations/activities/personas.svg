@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 128">
+  <!-- A stack of persona cards; the front one shows the four boxes with a portrait -->
+  <rect class="i-paper" x="72" y="16" width="126" height="98" rx="3" transform="rotate(-7 135 65)"/>
+  <rect class="i-paper" x="104" y="16" width="126" height="98" rx="3" transform="rotate(6 167 65)"/>
+  <rect class="i-paper" x="88" y="12" width="128" height="104" rx="3"/>
+  <path class="i-ink" d="M152 18 V110 M94 64 H210"/>
+  <circle class="i-soft" cx="121" cy="40" r="21"/>
+  <circle class="i-paper" cx="121" cy="33" r="8"/>
+  <path class="i-note" d="M107 56 C107 43 135 43 135 56 Z"/>
+  <path class="i-thin" d="M160 26 H206 M160 36 H200 M160 46 H206 M160 56 H192"/>
+  <circle class="i-dot" cx="100" cy="76" r="2.5"/>
+  <circle class="i-dot" cx="100" cy="88" r="2.5"/>
+  <circle class="i-dot" cx="100" cy="100" r="2.5"/>
+  <path class="i-thin" d="M106 76 H144 M106 88 H140 M106 100 H144"/>
+  <circle class="i-dot" cx="160" cy="76" r="2.5"/>
+  <circle class="i-dot" cx="160" cy="88" r="2.5"/>
+  <circle class="i-dot" cx="160" cy="100" r="2.5"/>
+  <path class="i-thin" d="M166 76 H206 M166 88 H200 M166 100 H204"/>
+</svg>
