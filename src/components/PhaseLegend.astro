@@ -1,0 +1,85 @@
+---
+/**
+ * One line explaining what the note colours mean: each phase has a family of
+ * colours (its groups' colours, taken from PHASES and the group files), and the
+ * daily rituals sit outside the phases as dashed bands.
+ */
+import { data, PHASES } from '../lib/data';
+
+const d = await data();
+const phases = PHASES.map((p) => ({
+  title: p.title,
+  colors: p.groups.map((id) => d.groupById.get(id)?.data.color).filter(Boolean) as string[],
+}));
+const hasRituals = d.everyDayGroups.some((g) => d.activities.some((a) => a.data.group.id === g.id && a.data.ritual));
+---
+
+<p class="phase-legend">
+  <span class="pl-lead">Colour shows the phase:</span>
+  {
+    phases.map((p) => (
+      <span class="pl-item">
+        <span class="pl-swatches" aria-hidden="true">
+          {p.colors.map((c) => (
+            <i class={`c-${c}`} />
+          ))}
+        </span>
+        {p.title}
+      </span>
+    ))
+  }
+  {
+    hasRituals && (
+      <span class="pl-item">
+        <span class="pl-band" aria-hidden="true" />
+        Daily rituals
+      </span>
+    )
+  }
+</p>
+
+<style>
+  .phase-legend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 14px;
+    margin: 0 0 12px;
+    font-size: var(--text-sm);
+    color: var(--ink-soft);
+  }
+  .pl-lead {
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .pl-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+  }
+  .pl-swatches {
+    display: inline-flex;
+  }
+  .pl-swatches i {
+    width: 13px;
+    height: 13px;
+    background: var(--note);
+    border-radius: 1px 1px 1px 4px;
+    box-shadow: inset 0 0 0 1px rgb(26 35 64 / 0.18);
+  }
+  .pl-swatches i + i {
+    margin-left: -3px;
+  }
+  .pl-band {
+    width: 22px;
+    height: 10px;
+    border: 1.5px dashed var(--ink-faint);
+    border-radius: 2px;
+  }
+  @media print {
+    .phase-legend {
+      color: #000;
+    }
+  }
+</style>

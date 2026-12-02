@@ -25,7 +25,7 @@ const plans = d.plans.map((p) => {
       plans.map(({ p, acts, type, minutes }) => (
         <li class="plan">
           <div class="plan-text">
-            <p class="length hand">{p.data.length}</p>
+            <p class="length">{p.data.length}</p>
             <h2>
               <a href={url(`/plans/${p.id}`)}>{p.data.title}</a>
             </h2>
@@ -88,15 +88,17 @@ const plans = d.plans.map((p) => {
     margin-bottom: 0.4em;
   }
   .small {
-    font-size: 0.9rem;
+    font-size: var(--text-sm);
   }
+  /* A label, not writing on the wall, so no handwriting. */
   .length {
     display: inline-block;
     background: var(--highlight);
     color: var(--sticky-ink);
-    padding: 0 8px;
-    transform: rotate(-1.5deg);
-    font-size: 1.05rem;
+    padding: 1px 8px;
+    border-radius: 2px;
+    font: 600 var(--text-xs) / 1.6 var(--font-body);
+    letter-spacing: 0.04em;
   }
   /* A strip of tiny sticky notes: one per activity, coloured by group,
      so you can see each plan's emphasis at a glance. */
