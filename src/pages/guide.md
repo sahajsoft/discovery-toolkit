@@ -3,7 +3,7 @@ layout: ../layouts/Prose.astro
 title: "Start here: how discovery works"
 section: guide
 toc: true
-wall: true
+model: true
 description: What a discovery is for, how to plan one, and how to choose and order the activities.
 lede: Everything you need to plan your first discovery workshop, in about ten minutes of reading. No product background assumed.
 ---
@@ -12,9 +12,11 @@ A **discovery** (often called an **inception**) is a short, intense period at th
 
 Discovery exists because the most expensive mistakes in software are made before anyone writes code. A team that builds the wrong thing well has still built the wrong thing, and a sponsor who discovers in month four that the team understood "MVP" differently has lost three months. A discovery spends a few days of everyone's time to avoid that, by forcing the important disagreements into the open while they are still cheap to resolve.
 
+The picture above is the whole shape of it. The top tier is what you do: activities, grouped by what they are for and laid out in the order a discovery runs them. The bottom tier is what you leave with: outcomes in six areas, each answering one question the sponsor and the team need settled. The rest of this guide explains how to get from one to the other.
+
 ## What you should leave with
 
-A discovery is finished when the team can answer six questions with confidence, and each answer takes the form of an artifact the delivery team will keep using:
+A discovery is finished when the team can answer six questions with confidence, and each answer takes the form of an outcome: an artifact, on the wall or in a document, that the delivery team will keep using.
 
 | Question | You can answer it when you have… |
 |---|---|
@@ -25,11 +27,11 @@ A discovery is finished when the team can answer six questions with confidence, 
 | **How:** how will we build it, and what must it withstand? | [As-is](/outcomes/as-is-architecture) and [to-be architecture](/outcomes/to-be-architecture), [CFRs](/outcomes/cross-functional-requirements), [architecture decisions](/outcomes/architecture-decisions) |
 | **When:** when will it arrive, with whom, at what cost and risk? | [Estimates](/outcomes/estimates), a [release plan](/outcomes/release-plan), a [milestone plan](/outcomes/milestone-plan), a [team and cost model](/outcomes/team-and-cost-model), a [risk register](/outcomes/risk-register) |
 
-Not every discovery needs every artifact. A one-day kickoff for a feature in a well-understood product might produce five of them; a two-week discovery for a new platform might produce twenty. What matters is that you choose deliberately, which is where planning starts. The [outcomes page](/outcomes) describes each artifact, what a good one looks like, and a worked example.
+Not every discovery needs every artifact. A one-day kickoff for a feature in a well-understood product might produce five of them; a two-week discovery for a new platform might produce twenty. What matters is that you choose deliberately, which is where planning starts. The [outcomes page](/outcomes) describes each one, what a good one looks like, and a worked example.
 
 ## How a discovery flows
 
-Almost every good discovery moves through the same five phases, even when it is compressed into a single day:
+Almost every good discovery moves through the same five phases, the five columns of the wall at the top of this page, even when it is compressed into a single day:
 
 1. **Align.** Agree why the work matters, what is in and out of scope, who decides, and what success looks like.
 2. **Understand.** Learn how users and systems work *today*, before designing anything new.
@@ -37,9 +39,9 @@ Almost every good discovery moves through the same five phases, even when it is 
 4. **Decide.** Narrow down. Rate the ideas, choose what comes first, and face the risks.
 5. **Plan and hand over.** Turn decisions into a delivery plan and play it back to the people who fund it.
 
-[[phase-wall]]
-
 Inside that flow there is a rhythm of opening up and narrowing down. Brainstorming, journeys and story maps *diverge*: they generate options, and the wall gets fuller. Reviews, sequencing and MVP canvases *converge*: they choose, and the wall gets clearer. A plan with only divergent activities ends with a beautiful wall and no decisions; a plan with only convergent ones chooses between options nobody has explored.
+
+[[diverge-converge]]
 
 ## Planning a discovery, step by step
 
@@ -56,6 +58,8 @@ Inside that flow there is a rhythm of opening up and narrowing down. Brainstormi
 ## Putting activities in the right order
 
 Activities depend on each other's outputs, so order matters more than the choice of any single activity. These rules hold for almost every discovery:
+
+[[order-rules]]
 
 - **Why before what.** Agree goals and vision before brainstorming features. Otherwise every feature idea is equally valid, and the loudest person wins.
 - **Who before what.** Describe the users before designing for them. Feature brainstorming in the Lean Inception literally uses a grid of personas against goals.
@@ -88,12 +92,16 @@ You also need a **facilitator**, ideally someone neutral, whose job is to run th
 
 ## Mistakes to avoid
 
-- **Skipping the why.** Teams jump to features because features feel productive. Without goals, there is no way to say no to anything.
-- **Absent decision makers.** If the sponsor only joins the showcase, expect the showcase to reopen every decision.
-- **Too much in a day.** Four heavy activities in a day produce four tired, shallow outputs. Two done well are worth more.
-- **Designing in detail too early.** Discovery decides direction. Pixel-perfect screens and database schemas belong in delivery.
-- **Treating the MVP as the finished product.** The MVP is the smallest thing that tests whether you are right, not a cut-down version of everything.
-- **Letting the wall die.** If the outputs are not turned into a playback pack and a backlog within a week, the discovery fades from memory.
+Each of these is common, and each has a simple fix if you plan for it before day one.
+
+[[mistakes]]
+
+- **Skipping the why.** Teams jump to features because features feel productive, but without goals there is no way to say no to anything. Agree goals and the vision first, even in a one-day kickoff.
+- **Absent decision makers.** If the sponsor only joins the showcase, expect the showcase to reopen every decision. Book the decision maker for every day before you book the room.
+- **Too much in a day.** Four heavy activities in a day produce four tired, shallow outputs. Plan two and do them well; the plan builder warns you when a day is overloaded.
+- **Designing in detail too early.** Discovery decides direction, so pixel-perfect screens and database schemas belong in delivery. Sketch just enough for everyone to agree.
+- **Treating the MVP as the finished product.** The MVP is the smallest thing that tests whether you are right, not a cut-down version of everything. Ask what it has to prove, then cut whatever does not help prove it.
+- **Letting the wall die.** If the outputs are not turned into a playback pack and a backlog within a week, the discovery fades from memory. Book the time for the write-up before the discovery ends.
 
 ## After the discovery
 

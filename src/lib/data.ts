@@ -170,6 +170,34 @@ export async function data() {
   return cache;
 }
 
+/** "1 activity", "5 activities": a count with its noun. */
+export const countOf = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+
+/**
+ * What you do: the five phases, each with its groups and how many activities
+ * each group holds. Drawn as the wall on the home page and in the guide.
+ */
+export async function phaseWall() {
+  const d = await data();
+  return PHASES.map((p) => ({
+    ...p,
+    groups: p.groups
+      .map((id) => d.groupById.get(id))
+      .filter((g): g is Group => Boolean(g))
+      .map((group) => ({ group, activities: d.activitiesIn(group.id).length })),
+  }));
+}
+
+/** What you leave with: the six areas of outcomes, each with how many outcomes it holds. */
+export async function outcomeAreas() {
+  const d = await data();
+  return AREA_ORDER.map((area) => ({
+    area,
+    ...AREA_META[area],
+    outcomes: d.outcomes.filter((o) => o.data.area === area).length,
+  }));
+}
+
 export function formatMinutes(min: number): string {
   if (min < 60) return `${min} min`;
   const h = Math.floor(min / 60);

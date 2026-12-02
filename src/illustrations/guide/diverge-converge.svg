@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 290">
+  <!-- How a discovery flows: the wall opens up through Understand and Shape,
+       then narrows down through Decide to one plan. A guide drawing, wider
+       than a card (see src/illustrations/README.md for the classes). -->
+  <path class="i-thin i-dash" d="M140 40 V250 M250 40 V250 M380 40 V250 M500 40 V250"/>
+  <path class="i-ink" d="M30 145 C55 130 70 117 95 107 C140 87 160 65 230 53 C280 45 340 43 380 53 C440 67 500 105 555 125 C575 133 595 141 610 145"/>
+  <path class="i-ink" d="M30 145 C55 160 70 173 95 183 C140 203 160 225 230 237 C280 245 340 247 380 237 C440 223 500 185 555 165 C575 157 595 149 610 145"/>
+  <circle class="i-dot" cx="30" cy="145" r="5"/>
+
+  <!-- Align: one shared question -->
+  <rect class="i-note c-sun" x="70" y="132" width="28" height="26" transform="rotate(-4 84 145)"/>
+
+  <!-- Understand: the wall starts to fill -->
+  <rect class="i-note c-plum" x="158" y="96" width="28" height="26" transform="rotate(5 172 109)"/>
+  <rect class="i-note c-iris" x="200" y="84" width="28" height="26" transform="rotate(-3 214 97)"/>
+  <rect class="i-note c-plum" x="166" y="160" width="28" height="26" transform="rotate(-6 180 173)"/>
+  <rect class="i-note c-iris" x="208" y="176" width="28" height="26" transform="rotate(4 222 189)"/>
+
+  <!-- Shape: the fullest the wall gets -->
+  <rect class="i-note c-sky" x="262" y="66" width="28" height="26" transform="rotate(-5 276 79)"/>
+  <rect class="i-note c-teal" x="304" y="58" width="28" height="26" transform="rotate(3 318 71)"/>
+  <rect class="i-note c-sky" x="342" y="76" width="28" height="26" transform="rotate(-2 356 89)"/>
+  <rect class="i-note c-teal" x="270" y="124" width="28" height="26" transform="rotate(4 284 137)"/>
+  <rect class="i-note c-sky" x="314" y="116" width="28" height="26" transform="rotate(-4 328 129)"/>
+  <rect class="i-note c-teal" x="346" y="150" width="28" height="26" transform="rotate(6 360 163)"/>
+  <rect class="i-note c-sky" x="280" y="186" width="28" height="26" transform="rotate(-3 294 199)"/>
+  <rect class="i-note c-teal" x="326" y="196" width="28" height="26" transform="rotate(2 340 209)"/>
+
+  <!-- Decide: fewer, chosen -->
+  <rect class="i-note c-mint" x="398" y="96" width="28" height="26" transform="rotate(4 412 109)"/>
+  <rect class="i-note c-olive" x="440" y="130" width="28" height="26" transform="rotate(-5 454 143)"/>
+  <rect class="i-note c-mint" x="402" y="166" width="28" height="26" transform="rotate(-2 416 179)"/>
+
+  <!-- Plan: one plan, highlighted -->
+  <ellipse class="i-hl" cx="540" cy="145" rx="30" ry="24"/>
+  <rect class="i-note c-clay" x="526" y="132" width="28" height="26" transform="rotate(3 540 145)"/>
+
+  <text class="i-hand" x="140" y="26" font-size="19" text-anchor="middle">open up</text>
+  <path class="i-ink" d="M184 20 H226 M218 13 L226 20 L218 27" style="stroke-width:2"/>
+  <text class="i-hand" x="450" y="26" font-size="19" text-anchor="middle">narrow down</text>
+  <path class="i-ink" d="M512 20 H554 M546 13 L554 20 L546 27" style="stroke-width:2"/>
+
+  <text class="i-hand" x="85" y="278" font-size="18" text-anchor="middle">Align</text>
+  <text class="i-hand" x="195" y="278" font-size="18" text-anchor="middle">Understand</text>
+  <text class="i-hand" x="315" y="278" font-size="18" text-anchor="middle">Shape</text>
+  <text class="i-hand" x="440" y="278" font-size="18" text-anchor="middle">Decide</text>
+  <text class="i-hand" x="555" y="278" font-size="18" text-anchor="middle">Plan</text>
+</svg>

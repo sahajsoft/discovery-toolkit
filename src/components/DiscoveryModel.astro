@@ -1,0 +1,455 @@
+---
+// The whole of a discovery in one picture, in two tiers:
+//   What you do: the five phases, each with its groups of activities (colour = group).
+//   What you leave with: the six areas of outcomes, on plain white paper.
+// Shown on the home page and near the top of the guide (Prose.astro, `model: true`).
+// `compact` drops the entrance animation and tightens spacing for the guide.
+import { data, phaseWall, outcomeAreas, countOf } from '../lib/data';
+import { url } from '../lib/url';
+import Icon from './Icon.astro';
+
+interface Props {
+  compact?: boolean;
+}
+const { compact = false } = Astro.props;
+const d = await data();
+const phases = await phaseWall();
+const areas = await outcomeAreas();
+const everyDay = d.everyDayGroups.map((g) => ({ g, acts: d.activitiesIn(g.id) }));
+const tilts = [-2.5, 1.8, -1, 2.6, -1.8];
+---
+
+<div class:list={['model', { compact }]}>
+  <div class="wrap tier-head">
+    <h2>What you do</h2>
+    <p class="muted">Twelve groups of activities, laid out in the order a discovery runs them.</p>
+  </div>
+  <div class="wall-scroll" data-scroll="The five phases of a discovery (scrolls sideways)">
+    <ol class="wall" aria-label="The flow of a discovery, phase by phase">
+      {
+        phases.map((p, pi) => (
+          <li class="phase">
+            <h3 class="phase-title">
+              <span class={`phase-n c-${p.groups[0]?.group.data.color}`}>{pi + 1}</span>
+              {p.title}
+            </h3>
+            <p class="phase-blurb">{p.blurb}</p>
+            <ul class="stickies">
+              {p.groups.map(({ group: g, activities }, gi) => (
+                <li class={`c-${g.data.color}`} style={`--i:${pi * 2 + gi}; --tilt:${tilts[(pi + gi) % 5]}deg`}>
+                  <a class="sticky note" href={url(`/groups/${g.id}`)}>
+                    <span class="sticky-icon">
+                      <Icon name={g.data.icon} />
+                    </span>
+                    <span class="sticky-g hand">{g.data.title}</span>
+                    <span class="sticky-n">{countOf(activities, 'activity', 'activities')}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+  <p class="wrap wall-hint muted">
+    A discovery moves through these phases in order. Open a note to see its activities and choose between them.
+  </p>
+  {
+    everyDay.map(({ g, acts }) => (
+      <div class={`wrap daily c-${g.data.color}`}>
+        <a class="daily-head" href={url(`/groups/${g.id}`)}>
+          <Icon name={g.data.icon} />
+          <span>
+            <strong>Every day: {g.data.title.toLowerCase()}</strong>
+            <span class="daily-n">{countOf(acts.length, 'activity', 'activities')}, outside the phases</span>
+          </span>
+        </a>
+        <ol class="daily-steps">
+          {acts.map((a) => (
+            <li>
+              <a href={url(`/activities/${a.id}`)}>{a.data.title}</a>
+            </li>
+          ))}
+        </ol>
+      </div>
+    ))
+  }
+
+  <div class="flow" aria-hidden="true">
+    <svg viewBox="0 0 24 64" width="24" height="64">
+      <path d="M12 2 V56" stroke-dasharray="6 7" />
+      <path d="M4 50 L12 60 L20 50" />
+    </svg>
+  </div>
+
+  <div class="wrap tier-head">
+    <h2>What you leave with</h2>
+    <p class="muted">
+      Outcomes in six areas. You are done when the team can answer each question with confidence and has the outcomes
+      to show for it.
+    </p>
+  </div>
+  <ul class="wrap areas">
+    {
+      areas.map((a, i) => (
+        <li class="area" style={`--tilt:${i % 2 ? 0.6 : -0.6}deg`}>
+          <a href={url(`/outcomes#${a.area}`)}>
+            <span class="area-t">
+              <span class="area-icon">
+                <Icon name={a.icon} />
+              </span>
+              {a.title}
+            </span>
+            <span class="area-q">{a.question}</span>
+            <span class="area-n">{countOf(a.outcomes, 'outcome', 'outcomes')}</span>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</div>
+
+<style>
+  .tier-head h2 {
+    margin-bottom: 0.2em;
+  }
+  .tier-head p {
+    margin: 0;
+    max-width: 60ch;
+  }
+
+  /* What you do: five phases left to right, each with its sticky notes. */
+  .wall-scroll {
+    overflow-x: auto;
+    padding: 28px 0 16px;
+  }
+  .wall {
+    list-style: none;
+    margin: 0 auto;
+    padding: 0 var(--gutter);
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 18px;
+    max-width: var(--page);
+    position: relative;
+  }
+  /* A hand-drawn arrow running behind the phases */
+  .wall::before {
+    content: '';
+    position: absolute;
+    left: var(--gutter);
+    right: var(--gutter);
+    top: 15px;
+    height: 2px;
+    background: repeating-linear-gradient(90deg, var(--ink-faint) 0 10px, transparent 10px 18px);
+  }
+  .phase {
+    position: relative;
+  }
+  .phase-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 1.1rem;
+    background: var(--board);
+    padding-right: 10px;
+    position: relative;
+    margin-bottom: 0.4em;
+  }
+  /* The number disc takes a tint from its phase's colour family (its first group). */
+  .phase-n {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: var(--note);
+    color: var(--sticky-ink);
+    box-shadow: inset 0 0 0 2px var(--sticky-ink);
+    font-size: 0.95rem;
+  }
+  .phase-blurb {
+    font-size: var(--text-sm);
+    color: var(--ink-soft);
+    min-height: 3em;
+    margin-bottom: 14px;
+  }
+  .stickies {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 16px;
+  }
+  .stickies li {
+    transform: rotate(var(--tilt));
+    animation: stick 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.25) both;
+    animation-delay: calc(var(--i) * 70ms + 150ms);
+  }
+  .compact .stickies li {
+    animation: none;
+  }
+  @keyframes stick {
+    from {
+      opacity: 0;
+      transform: translateY(-14px) rotate(calc(var(--tilt) * 3)) scale(1.04);
+    }
+  }
+  .sticky {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-height: 132px;
+    padding: 14px 16px 12px;
+    text-decoration: none;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .sticky:hover,
+  .sticky:focus-visible {
+    transform: translateY(-3px) rotate(calc(var(--tilt) * -0.5));
+    box-shadow: var(--shadow-lift);
+    text-decoration: none;
+  }
+  .sticky-icon {
+    font-size: 1.4rem;
+    line-height: 1;
+    opacity: 0.85;
+  }
+  .sticky-g {
+    font-weight: 700;
+    font-size: 1.3rem;
+    line-height: 1.15;
+  }
+  .sticky-n {
+    margin-top: auto;
+    font-size: var(--text-xs);
+    font-weight: 600;
+    opacity: 0.8;
+  }
+  .wall-hint {
+    font-size: var(--text-sm);
+    margin: 4px auto 0;
+  }
+
+  /* Rituals: not a phase, they run every day */
+  .daily {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px 28px;
+    margin-top: 22px;
+    padding-block: 16px;
+    border-top: 2px dashed color-mix(in srgb, var(--note) 70%, var(--rule));
+    border-bottom: 2px dashed color-mix(in srgb, var(--note) 70%, var(--rule));
+  }
+  .daily-head {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    text-decoration: none;
+  }
+  .daily-head > :global(.icon) {
+    font-size: 1.4rem;
+    padding: 8px;
+    width: 2.4rem;
+    height: 2.4rem;
+    border-radius: 50%;
+    background: var(--note);
+    color: var(--sticky-ink);
+  }
+  .daily-head > span {
+    display: grid;
+  }
+  .daily-n {
+    font-size: var(--text-xs);
+    color: var(--ink-soft);
+  }
+  .daily-steps {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .daily-steps li a {
+    display: inline-block;
+    padding: 6px 12px;
+    background: color-mix(in srgb, var(--note) 45%, var(--paper));
+    border-radius: 2px 2px 2px 8px;
+    font-weight: 600;
+    font-size: var(--text-sm);
+    text-decoration: none;
+  }
+  .daily-steps li a:hover {
+    background: var(--note);
+    color: var(--sticky-ink);
+  }
+  @media (prefers-color-scheme: dark) {
+    .daily-steps li a {
+      background: color-mix(in srgb, var(--note) 14%, var(--paper));
+      border-left: 4px solid var(--note);
+      border-radius: 4px;
+    }
+  }
+
+  /* The connector between the two tiers */
+  .flow {
+    display: grid;
+    place-items: center;
+    padding-block: 20px 12px;
+  }
+  .flow svg {
+    fill: none;
+    stroke: var(--ink-faint);
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* What you leave with: six sheets of plain paper, taped to the wall */
+  .areas {
+    list-style: none;
+    margin-top: 32px;
+    margin-bottom: 0;
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 28px 16px;
+  }
+  @media (max-width: 1100px) {
+    .areas {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 640px) {
+    .areas {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 26px 12px;
+    }
+  }
+  .area {
+    position: relative;
+    transform: rotate(var(--tilt));
+  }
+  /* A strip of masking tape holding the sheet up */
+  .area::before {
+    content: '';
+    position: absolute;
+    z-index: 1;
+    top: -10px;
+    left: 50%;
+    width: 64px;
+    height: 18px;
+    transform: translateX(-50%) rotate(-3deg);
+    background: color-mix(in srgb, var(--clay) 65%, transparent);
+    opacity: 0.85;
+  }
+  .area a {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    height: 100%;
+    padding: 20px 16px 14px;
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    box-shadow: var(--shadow-note);
+    text-decoration: none;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .area a:hover,
+  .area a:focus-visible {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-lift);
+  }
+  .area-t {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font: 600 1.5rem/1.1 var(--font-display);
+    letter-spacing: -0.01em;
+  }
+  .area-icon {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    width: 1.9rem;
+    height: 1.9rem;
+    border-radius: 50%;
+    border: 1.5px solid var(--ink);
+    font-size: 1rem;
+  }
+  .area-q {
+    font-size: var(--text-sm);
+    line-height: 1.4;
+  }
+  .area-n {
+    margin-top: auto;
+    padding-top: 4px;
+    font-size: var(--text-xs);
+    font-weight: 600;
+    color: var(--ink-soft);
+  }
+
+  /* Narrow screens: phases stack top to bottom, like a list of steps. */
+  @media (max-width: 899px) {
+    .wall {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 26px;
+      max-width: 640px;
+      margin-inline: 0;
+    }
+    .wall::before {
+      display: none;
+    }
+    .phase-blurb {
+      min-height: 0;
+    }
+    .stickies {
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 12px;
+    }
+    .sticky {
+      min-height: 104px;
+    }
+  }
+  @media (min-width: 1200px) {
+    .phase-title {
+      white-space: nowrap;
+    }
+  }
+  @media (min-width: 900px) and (max-width: 1100px) {
+    .wall {
+      gap: 12px;
+    }
+    .sticky {
+      padding: 12px 11px 11px;
+    }
+    .sticky-g {
+      font-size: 1.15rem;
+    }
+    .phase-title {
+      font-size: 1.05rem;
+    }
+    .phase-blurb {
+      min-height: 4.8em;
+    }
+  }
+
+  /* In the guide the picture sits inside the page's own margins. */
+  .compact .wrap {
+    padding-inline: 0;
+  }
+  /* Room for the tilted notes, so the wall does not count as overflowing. */
+  .compact .wall-scroll {
+    padding-top: 20px;
+    margin-inline: -12px;
+  }
+  .compact .wall {
+    padding-inline: 12px;
+  }
+  .compact .sticky {
+    min-height: 112px;
+  }
+</style>
