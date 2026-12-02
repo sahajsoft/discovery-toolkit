@@ -1,18 +1,68 @@
 ---
 // Layout for standalone Markdown pages such as src/pages/guide.md.
-// Frontmatter: title, description, lede (optional), section (optional nav highlight).
+// Frontmatter: title, description, lede (optional), section (optional nav
+// highlight), toc (optional: show an "On this page" list of the h2s) and
+// wall (optional: replace a paragraph that says [[phase-wall]] with the five
+// phases of a discovery, as on the home page).
 import Base from './Base.astro';
-const { frontmatter } = Astro.props;
+import { data, PHASES } from '../lib/data';
+import { url } from '../lib/url';
+
+const { frontmatter, headings = [] } = Astro.props;
+const toc = frontmatter.toc ? headings.filter((h: { depth: number }) => h.depth === 2) : [];
+
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+let html = await Astro.slots.render('default');
+// Links written as raw HTML (the closing buttons) miss the base-path step that
+// Markdown links get, so add it here.
+const base = url('/').replace(/\/$/, '');
+html = html.replace(/<p class="closing">[\s\S]*?<\/p>/, (block) => block.replace(/href="\/(?!\/)/g, `href="${base}/`));
+if (frontmatter.wall) {
+  const d = await data();
+  const phases = PHASES.map((p) => ({ ...p, groups: p.groups.map((id) => d.groupById.get(id)!).filter(Boolean) }));
+  const wall = `<figure class="phase-fig"><ol class="phase-row" aria-label="The five phases of a discovery">${phases
+    .map(
+      (p, i) =>
+        `<li><h3><span class="n">${i + 1}</span>${esc(p.title)}</h3><p class="blurb">${esc(p.blurb)}</p><ul>${p.groups
+          .map(
+            (g) =>
+              `<li class="note c-${esc(g.data.color)}"><a href="${esc(url(`/groups/${g.id}`))}"><span class="q hand">${esc(g.data.question)}</span><span class="g">${esc(g.data.title)}</span></a></li>`,
+          )
+          .join('')}</ul></li>`,
+    )
+    .join('')}</ol><figcaption>Each note is a group of activities that answers one question.</figcaption></figure>`;
+  html = html.replace(/<p>\s*\[\[phase-wall\]\]\s*<\/p>/, wall);
+}
 ---
 
 <Base title={frontmatter.title} description={frontmatter.description} section={frontmatter.section}>
-  <article class="wrap page">
+  <article class:list={['wrap', 'page', { 'has-toc': toc.length > 0 }]}>
     <header>
       <h1>{frontmatter.title}</h1>
       {frontmatter.lede && <p class="lede">{frontmatter.lede}</p>}
     </header>
-    <div class="prose">
-      <slot />
+    {
+      toc.length > 0 && (
+        <details class="toc toc-small">
+          <summary>On this page</summary>
+          <ol>
+            {toc.map((h: { slug: string; text: string }) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}
+          </ol>
+        </details>
+      )
+    }
+    <div class="body">
+      <div class="prose" set:html={html} />
+      {
+        toc.length > 0 && (
+          <nav class="toc toc-side" aria-label="On this page">
+            <p class="toc-title">On this page</p>
+            <ol>
+              {toc.map((h: { slug: string; text: string }) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}
+            </ol>
+          </nav>
+        )
+      }
     </div>
   </article>
 </Base>
@@ -26,5 +76,166 @@ const { frontmatter } = Astro.props;
   }
   header h1 {
     max-width: 20ch;
+  }
+  .body {
+    display: block;
+  }
+  .toc-side {
+    display: none;
+  }
+  .toc-small {
+    margin-bottom: 24px;
+    background: var(--paper);
+    border: 1.5px solid var(--control);
+    border-radius: var(--radius);
+    max-width: var(--measure);
+  }
+  .toc-small summary {
+    cursor: pointer;
+    font-weight: 700;
+    padding: 12px 14px;
+  }
+  .toc ol {
+    margin: 0;
+    padding: 0 14px 12px 34px;
+  }
+  .toc li {
+    margin-bottom: 0.35em;
+  }
+  .toc-title {
+    font: 700 0.95rem var(--font-display);
+    margin: 0 0 8px;
+  }
+  .toc-side ol {
+    list-style: none;
+    padding: 0;
+    border-left: 2px solid var(--rule);
+  }
+  .toc-side li a {
+    display: block;
+    padding: 3px 0 3px 12px;
+    font-size: 0.93rem;
+    color: var(--ink-soft);
+    text-decoration: none;
+    line-height: 1.35;
+  }
+  .toc-side li a:hover {
+    color: var(--ink);
+    text-decoration: underline;
+  }
+  @media (min-width: 900px) {
+    .toc-small {
+      display: none;
+    }
+    .has-toc .body {
+      display: grid;
+      grid-template-columns: minmax(0, var(--measure)) 240px;
+      justify-content: space-between;
+      gap: 48px;
+      align-items: start;
+    }
+    .toc-side {
+      display: block;
+      position: sticky;
+      top: 88px;
+      max-height: calc(100vh - 110px);
+      overflow-y: auto;
+    }
+  }
+
+  /* The phase wall inside the guide, and the closing buttons */
+  .prose :global(.phase-fig) {
+    margin: 1.4em 0 1.8em;
+    max-width: none;
+  }
+  .prose :global(.phase-row) {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 16px;
+    grid-template-columns: 1fr;
+  }
+  .prose :global(.phase-row > li) {
+    margin: 0;
+  }
+  .prose :global(.phase-row h3) {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 4px;
+    font-size: 1.05rem;
+  }
+  .prose :global(.phase-row .n) {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--ink);
+    color: var(--board);
+    font-size: 0.85rem;
+  }
+  .prose :global(.phase-row .blurb) {
+    font-size: 0.875rem;
+    color: var(--ink-soft);
+    margin: 0 0 8px;
+  }
+  .prose :global(.phase-row ul) {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 10px;
+  }
+  .prose :global(.phase-row ul li) {
+    margin: 0;
+    padding: 0;
+  }
+  .prose :global(.phase-row .note) {
+    padding: 0;
+  }
+  .prose :global(.phase-row .note a) {
+    display: grid;
+    gap: 6px;
+    padding: 10px 12px;
+    text-decoration: none;
+    height: 100%;
+  }
+  .prose :global(.phase-row .q) {
+    font-size: 1.05rem;
+    line-height: 1.2;
+  }
+  .prose :global(.phase-row .g) {
+    font: 700 0.8125rem var(--font-display);
+    border-top: 1.5px solid rgb(26 35 64 / 0.25);
+    padding-top: 5px;
+  }
+  .prose :global(.phase-fig figcaption) {
+    margin-top: 8px;
+    font-size: 0.875rem;
+    color: var(--ink-soft);
+  }
+  .prose :global(.closing) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 1.2em 0 0;
+  }
+  .prose :global(.closing .btn) {
+    text-decoration: none;
+  }
+  .prose :global(.closing .btn:not(.ghost)) {
+    color: var(--button-ink);
+  }
+  @media (min-width: 900px) {
+    .has-toc .prose :global(.phase-fig) {
+      /* Five phases do not fit beside the contents list; keep them stacked in pairs. */
+      max-width: none;
+    }
+    .has-toc .prose :global(.phase-row) {
+      grid-template-columns: 1fr 1fr;
+    }
   }
 </style>

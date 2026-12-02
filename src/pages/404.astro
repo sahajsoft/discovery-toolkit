@@ -7,9 +7,10 @@ import { url } from '../lib/url';
   <section class="wrap lost">
     <p class="note hand c-sun">This note fell off the wall.</p>
     <h1>We could not find that page</h1>
-    <p class="lede">It may have been renamed or moved. Try the activity list, or start from the plan builder.</p>
+    <p class="lede">It may have been renamed or moved. Try the activity list, or build a plan.</p>
     <p class="ctas">
-      <a class="btn" href={url('/activities')}>Browse activities</a>
+      <a class="btn" href={url('/planner')}>Build a plan</a>
+      <a class="btn ghost" href={url('/activities')}>Browse activities</a>
       <a class="btn ghost" href={url('/')}>Go to the home page</a>
     </p>
   </section>

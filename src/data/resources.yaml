@@ -33,7 +33,7 @@
   type: video
   url: https://www.youtube.com/watch?v=SQY3v3M3jrQ
   summary: "A seven-minute introduction from Caroli himself. Watch it first if you have never seen an inception and want a feel for what the week looks like before reading anything longer."
-  level: start-here
+  level: practitioner
   activities: [kickoff, mvp-canvas, sequencer]
   groups: [kick-off, prioritise]
 
@@ -53,7 +53,7 @@
   type: podcast
   url: https://www.thoughtworks.com/insights/podcasts/technology-podcasts/the-art-of-lean-incpetions
   summary: "Caroli talks about where the Lean Inception came from, why it lasts a week, and how it blends design thinking with lean startup. A good listen on a commute before your first inception."
-  level: start-here
+  level: practitioner
   activities: [kickoff, mvp-canvas]
   groups: [kick-off, prioritise]
 
@@ -64,7 +64,7 @@
   url: https://agilewarrior.wordpress.com/2010/11/06/the-agile-inception-deck/
   year: 2010
   summary: "The ten questions every project should answer before it starts, from the elevator pitch and the NOT list to what keeps us up at night and what is going to give. Many inception agendas, including ours, are descendants of this short post."
-  level: start-here
+  level: practitioner
   activities: [kickoff, product-vision, is-is-not, stakeholder-map, trade-off-sliders, to-be-architecture, pre-mortem, estimation, team-shape-and-cost]
   groups: [kick-off, vision, goals, risks, delivery]
 
@@ -75,7 +75,7 @@
   url: https://pragprog.com/titles/jtrap/the-agile-samurai/
   year: 2010
   summary: "A friendly, cartoon-filled introduction to agile delivery whose early chapters explain the inception deck in depth. Ideal for someone new to software projects who wants to understand why we align people before we build."
-  level: start-here
+  level: practitioner
   activities: [kickoff, product-vision, is-is-not, stakeholder-map, trade-off-sliders, estimation, release-plan, team-shape-and-cost]
   groups: [kick-off, vision, goals, delivery]
 
@@ -133,7 +133,7 @@
   type: video
   url: https://www.youtube.com/watch?v=l7-5x0ra2tc
   summary: "A 37-minute talk that introduces Torres's way of connecting business outcomes, customer opportunities and solution ideas. A gentle starting point before her book."
-  level: start-here
+  level: practitioner
   activities: [product-goals, user-interviews, feature-brainstorming]
   groups: [goals, users]
 
@@ -149,7 +149,7 @@
   url: https://gamestorming.com/
   year: 2010
   summary: "A big catalogue of short workshop games for opening, exploring and closing a discussion, with the companion website listing many of them for free. Keep it nearby whenever you need a fresh way to get a quiet room talking."
-  level: start-here
+  level: practitioner
   activities: [hopes-and-fears, stakeholder-map, empathy-map, feature-brainstorming, design-studio, dot-voting, ice-breakers, energisers]
   groups: [kick-off, users, solution, rituals]
 
@@ -169,7 +169,7 @@
   type: tool
   url: https://www.liberatingstructures.com/what-so-what-now-what
   summary: "A three-step debrief that moves a group from what happened, to why it matters, to what to do next. A natural shape for the end-of-day recap and for closing the showcase."
-  level: start-here
+  level: practitioner
   activities: [daily-recap, daily-retro, showcase]
   groups: [playback, rituals]
 
@@ -203,7 +203,7 @@
   type: article
   url: https://openpracticelibrary.com/practice/hopes-and-fears/
   summary: "A one-page guide to the hopes-and-fears exercise: what to ask, how to group the notes, and how to come back to them later in the week."
-  level: start-here
+  level: practitioner
   activities: [hopes-and-fears]
   groups: [kick-off]
 
@@ -213,7 +213,7 @@
   type: article
   url: https://openpracticelibrary.com/practice/stakeholder-mapping/
   summary: "How to map the people who influence or are affected by the product, so you know who to interview, who to keep informed and who must sign off."
-  level: start-here
+  level: practitioner
   activities: [stakeholder-map, stakeholder-interviews]
   groups: [kick-off]
 
@@ -223,7 +223,7 @@
   type: article
   url: https://www.atlassian.com/work-management/project-management/raci-chart
   summary: "A plain explanation of RACI (responsible, accountable, consulted, informed) with examples and a template. Use it to settle who decides what before the workshop days begin."
-  level: start-here
+  level: practitioner
   activities: [raci, kickoff]
   groups: [kick-off]
 
@@ -238,7 +238,7 @@
   type: tool
   url: https://www.atlassian.com/team-playbook/plays/elevator-pitch
   summary: "A step-by-step play and template for writing a one-breath product pitch together. It uses the same fill-in-the-blanks shape as the Lean Inception product vision."
-  level: start-here
+  level: practitioner
   activities: [product-vision]
   groups: [vision]
 
@@ -259,7 +259,7 @@
   url: https://www.allthingsdistributed.com/2006/11/working_backwards.html
   year: 2006
   summary: "Amazon's CTO explains the practice of writing the press release and FAQ before building anything. A five-minute read that tells you everything you need to run the press-release activity."
-  level: start-here
+  level: practitioner
   activities: [press-release, product-vision]
   groups: [vision]
 
@@ -280,7 +280,7 @@
   type: video
   url: https://www.youtube.com/watch?v=7o8uYdUaFR4
   summary: "The creator of the Lean Canvas walks through each of its nine boxes and the order to fill them in. The fastest way to learn the canvas before running the activity."
-  level: start-here
+  level: practitioner
   activities: [lean-canvas]
   groups: [vision]
 
@@ -325,7 +325,7 @@
   type: tool
   url: https://www.atlassian.com/team-playbook/plays/trade-offs
   summary: "Atlassian's version of trade-off sliders: the team rates how flexible scope, time, cost and quality are, then discusses the differences. A good printable reference for the exercise."
-  level: start-here
+  level: practitioner
   activities: [trade-off-sliders, scope-negotiation]
   groups: [goals, prioritise]
 
@@ -362,7 +362,7 @@
   url: https://www.momtestbook.com/
   year: 2013
   summary: "A short, funny book on asking questions people cannot lie to you about, by talking about their past behaviour rather than your idea. Read it before your first user or stakeholder interview."
-  level: start-here
+  level: practitioner
   activities: [user-interviews, stakeholder-interviews]
   groups: [users, kick-off]
 
@@ -372,7 +372,7 @@
   type: article
   url: https://www.nngroup.com/articles/user-interviews/
   summary: "The essentials of planning and running a research interview: setting goals, writing a guide, building rapport and avoiding leading questions."
-  level: start-here
+  level: practitioner
   activities: [user-interviews, stakeholder-interviews]
   groups: [users, kick-off]
 
@@ -392,7 +392,7 @@
   type: article
   url: https://www.nngroup.com/articles/empathy-mapping/
   summary: "A clear explanation of the empathy map's four quadrants (says, thinks, does, feels) and how to fill one in from research. Everything you need to run the empathy map session."
-  level: start-here
+  level: practitioner
   activities: [empathy-map, personas]
   groups: [users]
 
@@ -402,7 +402,7 @@
   type: article
   url: https://www.nngroup.com/articles/journey-mapping-101/
   summary: "The basics of a customer journey map: the actor, the scenario, the phases, the actions and emotions, and the opportunities you find. Read it before running either the as-is or the to-be journey."
-  level: start-here
+  level: practitioner
   activities: [as-is-journey, to-be-journey]
   groups: [users, solution]
 
@@ -458,7 +458,7 @@
   type: article
   url: https://dora.dev/guides/dora-metrics/
   summary: "The research-backed measures of delivery performance, such as how often a team deploys and how quickly it recovers from failure. They give the tech landscape review a shared vocabulary for how healthy delivery is today."
-  level: start-here
+  level: practitioner
   activities: [tech-landscape-review, path-to-production]
   groups: [current-state, tech]
 
@@ -515,7 +515,7 @@
   url: https://www.character.vc/sprint
   year: 2016
   summary: "The design sprint book from GV, with a day-by-day recipe for mapping a problem, sketching solutions, deciding and testing a prototype. Its sketching and decision techniques are the basis of our design studio."
-  level: start-here
+  level: practitioner
   activities: [design-studio, to-be-journey, dot-voting, user-interviews]
   groups: [solution, users]
 
@@ -525,7 +525,7 @@
   type: tool
   url: https://www.gv.com/sprint/
   summary: "GV's free overview of the design sprint, with the schedule, checklists and short videos for each day."
-  level: start-here
+  level: practitioner
   activities: [design-studio, to-be-journey]
   groups: [solution]
 
@@ -551,7 +551,7 @@
   url: https://www.youtube.com/watch?v=x2-rSnhpw0g
   year: 2019
   summary: "Simon Brown's own talk introducing the C4 model, recorded at Agile on the Beach 2019. Watch it to see why most architecture diagrams confuse people and how C4 fixes that."
-  level: start-here
+  level: practitioner
   activities: [as-is-architecture, to-be-architecture]
   groups: [current-state, tech]
 
@@ -582,7 +582,7 @@
   url: https://www.cognitect.com/blog/2011/11/15/documenting-architecture-decisions
   year: 2011
   summary: "The short blog post that introduced architecture decision records: a one-page note per decision with its context and consequences. Everything you need to start writing ADRs in the tech options session."
-  level: start-here
+  level: practitioner
   activities: [tech-options-and-decisions]
   groups: [tech]
 
@@ -602,7 +602,7 @@
   type: article
   url: https://martinfowler.com/bliki/DeploymentPipeline.html
   summary: "A short explanation of the deployment pipeline, the automated path a change takes from commit to production. A good primer before you sketch the path to production."
-  level: start-here
+  level: practitioner
   activities: [path-to-production]
   groups: [tech]
 
@@ -627,7 +627,7 @@
   type: article
   url: https://www.nngroup.com/articles/prioritization-matrices/
   summary: "How to build a two-axis prioritisation matrix, such as value versus effort, and run it as a group exercise. Exactly the shape of the value-versus-effort session."
-  level: start-here
+  level: practitioner
   activities: [value-vs-effort, tech-business-ux-review]
   groups: [prioritise]
 
@@ -637,7 +637,7 @@
   type: article
   url: https://www.nngroup.com/articles/dot-voting/
   summary: "When dot voting helps a group converge, when it misleads, and how to run it so the result is trustworthy. Short and practical."
-  level: start-here
+  level: practitioner
   activities: [dot-voting, design-studio, feature-brainstorming]
   groups: [prioritise, solution]
 
@@ -692,7 +692,7 @@
   type: tool
   url: https://www.atlassian.com/team-playbook/plays/pre-mortem
   summary: "A ready-to-run play for a pre-mortem, with timings, instructions and a template. Pair it with Klein's article and you are ready to facilitate."
-  level: start-here
+  level: practitioner
   activities: [pre-mortem]
   groups: [risks]
 
@@ -702,7 +702,7 @@
   type: tool
   url: https://www.precoil.com/assumptions-mapping
   summary: "David Bland's description of assumptions mapping: plot your assumptions by importance and by how much evidence you have, then test the risky ones first."
-  level: start-here
+  level: practitioner
   activities: [assumption-mapping]
   groups: [risks]
 
@@ -723,7 +723,7 @@
   type: article
   url: https://www.atlassian.com/agile/project-management/raid-log
   summary: "What goes into a RAID log (risks, assumptions, issues, dependencies), how to set one up and how to keep it alive after the workshop."
-  level: start-here
+  level: practitioner
   activities: [raid-log]
   groups: [risks]
 
@@ -819,7 +819,7 @@
   type: tool
   url: https://www.liberatingstructures.com/impromptu-networking
   summary: "A twenty-minute opener in which people meet in quick pairs to share what they hope to get from the work and what they bring to it. Everyone is talking within the first minute, which makes it a strong ice breaker for a room of strangers."
-  level: start-here
+  level: practitioner
   activities: [ice-breakers]
   groups: [rituals]
 
@@ -829,7 +829,7 @@
   type: tool
   url: https://www.sessionlab.com/library/energiser
   summary: "A large, free library of energisers and ice breakers written up by facilitators, each with timings, group size and step-by-step instructions. Handy when you need a new idea for the after-lunch slot, though check each one is inclusive before you use it."
-  level: start-here
+  level: practitioner
   activities: [energisers, ice-breakers]
   groups: [rituals]
 

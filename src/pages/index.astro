@@ -17,17 +17,21 @@ const everyDay = d.everyDayGroups.map((g) => ({ g, acts: d.activitiesIn(g.id) })
   <section class="hero">
     <div class="wrap hero-text">
       <h1>Plan a discovery workshop you can actually run.</h1>
+      <p class="what">
+        A discovery (some teams call it an inception) is a few days of workshops where the people who fund, use and build
+        a product agree what to build first and why.
+      </p>
       <p class="lede">
         Which activity gets you which outcome, what order to run them in, and what the team should walk out with. Written
         for people running their first discovery, and useful long after.
       </p>
       <div class="ctas">
         <a class="btn" href={url('/planner')}>Build a plan</a>
-        <a class="btn ghost" href={url('/guide')}>How discovery works</a>
+        <a class="btn ghost" href={url('/guide')}>Start here: how discovery works</a>
       </div>
     </div>
 
-    <div class="wall-scroll">
+    <div class="wall-scroll" data-scroll="The five phases of a discovery (scrolls sideways)">
       <ol class="wall" aria-label="The flow of a discovery, phase by phase">
         {
           phases.map((p, pi) => (
@@ -54,7 +58,7 @@ const everyDay = d.everyDayGroups.map((g) => ({ g, acts: d.activitiesIn(g.id) })
       </ol>
     </div>
     <p class="wrap wall-hint muted">
-      A discovery moves left to right. Each note is a group of activities that answers one question.
+      A discovery moves through these phases in order. Each note is a group of activities that answers one question.
     </p>
     {
       everyDay.map(({ g, acts }) => (
@@ -92,7 +96,7 @@ const everyDay = d.everyDayGroups.map((g) => ({ g, acts: d.activitiesIn(g.id) })
     </a>
     <a class="path" href={url('/planner')}>
       <span class="path-who hand">Running one soon?</span>
-      <strong>Build your agenda</strong>
+      <strong>Build a plan</strong>
       <span class="muted">Answer three questions and get a day-by-day plan you can share, print or paste into a doc.</span>
     </a>
   </section>
@@ -114,9 +118,14 @@ const everyDay = d.everyDayGroups.map((g) => ({ g, acts: d.activitiesIn(g.id) })
               <a href={url(`/outcomes#${area}`)} class="q-word">
                 <span class="q-icon"><Icon name={AREA_META[area].icon} /></span>
                 {AREA_META[area].title}
+                <span class="q-arrow" aria-hidden="true">→</span>
               </a>
               <p class="q-q">{AREA_META[area].question}</p>
-              <p class="q-outs muted">{outs.map((o) => o.data.title).join(' · ')}</p>
+              <ul class="q-outs">
+                {outs.map((o) => (
+                  <li><a href={url(`/outcomes/${o.id}`)}>{o.data.title}</a></li>
+                ))}
+              </ul>
             </li>
           );
         })
@@ -154,6 +163,12 @@ const everyDay = d.everyDayGroups.map((g) => ({ g, acts: d.activitiesIn(g.id) })
     font-size: clamp(2.4rem, 5.6vw, 3.9rem);
     line-height: 1.04;
   }
+  .what {
+    max-width: 52ch;
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin: 0 0 12px;
+  }
   .ctas {
     display: flex;
     gap: 12px;
@@ -165,18 +180,47 @@ const everyDay = d.everyDayGroups.map((g) => ({ g, acts: d.activitiesIn(g.id) })
   .wall-scroll {
     overflow-x: auto;
     padding: 40px 0 16px;
-    scrollbar-width: thin;
   }
   .wall {
     list-style: none;
     margin: 0 auto;
     padding: 0 var(--gutter);
     display: grid;
-    grid-template-columns: repeat(5, minmax(190px, 1fr));
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: 18px;
-    max-width: calc(var(--page) + 120px);
-    min-width: 1040px;
+    max-width: var(--page);
     position: relative;
+  }
+  @media (max-width: 899px) {
+    /* Phases stack top to bottom, like a list of steps, instead of being cut off. */
+    .wall {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 28px;
+      max-width: 640px;
+    }
+    .wall::before {
+      display: none;
+    }
+    .stickies {
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    }
+  }
+  @media (min-width: 900px) and (max-width: 1100px) {
+    .wall {
+      gap: 12px;
+    }
+    .sticky {
+      padding: 12px 11px 11px;
+    }
+    .sticky-q {
+      font-size: 1.1rem;
+    }
+    .phase-title {
+      font-size: 1.05rem;
+    }
+    .phase-blurb {
+      font-size: 0.875rem;
+    }
   }
   /* A hand-drawn arrow running behind the phases */
   .wall::before {
@@ -211,7 +255,7 @@ const everyDay = d.everyDayGroups.map((g) => ({ g, acts: d.activitiesIn(g.id) })
     font-size: 0.95rem;
   }
   .phase-blurb {
-    font-size: 0.92rem;
+    font-size: 0.9375rem;
     color: var(--ink-soft);
     min-height: 3em;
     margin-bottom: 14px;
@@ -320,6 +364,14 @@ const everyDay = d.everyDayGroups.map((g) => ({ g, acts: d.activitiesIn(g.id) })
   }
   .daily-steps li a:hover {
     background: var(--note);
+    color: var(--sticky-ink);
+  }
+  @media (prefers-color-scheme: dark) {
+    .daily-steps li a {
+      background: color-mix(in srgb, var(--note) 14%, var(--paper));
+      border-left: 4px solid var(--note);
+      border-radius: 4px;
+    }
   }
 
   .paths {
@@ -401,9 +453,28 @@ const everyDay = d.everyDayGroups.map((g) => ({ g, acts: d.activitiesIn(g.id) })
     margin: 6px 0 4px;
     font-weight: 600;
   }
+  .q-arrow {
+    font-size: 0.6em;
+    margin-left: 0.15em;
+  }
   .q-outs {
-    font-size: 0.88rem;
+    list-style: none;
+    padding: 0;
+    font-size: 0.9375rem;
     margin: 0;
+    color: var(--ink-soft);
+  }
+  .q-outs li {
+    display: inline;
+  }
+  .q-outs li + li::before {
+    content: ' · ';
+  }
+  .q-outs a {
+    color: var(--ink-soft);
+  }
+  .q-outs a:hover {
+    color: var(--ink);
   }
 
   .plans-head {

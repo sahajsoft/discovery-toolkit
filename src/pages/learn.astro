@@ -5,6 +5,15 @@ import { data } from '../lib/data';
 
 const d = await data();
 const startHere = d.resources.filter((r) => r.data.level === 'start-here');
+// Hand-picked: the three things to read before anything else.
+const FIRST = ['lean-inception-book', 'lean-inception-fowler-article', 'gov-uk-discovery-phase'];
+const first = FIRST.map((id) => d.resources.find((r) => r.id === id)!).filter(Boolean);
+const levels = [
+  { id: 'all', title: 'All levels' },
+  { id: 'start-here', title: 'Start here' },
+  { id: 'practitioner', title: 'Practitioner' },
+  { id: 'deep-dive', title: 'Deep dive' },
+];
 const types = [
   { id: 'book', title: 'Books' },
   { id: 'video', title: 'Talks and videos' },
@@ -24,8 +33,14 @@ const sections = types
     <p class="lede">
       Almost every activity on this site comes from a practitioner who wrote it up properly. These are the books, talks
       and articles worth your time, each checked to make sure the link works. If you read only three things, make them
-      the ones marked <span class="hl">start here</span>.
+      the three just below.
     </p>
+    <h2 class="first-title">Read these three first</h2>
+    <ResourceList resources={first} />
+    <div class="filters" role="group" aria-label="Show resources by level">
+      {levels.map((l, i) => <button type="button" class="chip" data-level={l.id} aria-pressed={i === 0 ? 'true' : 'false'}>{l.title}</button>)}
+    </div>
+    <p class="muted small" id="filter-note" aria-live="polite"></p>
     <nav class="jump" aria-label="Jump to a type">
       {sections.map((s) => <a href={`#${s.id}`}>{s.title} <span class="muted">{s.items.length}</span></a>)}
     </nav>
@@ -33,7 +48,7 @@ const sections = types
 
   {
     sections.map((s) => (
-      <section class="wrap section-tight" id={s.id}>
+      <section class="wrap section-tight kind-section" id={s.id}>
         <h2>{s.title}</h2>
         <ResourceList resources={s.items} />
       </section>
@@ -42,9 +57,55 @@ const sections = types
   <p class="wrap muted small">{startHere.length} of {d.resources.length} resources are marked as a good place to start.</p>
 </Base>
 
+<script>
+  const buttons = document.querySelectorAll<HTMLButtonElement>('.filters .chip');
+  const note = document.getElementById('filter-note');
+  const LABEL: Record<string, string> = { 'start-here': 'start-here', practitioner: 'practitioner', 'deep-dive': 'deep-dive' };
+  const apply = (level: string) => {
+    buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.level === level)));
+    let shown = 0;
+    document.querySelectorAll<HTMLElement>('.kind-section').forEach((sec) => {
+      let any = 0;
+      sec.querySelectorAll<HTMLElement>('li.res').forEach((li) => {
+        const ok = level === 'all' || li.dataset.level === level;
+        li.hidden = !ok;
+        if (ok) any++;
+      });
+      sec.hidden = any === 0;
+      shown += any;
+    });
+    if (note) note.textContent = level === 'all' ? '' : `Showing ${shown} ${LABEL[level]} resources below.`;
+  };
+  buttons.forEach((b) => b.addEventListener('click', () => apply(b.dataset.level || 'all')));
+</script>
+
 <style>
   .intro {
     padding-block: 48px 0;
+  }
+  .first-title {
+    margin-top: 28px;
+    font-size: 1.3rem;
+  }
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 28px;
+  }
+  .chip {
+    font: 600 1rem var(--font-body);
+    color: var(--ink);
+    background: var(--paper);
+    border: 1.5px solid var(--control);
+    border-radius: 999px;
+    padding: 6px 14px;
+    cursor: pointer;
+  }
+  .chip[aria-pressed='true'] {
+    background: var(--highlight);
+    color: var(--sticky-ink);
+    border-color: var(--sticky-ink);
   }
   .jump {
     display: flex;
@@ -55,7 +116,7 @@ const sections = types
   .jump a {
     padding: 6px 12px;
     background: var(--paper);
-    border: 1.5px solid var(--rule);
+    border: 1.5px solid var(--control);
     border-radius: 999px;
     text-decoration: none;
     font-weight: 600;

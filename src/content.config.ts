@@ -127,6 +127,8 @@ const activities = defineCollection({
           .array(
             z.object({
               title: z.string(),
+              /** Fill-in order, drawn as a small circled numeral before the title. */
+              order: z.number().int().positive().optional(),
               hint: z.string().optional(),
               span: z.number().min(1).max(12).default(1),
               rows: z.number().min(1).max(6).default(1),
