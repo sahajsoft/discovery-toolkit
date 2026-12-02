@@ -71,7 +71,8 @@
 }
 
 @media (prefers-color-scheme: dark) {
-  :root {
+  /* The A3 print page sets data-theme="light" so the sheet stays white. */
+  :root:not([data-theme='light']) {
     --board: #141b22;
     --paper: #1c252f;
     --ink: #e9edf3;

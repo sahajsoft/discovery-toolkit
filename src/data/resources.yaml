@@ -188,10 +188,10 @@
   type: book
   url: https://www.priyaparker.com/
   year: 2018
-  summary: "A thoughtful, very readable book on designing gatherings with a clear purpose, from how you open to how you close. It will change how you plan the kickoff and the showcase."
+  summary: "A thoughtful, very readable book on designing gatherings with a clear purpose, from how you open to how you close. It will change how you plan the kickoff and the showcase, and the first and last ten minutes of every workshop day."
   level: practitioner
-  activities: [kickoff, hopes-and-fears, showcase]
-  groups: [kick-off, playback]
+  activities: [kickoff, hopes-and-fears, showcase, ice-breakers, daily-retro]
+  groups: [kick-off, playback, rituals]
 
 # ---------------------------------------------------------------------------
 # Kick off and align people
@@ -831,15 +831,4 @@
   summary: "A large, free library of energisers and ice breakers written up by facilitators, each with timings, group size and step-by-step instructions. Handy when you need a new idea for the after-lunch slot, though check each one is inclusive before you use it."
   level: practitioner
   activities: [energisers, ice-breakers]
-  groups: [rituals]
-
-- id: art-of-gathering-book
-  title: "The Art of Gathering: How We Meet and Why It Matters"
-  author: Priya Parker
-  type: book
-  url: https://www.priyaparker.com/the-art-of-gathering
-  year: 2018
-  summary: "A readable book on why some gatherings come alive and others fall flat, with practical advice on openings and closings. It will change how you think about the first ten minutes and the last ten minutes of every workshop day."
-  level: practitioner
-  activities: [ice-breakers, daily-retro]
   groups: [rituals]

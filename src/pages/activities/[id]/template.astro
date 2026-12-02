@@ -81,7 +81,7 @@ const pageUrl = new URL(url(`/activities/${activity.id}`), Astro.site ?? 'https:
     align-items: center;
     gap: 12px 20px;
     padding: 14px var(--gutter);
-    font-size: 0.95rem;
+    font-size: var(--text-sm);
   }
   .sheet {
     background: #fff;
@@ -111,7 +111,7 @@ const pageUrl = new URL(url(`/activities/${activity.id}`), Astro.site ?? 'https:
     justify-content: space-between;
     gap: 20px;
     margin-top: 14px;
-    font-size: 0.8rem;
+    font-size: var(--text-xs);
     color: var(--ink-faint);
   }
   @media print {

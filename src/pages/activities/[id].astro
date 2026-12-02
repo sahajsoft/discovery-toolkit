@@ -301,7 +301,7 @@ const prev = idx > 0 ? ordered[idx - 1] : undefined;
 
 <style>
   .head {
-    background: color-mix(in srgb, var(--note) var(--tint), var(--board));
+    background: color-mix(in srgb, var(--note) var(--tint), var(--tint-base));
     border-bottom: 1px solid var(--rule);
     padding-block: 36px 40px;
     position: relative;
@@ -411,7 +411,7 @@ const prev = idx > 0 ? ordered[idx - 1] : undefined;
     grid-template-columns: var(--decide-cols);
     background: var(--paper);
     border: 1px solid var(--rule);
-    border-top: 6px solid var(--note);
+    border-top: 6px solid var(--note-edge, var(--note));
     border-radius: var(--radius);
   }
   .decide-col {

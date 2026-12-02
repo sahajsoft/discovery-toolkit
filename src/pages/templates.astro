@@ -71,7 +71,7 @@ const list = d.activities.filter((a) => a.data.template);
   .tpl {
     background: var(--paper);
     border: 1px solid var(--rule);
-    border-top: 7px solid var(--note);
+    border-top: 7px solid var(--note-edge, var(--note));
     border-radius: 2px;
     padding: 18px;
     display: flex;
@@ -88,7 +88,7 @@ const list = d.activities.filter((a) => a.data.template);
   }
   .kind {
     margin: 0;
-    font-size: 0.95rem;
+    font-size: var(--text-sm);
   }
   .kind :global(.icon) {
     color: var(--ink-soft);

@@ -59,7 +59,7 @@ const groups = defineCollection({
   }),
 });
 
-/** Outcomes and artifacts: what a discovery leaves behind. */
+/** Outcomes: the artifacts a discovery leaves behind. */
 const outcomes = defineCollection({
   loader: glob({ pattern: '*.md', base: './src/content/outcomes' }),
   schema: z.object({

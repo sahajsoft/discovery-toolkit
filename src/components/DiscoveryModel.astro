@@ -168,7 +168,7 @@ const tilts = [-2.5, 1.8, -1, 2.6, -1.8];
     background: var(--note);
     color: var(--sticky-ink);
     box-shadow: inset 0 0 0 2px var(--sticky-ink);
-    font-size: 0.95rem;
+    font-size: var(--text-sm);
   }
   .phase-blurb {
     font-size: var(--text-sm);
@@ -241,8 +241,8 @@ const tilts = [-2.5, 1.8, -1, 2.6, -1.8];
     gap: 14px 28px;
     margin-top: 22px;
     padding-block: 16px;
-    border-top: 2px dashed color-mix(in srgb, var(--note) 70%, var(--rule));
-    border-bottom: 2px dashed color-mix(in srgb, var(--note) 70%, var(--rule));
+    border-top: 2px dashed color-mix(in srgb, var(--note-edge, var(--note)) 70%, var(--rule));
+    border-bottom: 2px dashed color-mix(in srgb, var(--note-edge, var(--note)) 70%, var(--rule));
   }
   .daily-head {
     display: flex;
@@ -258,6 +258,8 @@ const tilts = [-2.5, 1.8, -1, 2.6, -1.8];
     border-radius: 50%;
     background: var(--note);
     color: var(--sticky-ink);
+    outline: var(--note-line, none);
+    outline-offset: -1.5px;
   }
   .daily-head > span {
     display: grid;
@@ -279,6 +281,8 @@ const tilts = [-2.5, 1.8, -1, 2.6, -1.8];
     padding: 6px 12px;
     background: color-mix(in srgb, var(--note) 45%, var(--paper));
     border-radius: 2px 2px 2px 8px;
+    outline: var(--note-line, none);
+    outline-offset: -1.5px;
     font-weight: 600;
     font-size: var(--text-sm);
     text-decoration: none;
@@ -290,7 +294,7 @@ const tilts = [-2.5, 1.8, -1, 2.6, -1.8];
   @media (prefers-color-scheme: dark) {
     .daily-steps li a {
       background: color-mix(in srgb, var(--note) 14%, var(--paper));
-      border-left: 4px solid var(--note);
+      border-left: 4px solid var(--note-edge, var(--note));
       border-radius: 4px;
     }
   }

@@ -136,7 +136,7 @@ const siblings = d.outcomes.filter((x) => x.data.area === o.area && x.id !== out
   }
   .makers li {
     display: grid;
-    border-left: 6px solid var(--note);
+    border-left: 6px solid var(--note-edge, var(--note));
     padding-left: 10px;
   }
   .makers a {

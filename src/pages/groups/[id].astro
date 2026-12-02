@@ -44,7 +44,7 @@ const next = d.groups[idx + 1];
         <div>
           <p class="crumbs"><a href={url('/activities')}>Activities</a> <span aria-hidden="true">/</span> {phase ? `${phase.title} phase` : 'Every day of the workshop'}</p>
           <h1>{group.data.title}</h1>
-          <p class="lede">{list.length} activities that help you answer one question.</p>
+          <p class="lede">{list.length === 1 ? "One activity that helps" : `${list.length} activities that help`} you answer the question on the note.</p>
         </div>
         <p class="big note hand"><span class="big-icon"><Icon name={group.data.icon} /></span>{group.data.question}</p>
       </div>
@@ -265,12 +265,6 @@ const next = d.groups[idx + 1];
       letter-spacing: 0.04em;
       color: var(--ink-soft);
     }
-  }
-  /* Resource type is already shown by its icon and label; a coloured edge in
-     group colours would read as a group. */
-  .learn :global(.res) {
-    border-left-color: var(--rule);
-    border-left-width: 1px;
   }
   .cards {
     display: grid;

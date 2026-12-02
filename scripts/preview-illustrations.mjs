@@ -4,7 +4,7 @@ import { readFileSync, readdirSync, writeFileSync, existsSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { join } from 'node:path';
 const [root, out, ...want] = process.argv.slice(2);
-const COLORS = { sun:'#ffd84d', coral:'#ffa585', rose:'#f6abc6', plum:'#cfaeea', iris:'#aeb8f6', sky:'#95d3f4', teal:'#84d8cb', mint:'#b9e7a5', olive:'#d9dc8a', clay:'#ebc6a2', slate:'#c6cfdb', peach:'#ffc48a' };
+const COLORS = { sun:'#ffc533', coral:'#ffa585', rose:'#f6abc6', plum:'#cfaeea', iris:'#aeb8f6', sky:'#95d3f4', teal:'#84d8cb', mint:'#b9e7a5', olive:'#d9dc8a', clay:'#ebc6a2', slate:'#c6cfdb', paper:'#ffffff' };
 const mix = (hex, p, base='#ffffff') => { const h=(s)=>[1,3,5].map(i=>parseInt(s.slice(i,i+2),16)); const a=h(hex), b=h(base); return '#'+a.map((v,i)=>Math.round(v*p+b[i]*(1-p)).toString(16).padStart(2,'0')).join(''); };
 const groupColor = {};
 for (const f of readdirSync(join(root,'src/content/groups'))) { const m = readFileSync(join(root,'src/content/groups',f),'utf8').match(/^color:\s*(\w+)/m); groupColor[f.replace('.md','')] = m?.[1] ?? 'slate'; }

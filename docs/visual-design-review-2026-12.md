@@ -48,7 +48,7 @@ and the densest pages give everything equal weight.
 
 ## Recommendations and status
 
-| # | Recommendation | Boldness | Status |
+| # | Recommendation | Boldness | Status when reviewed |
 |---|---|---|---|
 | R1 | One mental model: groups say what you *do* (drop their questions), the six questions belong to outcomes only; draw "what you do → what you leave with" once on home and guide. Settle on one word, Outcomes or Artifacts. | rethink | Open, owner's call |
 | R2 | Activity page around the board: decision strip (use / skip / alternatives) under the header, template full width above the method, side facts beside the method; on phones a scaled whole-board overview with "Open full size". | refine | Partly done: phone order, jump row, "See the template" button. Template still below the method in the prose column. |
@@ -58,6 +58,35 @@ and the densest pages give everything equal weight.
 | R6 | Group page: prose at measure then a card grid; drop columns that do not differ; stacked rows on phones. | polish | Done except stacked rows on phones. |
 | R7 | The built plan as a wall like `/plans/[id]`, with the timed list as an "Agenda" toggle; rituals as thin dashed bands; collapse step 3 on phones. | refine | Partly done by the plan builder fixes (compact rituals, sticky summary). Wall view open. |
 | R8 | Type and components: Kalam only for words on a surface; legible `.zone-hint` (`--ink`, 0.95rem); two small-text tokens (`--text-sm: 0.9375rem`, `--text-xs: 0.8125rem`); no hybrid components (outcome cards: tape with shadow and tilt, or neither); ration "start here"; align walls to the column; fill the hero's right half. | polish | Partly done: "start here" 45 → 14, home wall aligned. Rest open. |
+
+## What was done
+
+The owner accepted all eight recommendations and they were implemented on
+2 December 2026:
+
+- **R1:** home and guide draw "What you do" (group notes with title and
+  activity count) above "What you leave with" (six outcome areas with their
+  question and outcome count); group questions now appear only on group pages;
+  "Outcomes" is the one word in copy.
+- **R2:** activity pages lead with the decision strip, then the template at
+  full width, then the method; phones get a whole-board overview with "Open
+  full size"; whiteboard hints are shorter and in ink.
+- **R3:** the activities list runs phase, group, cards, with a sticky phase
+  bar and one Filters button; cards are about 300 px with two-line summaries;
+  the page is 8,840 px at 1440 (was 10,530) and 9,872 px at 390 (was 19,405).
+- **R4:** phase colour families are declared (`PHASE_COLOR` in `data.ts`,
+  `CONTENT_GUIDE.md`); rituals are white dashed `paper` notes; `--sun` is
+  `#ffc533`; outcomes are ink on paper; resource types no longer use group
+  colours; dark headers tint 18% toward `#1c252f`.
+- **R5:** the guide has the two-tier picture, a diverge/converge drawing,
+  ordering rules as paired notes and mistakes as coral notes with their fixes.
+- **R6:** the comparison table becomes stacked cards on phones.
+- **R7:** the plan builder draws the same wall as sample plans, with an
+  "Agenda" view, ritual bands and a phase colour legend; step 3 folds to one
+  row on phones.
+- **R8:** Kalam only on surfaces; small text uses `--text-sm` and `--text-xs`;
+  outcome cards are taped, shadowed and tilted; the home hero shows four
+  overlapping activity drawings.
 
 ## If only three things
 

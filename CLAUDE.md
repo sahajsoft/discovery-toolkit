@@ -149,19 +149,42 @@ decided with the site's owner; do not reopen them without being asked.
 - **Audience.** People who have never run a discovery. Everything must make
   sense without a facilitator to ask, which is why pages explain *why* and use
   the FreshCart example throughout. FreshCart is fictional.
-- **Organisation.** Activities are grouped by intent (12 groups such as
-  "Shape the product vision"), and placed on five phases on the home page
-  (`PHASES` in `src/lib/data.ts`). Outcomes are grouped by the six questions a
-  discovery answers: together, why, who, what, how, when.
+- **Organisation: one mental model.** Activities are what you *do*: 12 groups
+  named by intent ("Shape the product vision"), placed on five phases
+  (`PHASES` in `src/lib/data.ts`), with daily rituals outside the phases as
+  "Every day". Outcomes are what you *leave with*, filed under six questions:
+  together, why, who, what, how, when. The home page and the guide draw this
+  once (`src/components/DiscoveryModel.astro`): "What you do" above "What you
+  leave with". Group notes show the group title, never a question; each
+  group's question appears only on its group page, so the site never shows
+  two competing sets of questions. Say "outcome" in copy, not "artifact".
+- **Pages lead with the decision.** An activity page goes header, then a
+  strip of "Use it when / Skip it when / Or try instead", then the template at
+  full width ("What it looks like"), then the method with a side rail. On
+  phones a board template first shows a whole-board overview with "Open full
+  size". The activities list runs phase, then group, then compact cards, with
+  a sticky phase bar and filters folded behind one "Filters" button.
 - **Visual style is our own**, deliberately not the deck's: a whiteboard with
   sticky-note colours per group, Fraunces headings, Atkinson Hyperlegible Next
   body, Kalam handwriting. No dot-grid background (the owner removed it). Lucide
   icons mark groups, areas and facts so pages can be scanned visually.
+- **Colour is a system.** Group colours come in phase families: Align warm
+  (sun, coral, rose), Understand violet (plum, iris), Shape blue-green (sky,
+  teal), Decide green (mint, olive), Plan neutral (clay, slate). Rituals are
+  `paper`: a white note with a dashed outline, outside the phases. Colour
+  always means "activity group"; outcomes are drawn as ink on white paper.
+  Highlighter yellow is kept for selected, recommended and current. Colour a
+  note only through `c-<color>` / `--note` (and `--note-edge`, `--note-line`
+  for stripes and outlines); see the Colours section of `CONTENT_GUIDE.md`.
+- **Type rules.** Kalam only for words written on a surface (sticky notes,
+  whiteboards, labels inside drawings, the duration flag), never for page
+  labels. Text smaller than body uses only `--text-sm` (0.9375rem) or
+  `--text-xs` (0.8125rem).
 - **Illustrations must show what the card means.** An earlier version drew
   generic sticky-note patterns from the template grid and the owner rejected it
   ("just stickies in some pattern, they don't relate to the card"). Every
   activity gets a concept drawing in `src/illustrations/`; outcomes reuse the
-  drawing of their recommended activity.
+  drawing of their recommended activity, shown as ink on white paper.
 - **Templates are the real, researched ones**: canonical box names and layout
   from the originator, credited in `source`, with up to three `downloads` that
   were opened and checked. Each has a printable A3 page.
@@ -173,6 +196,13 @@ decided with the site's owner; do not reopen them without being asked.
   for the C4 views to be "actually shown as a diagram".
 - **Daily rituals** (ice breakers, morning recap, energisers, daily recap,
   daily retro) are part of every plan by default.
+- **Plans are walls.** Sample plans and the plan builder draw the same
+  day-column wall (`src/components/PlanWall.astro`, `plan-wall.css`), with
+  rituals as thin dashed bands; the builder keeps a timed "Agenda" view for
+  copying and printing.
+- **Design reviews** live in `docs/`: the briefs (`design-review-prompt.md`,
+  `visual-design-review-prompt.md`) are reusable, and the dated findings
+  record what was done.
 
 ## Why this tech
 
