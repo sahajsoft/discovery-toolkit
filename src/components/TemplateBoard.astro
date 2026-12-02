@@ -24,12 +24,23 @@ const pinY = (y: number) => (y >= 0.5 ? 0.5 + (y - 0.5) * 0.6 : y * 0.6) + 0.04;
 
 <figure class:list={['wall', surface, `c-${color}`, `kind-${t.kind}`, { print }]}>
   <div class="surface">
+    <div class="scroller" data-scroll={`${t.kind === 'table' ? 'Flipchart' : 'Template'} (scrolls sideways)`}>
     {
       t.kind === 'board' && (
         <div class="grid" style={`--cols:${t.columns}`}>
           {t.cells!.map((cell) => (
             <div class:list={['zone', { blank: !cell.title && !cell.hint }]} style={`--span:${cell.span};--rows:${cell.rows}`}>
-              {cell.title && <span class="zone-title">{cell.title}</span>}
+              {cell.title && (
+                <span class="zone-title">
+                  {cell.order && (
+                    <>
+                      <span class="num" aria-hidden="true">{cell.order}</span>
+                      <span class="visually-hidden">Step {cell.order}: </span>
+                    </>
+                  )}
+                  {cell.title}
+                </span>
+              )}
               {cell.hint && <span class="zone-hint">{cell.hint}</span>}
               {(cell.title || cell.hint) && !print && (
                 <div class="stickies">
@@ -99,9 +110,9 @@ const pinY = (y: number) => (y >= 0.5 ? 0.5 + (y - 0.5) * 0.6 : y * 0.6) + 0.04;
     }
     {
       t.kind === 'lanes' && (
-        <div class="lanes" style={`--steps:${t.steps!.length}`}>
+        <div class="lanes" style={`--steps:${t.steps!.length};--lanes:${t.lanes!.length}`}>
           <span class="corner" />
-          {t.steps!.map((s) => <span class="sticky step">{s}</span>)}
+          {t.steps!.map((s) => (print ? <span class="step-box" aria-hidden="true" /> : <span class="sticky step">{s}</span>))}
           {t.lanes!.map((lane, li) => (
             <>
               <div class="lane-title">
@@ -120,6 +131,7 @@ const pinY = (y: number) => (y >= 0.5 ? 0.5 + (y - 0.5) * 0.6 : y * 0.6) + 0.04;
         </div>
       )
     }
+    </div>
   </div>
   {surface === 'whiteboard' && !print && <div class="tray" aria-hidden="true" />}
   {t.caption && <figcaption>{t.caption}</figcaption>}
@@ -135,7 +147,6 @@ const pinY = (y: number) => (y >= 0.5 ? 0.5 + (y - 0.5) * 0.6 : y * 0.6) + 0.04;
     margin: 0;
   }
   .surface {
-    overflow-x: auto;
     color: var(--marker);
     background: var(--surface);
     padding: clamp(14px, 2.5vw, 24px);
@@ -325,24 +336,44 @@ const pinY = (y: number) => (y >= 0.5 ? 0.5 + (y - 0.5) * 0.6 : y * 0.6) + 0.04;
   }
 
   /* table: a marker-ruled grid on flipchart paper, examples on stickies */
-  .table-wrap {
+  .scroller {
     overflow-x: auto;
+    /* Contains the visually-hidden step labels, which are positioned absolutely. */
+    position: relative;
+  }
+  .num {
+    display: inline-grid;
+    place-items: center;
+    width: 1.5em;
+    height: 1.5em;
+    margin-right: 0.4em;
+    border: 2px solid var(--marker);
+    border-radius: 50%;
+    font: 700 0.85rem/1 var(--font-hand);
+    vertical-align: 0.05em;
+  }
+  .step-box {
+    display: block;
+    min-height: 18mm;
+    margin-bottom: 10px;
+    border: 2px solid var(--marker);
+    border-radius: 2px;
   }
   table {
     border-collapse: collapse;
     width: 100%;
-    min-width: max-content;
+    /* Wide enough to stay readable; narrower screens scroll sideways. */
+    min-width: 560px;
   }
   th {
-    font: 700 1rem/1.2 var(--font-hand);
+    font: 700 0.95rem/1.2 var(--font-hand);
     text-align: left;
     color: var(--marker);
-    padding: 6px 10px 8px;
+    padding: 6px 7px 8px;
     border-bottom: var(--line) solid var(--marker);
-    max-width: 170px;
   }
   td {
-    padding: 8px 10px;
+    padding: 8px 7px;
     vertical-align: top;
     border-bottom: 1.5px solid rgb(37 50 98 / 0.3);
   }
@@ -354,15 +385,17 @@ const pinY = (y: number) => (y >= 0.5 ? 0.5 + (y - 0.5) * 0.6 : y * 0.6) + 0.04;
     display: inline-block;
     width: max-content;
     min-width: 40px;
-    max-width: 170px;
+    max-width: 112px;
     min-height: 36px;
+    padding: 5px 6px;
+    font-size: 0.8rem;
     text-align: center;
   }
   td .label {
     font: 700 0.95rem/1.2 var(--font-hand);
     color: var(--marker);
     display: block;
-    max-width: 170px;
+    max-width: 112px;
   }
   tr.empty td {
     height: 3em;
@@ -400,9 +433,6 @@ const pinY = (y: number) => (y >= 0.5 ? 0.5 + (y - 0.5) * 0.6 : y * 0.6) + 0.04;
 
   /* Wide walls scroll sideways on phones rather than squashing. */
   @media (max-width: 640px) {
-    .surface {
-      overflow-x: auto;
-    }
     .grid {
       min-width: calc(var(--cols) * 104px);
     }
@@ -414,7 +444,8 @@ const pinY = (y: number) => (y >= 0.5 ? 0.5 + (y - 0.5) * 0.6 : y * 0.6) + 0.04;
     }
   }
 
-  /* The A3 print version: an empty wall with room to stick notes. */
+  /* The A3 print version: an empty wall with room to stick notes. Boxes are at
+     least sticky-note size and the wall fills the sheet (see template.astro). */
   .print .surface {
     border: 0;
     box-shadow: none;
@@ -422,13 +453,61 @@ const pinY = (y: number) => (y >= 0.5 ? 0.5 + (y - 0.5) * 0.6 : y * 0.6) + 0.04;
     background: #fff;
   }
   .print .grid {
-    grid-auto-rows: minmax(130px, 1fr);
+    grid-auto-rows: minmax(76mm, 1fr);
   }
   .print .quads .zone {
-    min-height: 240px;
+    min-height: 76mm;
   }
   .print .slot,
   .print .lane-title {
-    min-height: 120px;
+    min-height: 45mm;
+  }
+  .print tr.empty td {
+    height: 18mm;
+  }
+  @media print {
+    .wall {
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .wall.print {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+    .print .surface,
+    .print .scroller {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: visible;
+    }
+    .print .grid,
+    .print .matrix,
+    .print .table-wrap,
+    .print .lanes {
+      flex: 1;
+      min-height: 0;
+    }
+    .print .grid {
+      grid-auto-rows: 1fr;
+    }
+    .print .matrix {
+      grid-template-rows: 1fr auto;
+    }
+    .print .quads {
+      grid-template-rows: 1fr 1fr;
+    }
+    .print .lanes {
+      grid-template-rows: auto repeat(var(--lanes), minmax(45mm, 1fr));
+    }
+    .print table {
+      height: 100%;
+      min-width: 0;
+    }
+    .sticky {
+      box-shadow: none;
+    }
   }
 </style>

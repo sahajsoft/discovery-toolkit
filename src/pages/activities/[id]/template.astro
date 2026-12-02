@@ -53,6 +53,16 @@ const pageUrl = new URL(url(`/activities/${activity.id}`), Astro.site ?? 'https:
         <span>Discovery Toolkit</span>
       </footer>
     </main>
+    <script>
+      // The sheet scrolls sideways on a phone: make that reachable from the keyboard.
+      document.querySelectorAll<HTMLElement>('[data-scroll]').forEach((el) => {
+        if (el.scrollWidth - el.clientWidth > 2) {
+          el.tabIndex = 0;
+          el.setAttribute('role', 'region');
+          el.setAttribute('aria-label', el.dataset.scroll || 'Template (scrolls sideways)');
+        }
+      });
+    </script>
   </body>
 </html>
 
@@ -116,6 +126,14 @@ const pageUrl = new URL(url(`/activities/${activity.id}`), Astro.site ?? 'https:
       padding: 0;
       margin: 0;
       max-width: none;
+      /* A3 landscape minus 12 mm margins is 396 x 273 mm; stay just under it. */
+      height: 271mm;
+      display: flex;
+      flex-direction: column;
+    }
+    .sheet > :global(.wall) {
+      flex: 1;
+      min-height: 0;
     }
   }
 </style>

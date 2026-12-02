@@ -32,24 +32,31 @@ template:
   columns: 3
   caption: "Fill the blocks in number order from the outputs already on the wall, and repeat for the next increment if time allows."
   cells:
-    - title: 2. Segmented personas
+    - title: Segmented personas
+      order: 2
       hint: Who is this MVP for? Can we test it with a smaller group?
       rows: 3
-    - title: 1. MVP proposal
+    - title: MVP proposal
+      order: 1
       hint: What is this MVP, and what are we trying to learn?
-    - title: 5. Expected result
+    - title: Expected result
+      order: 5
       hint: What learning or result do we expect?
       rows: 3
-    - title: 4. Features
+    - title: Features
+      order: 4
       hint: What will we build? Which actions get simpler or better?
       rows: 4
-    - title: 3. Journeys
+    - title: Journeys
+      order: 3
       hint: Which journeys will this MVP improve?
       rows: 3
-    - title: 6. Metrics to validate the business hypotheses
+    - title: Metrics to validate the business hypotheses
+      order: 6
       hint: What data tells us to persevere or pivot?
       rows: 3
-    - title: 7. Cost and schedule
+    - title: Cost and schedule
+      order: 7
       hint: What will it cost, and when can we check the data?
   source:
     name: "Build the MVP Canvas (The Lean Inception)"

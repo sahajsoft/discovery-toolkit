@@ -30,36 +30,45 @@ also_known_as: [Lean business model canvas, One-page business plan]
 template:
   kind: board
   columns: 10
-  caption: Fill it in the numbered order in the steps, not left to right. Existing alternatives, high-level concept and early adopters go in the lower half of their tall boxes.
+  caption: Fill it in the circled order, not left to right. Existing alternatives, high-level concept and early adopters go in the lower half of their tall boxes.
   cells:
     - title: Problem
+      order: 1
       hint: Top one to three problems. Below, how people solve them today
       span: 2
       rows: 2
     - title: Solution
+      order: 4
       hint: Top three features, one per problem
       span: 2
     - title: Unique value proposition
+      order: 3
       hint: One clear line on why you are different. Below, a high-level concept
       span: 2
       rows: 2
     - title: Unfair advantage
+      order: 9
       hint: What could not easily be copied or bought?
       span: 2
     - title: Customer segments
+      order: 2
       hint: Who has the problem? Below, who will try it first
       span: 2
       rows: 2
     - title: Key metrics
+      order: 8
       hint: The few numbers that show it is working
       span: 2
     - title: Channels
+      order: 5
       hint: How will customers find you?
       span: 2
     - title: Cost structure
+      order: 7
       hint: What it costs to build, launch and run
       span: 5
     - title: Revenue streams
+      order: 6
       hint: How it makes money, and roughly how much
       span: 5
   source:

@@ -36,13 +36,14 @@ export async function renderDiagrams(blocks: NodeListOf<HTMLElement>) {
       primaryColor: '#ffffff',
       primaryBorderColor: INK,
       primaryTextColor: INK,
-      lineColor: '#4d5673',
+      lineColor: INK,
       textColor: INK,
       clusterBkg: '#f5f7fa',
       clusterBorder: '#c6cfdb',
       edgeLabelBackground: '#ffffff',
     },
-    flowchart: { curve: 'basis', padding: 14, nodeSpacing: 36, rankSpacing: 48 },
+    flowchart: { curve: 'basis', padding: 14, nodeSpacing: 36, rankSpacing: 36 },
+    themeCSS: '.flowchart-link, .messageLine0, .messageLine1 { stroke-width: 2px; }',
   });
   for (const pre of blocks) {
     const src = pre.textContent ?? '';

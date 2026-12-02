@@ -62,8 +62,8 @@ const pageTitle = title === 'Discovery Toolkit' ? title : `${title} · Discovery
         <details class="menu">
           <summary>Menu</summary>
           <ul>
-            {nav.map((n) => <li><a href={url(n.href)}>{n.label}</a></li>)}
-            <li><a href={url('/planner')}>Build a plan</a></li>
+            {nav.map((n) => <li><a href={url(n.href)} aria-current={section === n.id ? 'page' : undefined}>{n.label}</a></li>)}
+            <li><a href={url('/planner')} aria-current={section === 'planner' ? 'page' : undefined}>Build a plan</a></li>
             <li><a href={url('/glossary')}>Glossary</a></li>
           </ul>
         </details>
@@ -84,8 +84,9 @@ const pageTitle = title === 'Discovery Toolkit' ? title : `${title} · Discovery
           </p>
         </div>
         <ul class="foot-links">
-          <li><a href={url('/guide')}>How discovery works</a></li>
+          <li><a href={url('/guide')}>Start here: how discovery works</a></li>
           <li><a href={url('/planner')}>Plan builder</a></li>
+          <li><a href={url('/templates')}>Templates</a></li>
           <li><a href={url('/glossary')}>Glossary</a></li>
           <li><a href={url('/contribute')}>Suggest or edit content</a></li>
         </ul>
@@ -95,6 +96,61 @@ const pageTitle = title === 'Discovery Toolkit' ? title : `${title} · Discovery
       // Diagrams are drawn in the browser, and only pages that have one load the code.
       const diagrams = document.querySelectorAll<HTMLElement>('pre.mermaid');
       if (diagrams.length) import('../lib/diagrams').then((m) => m.renderDiagrams(diagrams));
+    </script>
+    <script>
+      // Menu: close on Escape or a click outside it.
+      const menu = document.querySelector<HTMLDetailsElement>('details.menu');
+      if (menu) {
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape' && menu.open) {
+            menu.open = false;
+            menu.querySelector('summary')?.focus();
+          }
+        });
+        document.addEventListener('click', (e) => {
+          if (menu.open && !menu.contains(e.target as Node)) menu.open = false;
+        });
+      }
+
+      // Regions that scroll sideways: make them keyboard reachable, name them and
+      // show a fade on the edge that has more to see. Only when they overflow.
+      const regions = document.querySelectorAll<HTMLElement>('[data-scroll], .prose table');
+      const update = (el: HTMLElement) => {
+        const over = el.scrollWidth - el.clientWidth > 2;
+        el.classList.toggle('is-scrollable', over);
+        el.classList.toggle('can-scroll-left', over && el.scrollLeft > 2);
+        el.classList.toggle('can-scroll-right', over && el.scrollLeft + el.clientWidth < el.scrollWidth - 2);
+        if (over) {
+          el.tabIndex = 0;
+          el.setAttribute('role', 'region');
+          if (!el.hasAttribute('aria-label')) el.setAttribute('aria-label', el.dataset.scroll || 'Table (scrolls sideways)');
+        }
+      };
+      regions.forEach((el) => {
+        update(el);
+        el.addEventListener('scroll', () => update(el), { passive: true });
+        if ('ResizeObserver' in window) new ResizeObserver(() => update(el)).observe(el);
+      });
+      window.addEventListener('resize', () => regions.forEach(update));
+
+      // "What good looks like" checklists: real checkboxes, remembered per page.
+      const boxes = document.querySelectorAll<HTMLInputElement>('.prose .task-list-item input[type="checkbox"]');
+      if (boxes.length) {
+        const key = 'dt-checks:' + location.pathname;
+        let saved: boolean[] = [];
+        try {
+          saved = JSON.parse(localStorage.getItem(key) || '[]');
+        } catch {}
+        boxes.forEach((box, i) => {
+          box.disabled = false;
+          box.checked = !!saved[i];
+          box.addEventListener('change', () => {
+            try {
+              localStorage.setItem(key, JSON.stringify([...boxes].map((b) => b.checked)));
+            } catch {}
+          });
+        });
+      }
     </script>
   </body>
 </html>
@@ -182,8 +238,12 @@ const pageTitle = title === 'Discovery Toolkit' ? title : `${title} · Discovery
   .nav-list a:hover {
     background: var(--paper);
   }
-  .nav-list a[aria-current='page'] {
-    background: linear-gradient(transparent 55%, var(--highlight) 55%, var(--highlight) 90%, transparent 90%);
+  .nav-list a[aria-current='page'],
+  .menu li a[aria-current='page'] {
+    box-shadow: inset 0 -4px 0 var(--highlight);
+  }
+  .plan-cta[aria-current='page'] {
+    box-shadow: 4px 4px 0 var(--highlight);
   }
   .menu {
     display: none;
@@ -215,7 +275,7 @@ const pageTitle = title === 'Discovery Toolkit' ? title : `${title} · Discovery
   }
   .menu li a {
     display: block;
-    padding: 10px 12px;
+    padding: 12px;
     text-decoration: none;
     font-weight: 600;
   }

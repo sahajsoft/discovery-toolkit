@@ -1,7 +1,9 @@
 ---
 layout: ../layouts/Prose.astro
-title: How discovery works
+title: "Start here: how discovery works"
 section: guide
+toc: true
+wall: true
 description: What a discovery is for, how to plan one, and how to choose and order the activities.
 lede: Everything you need to plan your first discovery workshop, in about ten minutes of reading. No product background assumed.
 ---
@@ -34,6 +36,8 @@ Almost every good discovery moves through the same five phases, even when it is 
 3. **Shape.** Imagine the future: what people will be able to do and how the system will be built.
 4. **Decide.** Narrow down. Rate the ideas, choose what comes first, and face the risks.
 5. **Plan and hand over.** Turn decisions into a delivery plan and play it back to the people who fund it.
+
+[[phase-wall]]
 
 Inside that flow there is a rhythm of opening up and narrowing down. Brainstorming, journeys and story maps *diverge*: they generate options, and the wall gets fuller. Reviews, sequencing and MVP canvases *converge*: they choose, and the wall gets clearer. A plan with only divergent activities ends with a beautiful wall and no decisions; a plan with only convergent ones chooses between options nobody has explored.
 
@@ -95,4 +99,10 @@ You also need a **facilitator**, ideally someone neutral, whose job is to run th
 
 Within a week, share the [playback pack](/outcomes/discovery-playback) with everyone who took part, turn the first waves of the [prioritised features](/outcomes/prioritised-features) into a backlog, and set up the [success metrics](/outcomes/success-metrics) so the MVP can be measured from the day it ships. Revisit the [trade-off sliders](/activities/trade-off-sliders) and the [risk register](/outcomes/risk-register) whenever something significant changes; they are working tools, not souvenirs.
 
-Ready to plan? [Build your discovery plan](/planner), or start from one of the [sample plans](/plans).
+Ready to plan?
+
+<p class="closing">
+  <a class="btn" href="/planner">Build a plan</a>
+  <a class="btn ghost" href="/outcomes">Browse outcomes</a>
+  <a class="btn ghost" href="/plans">Open a sample plan</a>
+</p>

@@ -4,6 +4,12 @@ import { data } from '../lib/data';
 import { url } from '../lib/url';
 
 const d = await data();
+// "See <the page it points to>" reads better than "See more" out of context.
+const seeTitle = (see: string) => {
+  const [, kind, id] = see.split('/');
+  const hit = kind === 'activities' ? d.activityById.get(id) : kind === 'outcomes' ? d.outcomeById.get(id) : undefined;
+  return hit?.data.title ?? 'more';
+};
 const letters = [...new Set(d.glossary.map((g) => g.data.term[0].toUpperCase()))];
 ---
 
@@ -30,7 +36,7 @@ const letters = [...new Set(d.glossary.map((g) => g.data.term[0].toUpperCase()))
               {g.data.see && (
                 <>
                   {' '}
-                  <a href={url(g.data.see)}>See more</a>
+                  <a href={url(g.data.see)}>See {seeTitle(g.data.see)}</a>
                 </>
               )}
             </dd>
@@ -58,7 +64,7 @@ const letters = [...new Set(d.glossary.map((g) => g.data.term[0].toUpperCase()))
     font: 700 1rem var(--font-display);
     text-decoration: none;
     background: var(--paper);
-    border: 1px solid var(--rule);
+    border: 1px solid var(--control);
     border-radius: var(--radius);
   }
   .letters a:hover {
@@ -66,9 +72,14 @@ const letters = [...new Set(d.glossary.map((g) => g.data.term[0].toUpperCase()))
     color: var(--sticky-ink);
   }
   .terms {
-    columns: 2 380px;
-    column-gap: 48px;
+    columns: 1;
     margin-block: 24px;
+  }
+  @media (min-width: 1100px) {
+    .terms {
+      columns: 2;
+      column-gap: 48px;
+    }
   }
   .term {
     break-inside: avoid;

@@ -39,7 +39,8 @@
   --font-body: 'Atkinson Hyperlegible Next', 'Atkinson Hyperlegible', system-ui, sans-serif;
   --font-hand: 'Kalam', 'Comic Neue', cursive;
 
-  --measure: 68ch;
+  --measure: 60ch;
+  --control: var(--ink-faint);
   --page: 1180px;
   --gutter: clamp(16px, 4vw, 40px);
   --radius: 4px;
@@ -165,9 +166,21 @@ p {
 /* Highlighter mark, used for emphasis the way you would on a wall */
 mark,
 .hl {
+  display: inline;
   background: linear-gradient(transparent 45%, var(--highlight) 45%, var(--highlight) 88%, transparent 88%);
-  color: inherit;
+  color: var(--sticky-ink);
   padding-inline: 0.1em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+/* In dark mode the dark ink would sit partly on the dark board, so the whole
+   line takes the highlight colour instead of a band. */
+@media (prefers-color-scheme: dark) {
+  mark,
+  .hl {
+    background: var(--highlight);
+    border-radius: 2px;
+  }
 }
 
 /* Buttons */
@@ -191,6 +204,7 @@ mark,
 .btn.ghost {
   background: transparent;
   color: var(--ink);
+  border-color: var(--control);
 }
 .btn.small {
   font-size: 0.875rem;
@@ -228,6 +242,26 @@ mark,
   margin: 1.2em 0 1.6em;
   font-size: 0.95rem;
   display: block;
+  overflow-x: auto;
+}
+/* Sideways-scrolling regions: a script in Base.astro adds tabindex, role and a
+   label when something really overflows, and these classes show the fade. */
+.is-scrollable {
+  scrollbar-width: thin;
+}
+.is-scrollable.can-scroll-right {
+  -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent);
+  mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent);
+}
+.is-scrollable.can-scroll-left.can-scroll-right {
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 28px, #000 calc(100% - 28px), transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 28px, #000 calc(100% - 28px), transparent);
+}
+.is-scrollable.can-scroll-left:not(.can-scroll-right) {
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 28px);
+  mask-image: linear-gradient(90deg, transparent, #000 28px);
+}
+[data-scroll] {
   overflow-x: auto;
 }
 .prose th,
@@ -318,6 +352,30 @@ mark,
 }
 a.tag:hover {
   background: var(--note);
+  color: var(--sticky-ink);
+}
+/* Dark mode: a pale note colour turns muddy as a flat tint, so tags become a
+   dark chip with a bold left edge in the note colour. */
+@media (prefers-color-scheme: dark) {
+  .tag {
+    background: color-mix(in srgb, var(--note) 14%, var(--paper));
+    border-radius: 4px;
+    box-shadow: inset 4px 0 0 var(--note);
+    padding-left: 0.8em;
+  }
+  .tag::before {
+    display: none;
+  }
+}
+
+/* Glossary terms, linked from the text of content pages */
+a.gloss {
+  text-decoration: underline dotted;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+}
+a.gloss:hover {
+  text-decoration-style: solid;
 }
 
 /* Page section rhythm */
@@ -362,13 +420,26 @@ a.tag:hover {
 .prose .task-list-item input[type='checkbox'] {
   appearance: none;
   flex: none;
-  width: 16px;
-  height: 16px;
+  width: 18px;
+  height: 18px;
   margin: 0;
   border: 1.5px solid var(--ink-soft);
   border-radius: 3px;
-  transform: translateY(2px);
+  transform: translateY(3px);
   background: var(--paper);
+  cursor: pointer;
+}
+.prose .task-list-item input[type='checkbox']:checked {
+  background: var(--ink)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+    center / 100% no-repeat;
+  border-color: var(--ink);
+}
+@media (prefers-color-scheme: dark) {
+  .prose .task-list-item input[type='checkbox']:checked {
+    background-color: var(--ink);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='%23141b22' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  }
 }
 
 /* Lucide icons, sized to the text around them */

@@ -5,7 +5,7 @@ description: How to add an activity, fix a mistake or suggest an improvement to 
 lede: This site is maintained by the people who run discoveries. If something is missing, unclear or wrong, you can fix it, usually without writing any code.
 ---
 
-Every page on this site is generated from plain text files in the project's repository: one Markdown file per activity, one per outcome, one per sample plan, and a few YAML lists for the glossary, learning resources and plan-builder presets. Changing the site means changing those files, and the build checks your work so a typo cannot break a page.
+Every page on this site is generated from plain text files in the project's [repository on GitHub](https://github.com/sahajsoft/discovery-toolkit): one Markdown file per activity, one per outcome, one per sample plan, and a few YAML lists for the glossary, learning resources and plan-builder presets. Changing the site means changing those files, and the build checks your work so a typo cannot break a page.
 
 ## The easiest way: ask Claude
 
@@ -24,4 +24,4 @@ If you prefer to edit files yourself, the content guide in the repository (`CONT
 
 ## Suggesting without editing
 
-Not ready to edit? Open an issue on the repository describing what is missing or wrong. A short note like "the estimation page should cover #NoEstimates" is enough to get it on someone's list.
+Not ready to edit? [Open an issue](https://github.com/sahajsoft/discovery-toolkit/issues) on the [repository](https://github.com/sahajsoft/discovery-toolkit) describing what is missing or wrong. A short note like "the estimation page should cover #NoEstimates" is enough to get it on someone's list.
