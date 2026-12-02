@@ -34,6 +34,26 @@ const siblings = d.outcomes.filter((x) => x.data.area === o.area && x.id !== out
       <h1>{o.title}</h1>
       <p class="lede">{o.summary}</p>
       {o.also_known_as.length > 0 && <p class="muted">Also called {o.also_known_as.join(', ')}.</p>}
+      <div class="make">
+        <p class="make-label"><strong>Make it with</strong></p>
+        <ul class="makers">
+          {
+            producers.map((a) => {
+              const g = d.groupById.get(a.data.group.id)!;
+              return (
+                <li class={`c-${g.data.color}`}>
+                  <a href={url(`/activities/${a.id}`)}>{a.data.title}</a>
+                  <span class="muted">
+                    {formatMinutes(a.data.duration)}
+                    {a.id === o.recommended_activity.id && <strong class="rec">recommended</strong>}
+                  </span>
+                </li>
+              );
+            })
+          }
+        </ul>
+        <p class="all"><a href={url(`/activities?outcome=${outcome.id}`)}>See every activity that produces this</a></p>
+      </div>
       <p class="answers hand"><Icon name={area.icon} /> {area.title}: {area.question}</p>
       </div>
       {art && <div class:list={['head-art', artColor && `c-${artColor}`]}><Illustration svg={art} /></div>}
@@ -45,25 +65,6 @@ const siblings = d.outcomes.filter((x) => x.data.area === o.area && x.id !== out
       <Content />
     </div>
     <aside class="side">
-      <section class="block">
-        <h2>How to make it</h2>
-        <ul class="makers">
-          {
-            producers.map((a) => {
-              const g = d.groupById.get(a.data.group.id)!;
-              return (
-                <li class={`c-${g.data.color}`}>
-                  <a href={url(`/activities/${a.id}`)}>{a.data.title}</a>
-                  <span class="muted">
-                    {formatMinutes(a.data.duration)}
-                    {a.id === o.recommended_activity.id && <strong class="rec"> recommended</strong>}
-                  </span>
-                </li>
-              );
-            })
-          }
-        </ul>
-      </section>
       <section class="block">
         <h2>Who uses it afterwards</h2>
         <p>{o.used_by}</p>
@@ -119,11 +120,46 @@ const siblings = d.outcomes.filter((x) => x.data.area === o.area && x.id !== out
     display: flex;
     gap: 8px;
   }
+  .make {
+    margin-top: 20px;
+  }
+  .make-label {
+    margin: 0 0 8px;
+  }
+  .makers {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 14px;
+  }
+  .makers li {
+    display: grid;
+    border-left: 6px solid var(--note);
+    padding-left: 10px;
+  }
+  .makers a {
+    font-weight: 700;
+  }
+  .makers .muted {
+    font-size: 0.88rem;
+  }
+  .makers .rec {
+    margin-left: 6px;
+  }
+  .all {
+    margin: 10px 0 0;
+    font-size: 0.95rem;
+  }
   .answers {
+    color: var(--sticky-ink);
     font-size: 1.2rem;
     margin: 18px 0 0;
     display: inline-block;
-    background: linear-gradient(transparent 50%, var(--highlight) 50%, var(--highlight) 90%, transparent 90%);
+    padding: 2px 10px;
+    border-radius: 2px;
+    background: var(--highlight);
   }
   .layout {
     display: grid;
@@ -154,7 +190,6 @@ const siblings = d.outcomes.filter((x) => x.data.area === o.area && x.id !== out
   .block p {
     margin: 0;
   }
-  .makers,
   .plain {
     list-style: none;
     padding: 0;
@@ -162,19 +197,8 @@ const siblings = d.outcomes.filter((x) => x.data.area === o.area && x.id !== out
     display: grid;
     gap: 10px;
   }
-  .makers li {
-    display: grid;
-    border-left: 6px solid var(--note);
-    padding-left: 10px;
-  }
-  .makers a {
-    font-weight: 700;
-  }
-  .makers .muted {
-    font-size: 0.88rem;
-  }
   .rec {
-    color: var(--ink);
+    color: var(--sticky-ink);
     background: var(--highlight);
     padding: 0 4px;
     font-weight: 600;

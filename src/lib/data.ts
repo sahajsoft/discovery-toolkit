@@ -187,6 +187,14 @@ export const PEOPLE_LABEL: Record<string, string> = {
   everyone: 'Everyone',
 };
 
+/** Template layouts in plain words, for lists that show what kind of wall an activity uses. */
+export const TEMPLATE_KIND_LABEL: Record<string, string> = {
+  board: 'Board of boxes',
+  matrix: '2×2 grid',
+  table: 'Table',
+  lanes: 'Map with rows',
+};
+
 export const DIFFICULTY_LABEL: Record<string, string> = {
   easy: 'Easy to run',
   medium: 'Needs some practice',

@@ -1,5 +1,5 @@
 ---
-import { data, formatMinutes, type Activity } from '../lib/data';
+import { data, formatMinutes, DIFFICULTY_LABEL, type Activity } from '../lib/data';
 import { url } from '../lib/url';
 import Icon from './Icon.astro';
 import Illustration from './Illustration.astro';
@@ -25,7 +25,8 @@ const art = activityArt(activity.id)!;
   data-outcomes={a.produces.map((p) => p.id).join(' ')}
   data-duration={a.duration}
   data-difficulty={a.difficulty}
-  data-search={[a.title, a.summary, ...a.also_known_as].join(' ').toLowerCase()}
+  data-template={a.template ? 'yes' : 'no'}
+  data-search={[a.title, a.summary, ...a.also_known_as, group.data.title, ...produces.map((o) => o.data.title)].join(' ').toLowerCase()}
 >
   <div class="art">
     <Illustration svg={art} />
@@ -43,7 +44,7 @@ const art = activityArt(activity.id)!;
   <ul class="meta">
     {!hideGroup && <li class="tag">{group.data.title}</li>}
     <li><Icon name={UI_ICONS.time} /> {formatMinutes(a.duration)}</li>
-    <li class={`diff diff-${a.difficulty}`}><span class="visually-hidden">Facilitation: </span>{a.difficulty}</li>
+    <li class={`diff diff-${a.difficulty}`}>{DIFFICULTY_LABEL[a.difficulty]}</li>
     {a.lean_inception && <li class="li-badge" title="Part of the Lean Inception toolkit"><Icon name={UI_ICONS.leanInception} /> Lean Inception</li>}
   </ul>
 </article>
@@ -143,6 +144,33 @@ const art = activityArt(activity.id)!;
   }
   .diff-hard::before {
     background: currentColor;
+  }
+  @media (max-width: 640px) {
+    .card {
+      display: grid;
+      grid-template-columns: 96px minmax(0, 1fr);
+      column-gap: 14px;
+      align-items: start;
+    }
+    .art {
+      grid-row: 1 / span 2;
+      margin: 0;
+      border: 1px solid var(--rule);
+    }
+    .g-icon {
+      display: none;
+    }
+    .card h3 {
+      align-self: end;
+      font-size: 1.1rem;
+    }
+    .summary {
+      grid-column: 2;
+    }
+    .makes,
+    .meta {
+      grid-column: 1 / -1;
+    }
   }
   .li-badge {
     font-family: var(--font-hand);

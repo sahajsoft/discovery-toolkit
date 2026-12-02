@@ -1,0 +1,103 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import Illustration from '../components/Illustration.astro';
+import { data, TEMPLATE_KIND_LABEL } from '../lib/data';
+import { activityArt } from '../lib/illustrations';
+import { url } from '../lib/url';
+
+const d = await data();
+const list = d.activities.filter((a) => a.data.template);
+---
+
+<Base
+  title="Templates"
+  description="Every wall template in the toolkit, to open next to its activity or print on A3."
+  section="activities"
+>
+  <section class="wrap intro">
+    <h1>Templates</h1>
+    <p class="lede">
+      {list.length} wall layouts you can draw on a whiteboard or flipchart, or print on A3 and stick up. Open one to see
+      how it looks with example stickies and how to run it, or print a clean empty sheet.
+    </p>
+    <p><a href={url('/activities?template=1')}>Prefer to browse by what you want to do? Filter the activities to those with a template.</a></p>
+  </section>
+
+  <section class="wrap grid-wrap" aria-label="Templates">
+    <ul class="grid">
+      {
+        list.map((a) => {
+          const g = d.groupById.get(a.data.group.id)!;
+          const art = activityArt(a.id);
+          return (
+            <li class={`tpl c-${g.data.color}`}>
+              <div class="art">{art && <Illustration svg={art} />}</div>
+              <h2>{a.data.title}</h2>
+              <p class="kind">
+                <Icon name={g.data.icon} /> {TEMPLATE_KIND_LABEL[a.data.template!.kind]} <span class="muted">· {g.data.title}</span>
+              </p>
+              <p class="links">
+                <a class="btn small" href={url(`/activities/${a.id}#template`)}>
+                  Open<span class="visually-hidden"> the {a.data.title} template</span>
+                </a>
+                <a class="btn small ghost" href={url(`/activities/${a.id}/template`)}>
+                  <Icon name="printer" /> Print A3<span class="visually-hidden"> sheet for {a.data.title}</span>
+                </a>
+              </p>
+            </li>
+          );
+        })
+      }
+    </ul>
+  </section>
+</Base>
+
+<style>
+  .intro {
+    padding-block: 48px 24px;
+  }
+  .grid-wrap {
+    padding-bottom: 64px;
+  }
+  .grid {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 16px;
+  }
+  .tpl {
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-top: 7px solid var(--note);
+    border-radius: 2px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .art {
+    margin: -18px -18px 6px;
+    border-bottom: 1px solid var(--rule);
+  }
+  h2 {
+    font-size: 1.2rem;
+    margin: 0;
+  }
+  .kind {
+    margin: 0;
+    font-size: 0.95rem;
+  }
+  .kind :global(.icon) {
+    color: var(--ink-soft);
+  }
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: auto 0 0;
+    padding-top: 8px;
+  }
+</style>

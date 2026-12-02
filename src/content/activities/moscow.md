@@ -15,6 +15,8 @@ alternatives:
     when: You keep arguing about whether something is a Must, and it would help to ask what users take for granted and what would delight them.
   - activity: scope-negotiation
     when: Stakeholders keep promoting everything to Must, and they need to trade against a real budget instead of choosing labels.
+  - activity: value-vs-effort
+    when: You have a long list and nobody has judged value or effort yet, so a quick first sort will help before you draw any line.
 use_when:
   - A fixed date or budget is set and you need to know what can flex inside it.
   - You are writing a contract or statement of work and need agreed priorities.

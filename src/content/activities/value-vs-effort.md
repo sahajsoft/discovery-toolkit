@@ -15,6 +15,10 @@ alternatives:
     when: Value depends heavily on timing, and "high value" would hide the difference between a feature needed before the Christmas rush and one that could wait a year.
   - activity: dot-voting
     when: You only have twenty minutes and need to shortlist a long list before anyone rates effort.
+  - activity: moscow
+    when: A release date or budget is already fixed and you need an in-or-out line, not a ranking of everything.
+  - activity: sequencer
+    when: You have already rated the features and now need to decide which ones go in which wave of building.
 use_when:
   - You have a long, unsorted feature list and need a quick first cut.
   - You want a picture that executives understand at a glance.

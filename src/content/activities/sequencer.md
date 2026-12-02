@@ -16,6 +16,8 @@ alternatives:
     when: You want to slice releases along the user's journey from end to end, and the features are still too coarse to sequence.
   - activity: cost-of-delay
     when: The order should be driven by what waiting costs, for example a feature that loses its value after the Christmas peak, rather than by balancing effort and value per wave.
+  - activity: value-vs-effort
+    when: The features have not been rated yet, and you need a quick first sort of value against effort before you can sequence anything.
 use_when:
   - You have reviewed features and need to decide which ones form the MVP.
   - The team will build in increments and wants each step to deliver something people can see.

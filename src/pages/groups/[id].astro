@@ -3,7 +3,7 @@ import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import ActivityCard from '../../components/ActivityCard.astro';
 import ResourceList from '../../components/ResourceList.astro';
-import { data, formatMinutes, type Group } from '../../lib/data';
+import { data, formatMinutes, DIFFICULTY_LABEL, type Group } from '../../lib/data';
 import { url } from '../../lib/url';
 import Icon from '../../components/Icon.astro';
 
@@ -17,6 +17,22 @@ const { Content } = await render(group);
 const list = d.activitiesIn(group.id);
 const phase = d.phaseOf(group.id);
 const resources = d.resourcesFor({ group: group.id });
+const produced = (a: (typeof list)[number]) =>
+  a.data.produces
+    .map((p) => d.outcomeById.get(p.id)?.data.title)
+    .filter(Boolean)
+    .join(', ');
+// Columns whose values are the same for every activity say nothing in a comparison, so state them once.
+const same = (values: string[]) => new Set(values).size <= 1;
+const colTime = !same(list.map((a) => formatMinutes(a.data.duration)));
+const colDiff = !same(list.map((a) => DIFFICULTY_LABEL[a.data.difficulty]));
+const colMakes = !same(list.map(produced));
+const colSkip = list.some((a) => a.data.skip_when.length > 0);
+const sameNotes = [
+  !colTime && list.length > 0 && `take ${formatMinutes(list[0].data.duration)}`,
+  !colDiff && list.length > 0 && `are rated "${DIFFICULTY_LABEL[list[0].data.difficulty].toLowerCase()}"`,
+  !colMakes && list.length > 0 && produced(list[0]) && `leave you with ${produced(list[0])}`,
+].filter(Boolean) as string[];
 const idx = d.groups.findIndex((g) => g.id === group.id);
 const next = d.groups[idx + 1];
 ---
@@ -34,17 +50,19 @@ const next = d.groups[idx + 1];
       </div>
     </header>
 
-    <section class="wrap section-tight">
+    <section class="wrap section-tight" id="compare">
       <h2>Compare them at a glance</h2>
+      {sameNotes.length > 0 && <p class="muted same">All of them {sameNotes.join(' and ')}.</p>}
       <div class="table-wrap">
         <table class="compare">
           <thead>
             <tr>
               <th scope="col">Activity</th>
               <th scope="col">Best when</th>
-              <th scope="col">Time</th>
-              <th scope="col">Facilitation</th>
-              <th scope="col">Leaves you with</th>
+              {colSkip && <th scope="col">Skip when</th>}
+              {colTime && <th scope="col">Time</th>}
+              {colDiff && <th scope="col">Facilitation</th>}
+              {colMakes && <th scope="col">Leaves you with</th>}
             </tr>
           </thead>
           <tbody>
@@ -55,14 +73,10 @@ const next = d.groups[idx + 1];
                     <a href={url(`/activities/${a.id}`)}>{a.data.title}</a>
                   </th>
                   <td>{a.data.use_when[0]}</td>
-                  <td class="nowrap">{formatMinutes(a.data.duration)}</td>
-                  <td>{a.data.difficulty}</td>
-                  <td>
-                    {a.data.produces
-                      .map((p) => d.outcomeById.get(p.id)?.data.title)
-                      .filter(Boolean)
-                      .join(', ')}
-                  </td>
+                  {colSkip && <td>{a.data.skip_when[0] ?? ''}</td>}
+                  {colTime && <td class="nowrap">{formatMinutes(a.data.duration)}</td>}
+                  {colDiff && <td>{DIFFICULTY_LABEL[a.data.difficulty]}</td>}
+                  {colMakes && <td>{produced(a)}</td>}
                 </tr>
               ))
             }
@@ -71,7 +85,7 @@ const next = d.groups[idx + 1];
       </div>
     </section>
 
-    <section class="wrap section-tight split">
+    <section class="wrap section-tight">
       <div class="prose">
         <Content />
       </div>
@@ -181,20 +195,14 @@ const next = d.groups[idx + 1];
   .nowrap {
     white-space: nowrap;
   }
-  .split {
-    display: grid;
-    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
-    gap: 48px;
-    align-items: start;
-  }
-  @media (max-width: 960px) {
-    .split {
-      grid-template-columns: 1fr;
-    }
+  .same {
+    margin-top: -0.3em;
   }
   .cards {
     display: grid;
-    gap: 14px;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 16px;
+    margin-top: 32px;
   }
   .nextgroup a {
     display: inline-grid;
@@ -208,7 +216,7 @@ const next = d.groups[idx + 1];
   }
   .nextgroup .muted {
     color: var(--sticky-ink);
-    opacity: 0.75;
+    opacity: 0.8;
     font-size: 0.88rem;
   }
 </style>

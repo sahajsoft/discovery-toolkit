@@ -17,13 +17,15 @@ const outcomesByArea = AREA_ORDER.map((area) => ({
     <h1>Activities</h1>
     <p class="lede">
       {d.activities.length} workshop activities, grouped by the question each one helps you answer. Filter by what you
-      want to leave the room with, or by how much time you have.
+      want to leave the room with, or by how much time you have. Looking for a wall layout to copy? See{' '}
+      <a href={url('/templates')}>every template in one place</a>.
     </p>
   </section>
 
   <form class="wrap filters no-print" id="filters" aria-label="Filter activities" onsubmit="return false">
     <fieldset class="chips">
       <legend>I want to</legend>
+      <div class="chip-row">
       <label class="chip all"><input type="radio" name="group" value="" checked /> <span>See everything</span></label>
       {
         d.groups.map((g) => (
@@ -32,6 +34,7 @@ const outcomesByArea = AREA_ORDER.map((area) => ({
           </label>
         ))
       }
+      </div>
     </fieldset>
     <div class="row">
       <label class="field">
@@ -70,9 +73,18 @@ const outcomesByArea = AREA_ORDER.map((area) => ({
         <span>Search</span>
         <input type="search" name="q" placeholder="e.g. journey, risk, canvas" />
       </label>
+      <label class="check">
+        <input type="checkbox" name="template" value="1" /> <span>Has a template</span>
+      </label>
     </div>
-    <p class="count" aria-live="polite" id="count"></p>
   </form>
+
+  <div class="countbar no-print">
+    <div class="wrap countbar-in">
+      <p class="count" aria-live="polite" id="count"></p>
+      <a class="to-filters" href="#filters">Filters</a>
+    </div>
+  </div>
 
   <div class="wrap groups">
     {
@@ -110,13 +122,22 @@ const outcomesByArea = AREA_ORDER.map((area) => ({
   const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-search]'));
   const sections = Array.from(document.querySelectorAll<HTMLElement>('[data-group-section]'));
 
-  // Pick up ?outcome=… or ?group=… so other pages can link to a filtered view.
+  // Pick up ?outcome=…, ?group=…, ?q=… so filtered views can be linked and shared.
   const params = new URLSearchParams(location.search);
   for (const [k, v] of params) {
     const el = form.elements.namedItem(k);
     if (el instanceof RadioNodeList) el.value = v;
+    else if (el instanceof HTMLInputElement && el.type === 'checkbox') el.checked = v === '1';
     else if (el instanceof HTMLSelectElement || el instanceof HTMLInputElement) el.value = v;
   }
+
+  // Every word must appear somewhere on the card; a trailing "s" is ignored so "stakeholders" finds "stakeholder".
+  const words = (text: string) =>
+    text
+      .toLowerCase()
+      .split(/[^a-z0-9×]+/)
+      .filter(Boolean)
+      .map((w) => (w.length > 3 && w.endsWith('s') ? w.slice(0, -1) : w));
 
   function apply() {
     const f = new FormData(form);
@@ -124,7 +145,9 @@ const outcomesByArea = AREA_ORDER.map((area) => ({
     const outcome = String(f.get('outcome') || '');
     const time = Number(f.get('time') || 0);
     const diff = String(f.get('difficulty') || '');
-    const q = String(f.get('q') || '').trim().toLowerCase();
+    const rawQ = String(f.get('q') || '').trim();
+    const qWords = words(rawQ);
+    const tpl = f.get('template') === '1';
     let shown = 0;
     for (const c of cards) {
       const ok =
@@ -132,14 +155,26 @@ const outcomesByArea = AREA_ORDER.map((area) => ({
         (!outcome || (c.dataset.outcomes || '').split(' ').includes(outcome)) &&
         (!time || Number(c.dataset.duration) <= time) &&
         (!diff || (diff === 'easy' ? c.dataset.difficulty === 'easy' : c.dataset.difficulty !== 'hard')) &&
-        (!q || (c.dataset.search || '').includes(q));
+        (!tpl || c.dataset.template === 'yes') &&
+        qWords.every((w) => (c.dataset.search || '').includes(w));
       c.hidden = !ok;
       if (ok) shown++;
     }
     for (const s of sections) s.hidden = !s.querySelector('[data-search]:not([hidden])');
-    const filtered = group || outcome || time || diff || q;
-    count.textContent = filtered ? `Showing ${shown} of ${cards.length} activities` : '';
+    const filtered = group || outcome || time || diff || rawQ || tpl;
+    count.textContent = filtered ? `Showing ${shown} of ${cards.length} activities` : `${cards.length} activities`;
     empty.hidden = shown > 0;
+
+    // Keep the filters in the address so the view can be shared.
+    const next = new URLSearchParams();
+    if (group) next.set('group', group);
+    if (outcome) next.set('outcome', outcome);
+    if (time) next.set('time', String(time));
+    if (diff) next.set('difficulty', diff);
+    if (rawQ) next.set('q', rawQ);
+    if (tpl) next.set('template', '1');
+    const qs = next.toString();
+    history.replaceState(null, '', location.pathname + (qs ? `?${qs}` : '') + location.hash);
   }
   form.addEventListener('input', apply);
   document.getElementById('reset')!.addEventListener('click', () => {
@@ -162,6 +197,9 @@ const outcomesByArea = AREA_ORDER.map((area) => ({
     border: 0;
     padding: 0;
     margin: 0;
+    min-width: 0;
+  }
+  .chip-row {
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
@@ -190,12 +228,29 @@ const outcomesByArea = AREA_ORDER.map((area) => ({
   }
   .chip.all span {
     background: var(--paper);
-    border-color: var(--rule);
+    border-color: var(--ink-faint);
   }
   .chip input:checked + span {
+    color: var(--sticky-ink);
     background: var(--note, var(--highlight));
     border-color: var(--ink);
     box-shadow: 2px 2px 0 var(--ink);
+  }
+  @media (prefers-color-scheme: dark) {
+    :global(:root:not([data-theme='light'])) .chip:not(.all) span {
+      background: color-mix(in srgb, var(--note, var(--slate)) 14%, var(--paper));
+      border-left: 4px solid var(--note, var(--slate));
+    }
+    :global(:root:not([data-theme='light'])) .chip:not(.all) input:checked + span {
+      background: var(--note, var(--highlight));
+    }
+  }
+  :global(:root[data-theme='dark']) .chip:not(.all) span {
+    background: color-mix(in srgb, var(--note, var(--slate)) 14%, var(--paper));
+    border-left: 4px solid var(--note, var(--slate));
+  }
+  :global(:root[data-theme='dark']) .chip:not(.all) input:checked + span {
+    background: var(--note, var(--highlight));
   }
   .chip input:focus-visible + span {
     outline: 3px solid var(--focus);
@@ -222,15 +277,41 @@ const outcomesByArea = AREA_ORDER.map((area) => ({
     font-weight: 400;
     font-size: 1rem;
     padding: 9px 10px;
-    border: 1.5px solid var(--rule);
+    border: 1.5px solid var(--ink-faint);
     border-radius: var(--radius);
     background: var(--paper);
     color: var(--ink);
+  }
+  .check {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 600;
+    font-size: 0.95rem;
+    align-self: end;
+    padding-block: 10px;
+  }
+  .check input {
+    width: 1.15rem;
+    height: 1.15rem;
+    accent-color: var(--ink);
+  }
+  .countbar {
+    margin-bottom: 8px;
+  }
+  .countbar-in {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
   }
   .count {
     margin: 0;
     font-weight: 600;
     min-height: 1.6em;
+  }
+  .to-filters {
+    display: none;
+    font-weight: 600;
   }
   .group {
     padding-block: 28px;
@@ -254,6 +335,25 @@ const outcomesByArea = AREA_ORDER.map((area) => ({
     margin: 0;
   }
   @media (max-width: 640px) {
+    .chip-row {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      padding-bottom: 8px;
+    }
+    .chip {
+      flex: none;
+    }
+    .countbar {
+      position: sticky;
+      top: 64px;
+      z-index: 10;
+      background: var(--board);
+      border-block: 1px solid var(--rule);
+      padding-block: 8px;
+    }
+    .to-filters {
+      display: inline;
+    }
     .group-head {
       flex-direction: column;
       align-items: flex-start;

@@ -40,6 +40,13 @@ const mentionedBy = d
   .alternativeOf(activity.id)
   .filter((x) => !alternatives.some((alt) => alt.activity.id === x.id));
 const resources = d.resourcesFor({ activity: activity.id });
+const inGroup = d.activitiesIn(group.id);
+const jumps = [
+  { href: '#how-to-run-it', label: 'Steps' },
+  ...(a.template ? [{ href: '#template', label: 'Template' }] : []),
+  ...(alternatives.length > 0 || mentionedBy.length > 0 ? [{ href: '#alternatives', label: 'Alternatives' }] : []),
+  ...(resources.length > 0 ? [{ href: '#learn-more', label: 'Learn more' }] : []),
+];
 
 const ordered = d.activities.filter((x) => !x.data.ritual);
 const idx = ordered.findIndex((x) => x.id === activity.id);
@@ -90,6 +97,13 @@ const prev = idx > 0 ? ordered[idx - 1] : undefined;
             )
           }
         </dl>
+        <nav class="jumps" aria-label="On this page">
+          <span class="muted">Jump to</span>
+          {jumps.map((j) => <a href={j.href}>{j.label}</a>)}
+          {a.template && (
+            <a class="btn ghost small" href="#template"><Icon name="layout-template" /> See the template</a>
+          )}
+        </nav>
         {
           a.lean_inception && (
             <p class="li note hand">
@@ -103,40 +117,7 @@ const prev = idx > 0 ? ordered[idx - 1] : undefined;
     </header>
 
     <div class="wrap layout">
-      <div class="main">
-        <div class="prose">
-          <Content />
-        </div>
-
-        {
-          a.template && (
-            <section class="template">
-              <h2>The template</h2>
-              <p class="muted">Draw this on the wall or a digital whiteboard before the session starts, or print it.</p>
-              <TemplateBoard template={a.template} color={group.data.color} />
-              <div class="tpl-actions">
-                <a class="btn" href={url(`/activities/${activity.id}/template`)}>
-                  <Icon name="printer" /> Print it on A3
-                </a>
-                {a.template.downloads.map((dl) => (
-                  <a class="btn ghost" href={dl.url} rel="noopener">
-                    <Icon name={TOOL_ICON[dl.tool]} /> {dl.label}
-                  </a>
-                ))}
-              </div>
-              {a.template.source && (
-                <p class="tpl-source">
-                  Template from{' '}
-                  {a.template.source.url ? <a href={a.template.source.url}>{a.template.source.name}</a> : <cite>{a.template.source.name}</cite>}
-                  {a.template.source.author && <> by {a.template.source.author}</>}.
-                </p>
-              )}
-            </section>
-          )
-        }
-      </div>
-
-      <aside class="side">
+      <aside class="side-top" aria-label="When to use it and what you need">
         <section class="side-block use">
           <h2><Icon name={UI_ICONS.useWhen} /> Use it when</h2>
           <ul>{a.use_when.map((x) => <li>{x}</li>)}</ul>
@@ -149,25 +130,85 @@ const prev = idx > 0 ? ordered[idx - 1] : undefined;
             )
           }
         </section>
+        {
+          a.materials.length > 0 && (
+            <section class="side-block">
+              <h2><Icon name={UI_ICONS.materials} /> You will need</h2>
+              <ul>{a.materials.map((m) => <li>{m}</li>)}</ul>
+            </section>
+          )
+        }
+      </aside>
+
+      <div class="main">
+        <div class="prose">
+          <Content />
+        </div>
 
         {
+          a.template && (
+            <section class="template" id="template">
+              <h2>The template</h2>
+              <p class="muted">Draw this on the wall or a digital whiteboard before the session starts, or print it.</p>
+              <TemplateBoard template={a.template} color={group.data.color} />
+              <div class="tpl-actions">
+                <a class="btn" href={url(`/activities/${activity.id}/template`)}>
+                  <Icon name="printer" /> Print it on A3
+                </a>
+                {a.template.downloads.map((dl) => (
+                  <a class="btn ghost" href={dl.url} rel="noopener" target="_blank">
+                    <Icon name={TOOL_ICON[dl.tool]} /> {dl.label}
+                    <span class="visually-hidden"> (opens in a new tab)</span>
+                    <Icon name="external-link" />
+                  </a>
+                ))}
+              </div>
+              {a.template.source && (
+                <p class="tpl-source">
+                  Template from{' '}
+                  {a.template.source.url ? (
+                    <a href={a.template.source.url} rel="noopener" target="_blank">
+                      {a.template.source.name}
+                      <span class="visually-hidden"> (opens in a new tab)</span>
+                      <Icon name="external-link" />
+                    </a>
+                  ) : <cite>{a.template.source.name}</cite>}
+                  {a.template.source.author && <> by {a.template.source.author}</>}.
+                </p>
+              )}
+            </section>
+          )
+        }
+      </div>
+
+      <aside class="side-rest">
+        {
           (alternatives.length > 0 || mentionedBy.length > 0) && (
-            <section class="side-block">
+            <section class="side-block" id="alternatives">
               <h2><Icon name={UI_ICONS.alternatives} /> Or try instead</h2>
-              <ul class="alts">
-                {alternatives.map((alt) => (
-                  <li>
-                    <a href={url(`/activities/${alt.activity.id}`)}>{alt.activity.data.title}</a>
-                    <span>{alt.when}</span>
-                  </li>
-                ))}
-                {mentionedBy.map((x) => (
-                  <li>
-                    <a href={url(`/activities/${x.id}`)}>{x.data.title}</a>
-                    <span>{x.data.summary}</span>
-                  </li>
-                ))}
-              </ul>
+              {alternatives.length > 0 && (
+                <ul class="alts">
+                  {alternatives.map((alt) => (
+                    <li>
+                      <a href={url(`/activities/${alt.activity.id}`)}>{alt.activity.data.title}</a>
+                      <span>{alt.when}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {mentionedBy.length > 0 && (
+                <>
+                  <h3>Also compared with</h3>
+                  <ul class="also">
+                    {mentionedBy.map((x) => (
+                      <li><a href={url(`/activities/${x.id}`)}>{x.data.title}</a></li>
+                    ))}
+                  </ul>
+                </>
+              )}
+              <p class="compare-all">
+                <a href={url(`/groups/${group.id}#compare`)}>Compare all {inGroup.length} in {group.data.title} →</a>
+              </p>
             </section>
           )
         }
@@ -204,15 +245,6 @@ const prev = idx > 0 ? ordered[idx - 1] : undefined;
         }
 
         {
-          a.materials.length > 0 && (
-            <section class="side-block">
-              <h2><Icon name={UI_ICONS.materials} /> You will need</h2>
-              <ul>{a.materials.map((m) => <li>{m}</li>)}</ul>
-            </section>
-          )
-        }
-
-        {
           a.origin && (
             <section class="side-block">
               <h2><Icon name={UI_ICONS.origin} /> Where it comes from</h2>
@@ -225,7 +257,7 @@ const prev = idx > 0 ? ordered[idx - 1] : undefined;
 
     {
       resources.length > 0 && (
-        <section class="wrap section-tight">
+        <section class="wrap section-tight" id="learn-more">
           <h2>Learn more</h2>
           <ResourceList resources={resources} />
         </section>
@@ -352,13 +384,63 @@ const prev = idx > 0 ? ordered[idx - 1] : undefined;
   .layout {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 320px;
-    gap: clamp(28px, 5vw, 64px);
+    grid-template-rows: auto 1fr;
+    grid-template-areas:
+      'main top'
+      'main rest';
+    column-gap: clamp(28px, 5vw, 64px);
+    row-gap: 16px;
     padding-block: 40px;
   }
-  @media (max-width: 960px) {
+  .main {
+    grid-area: main;
+  }
+  .side-top {
+    grid-area: top;
+  }
+  .side-rest {
+    grid-area: rest;
+  }
+  /* On phones the deciding information comes before the long article. */
+  @media (max-width: 900px) {
     .layout {
       grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: auto;
+      grid-template-areas:
+        'top'
+        'main'
+        'rest';
+      row-gap: 28px;
     }
+  }
+  .jumps {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 18px;
+    margin-top: 22px;
+    font-size: 0.95rem;
+  }
+  .jumps .btn {
+    margin-left: 6px;
+  }
+  #template,
+  #alternatives,
+  #learn-more,
+  .prose :global(#how-to-run-it) {
+    scroll-margin-top: 80px;
+  }
+  .tpl-source :global(.icon),
+  .btn :global(.icon:last-child) {
+    font-size: 0.9em;
+  }
+  .also {
+    list-style: none;
+    padding: 0 !important;
+  }
+  .compare-all {
+    margin: 1em 0 0;
+    font-weight: 700;
   }
   .template {
     margin-top: 48px;
@@ -374,10 +456,13 @@ const prev = idx > 0 ? ordered[idx - 1] : undefined;
     font-size: 0.9rem;
     color: var(--ink-soft);
   }
-  .side {
+  .side-top,
+  .side-rest {
     display: flex;
     flex-direction: column;
     gap: 16px;
+    align-self: start;
+    min-width: 0;
   }
   .side-block {
     background: var(--paper);
