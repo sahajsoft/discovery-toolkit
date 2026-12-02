@@ -72,11 +72,11 @@ const next = d.groups[idx + 1];
                   <th scope="row">
                     <a href={url(`/activities/${a.id}`)}>{a.data.title}</a>
                   </th>
-                  <td>{a.data.use_when[0]}</td>
-                  {colSkip && <td>{a.data.skip_when[0] ?? ''}</td>}
-                  {colTime && <td class="nowrap">{formatMinutes(a.data.duration)}</td>}
-                  {colDiff && <td>{DIFFICULTY_LABEL[a.data.difficulty]}</td>}
-                  {colMakes && <td>{produced(a)}</td>}
+                  <td data-label="Best when">{a.data.use_when[0]}</td>
+                  {colSkip && <td data-label="Skip when">{a.data.skip_when[0] ?? ''}</td>}
+                  {colTime && <td data-label="Time" class="nowrap short">{formatMinutes(a.data.duration)}</td>}
+                  {colDiff && <td data-label="Facilitation" class="short">{DIFFICULTY_LABEL[a.data.difficulty]}</td>}
+                  {colMakes && <td data-label="Leaves you with">{produced(a)}</td>}
                 </tr>
               ))
             }
@@ -96,7 +96,7 @@ const next = d.groups[idx + 1];
 
     {
       resources.length > 0 && (
-        <section class="wrap section-tight">
+        <section class="wrap section-tight learn">
           <h2>Learn more</h2>
           <ResourceList resources={resources} />
         </section>
@@ -118,7 +118,7 @@ const next = d.groups[idx + 1];
 
 <style>
   .head {
-    background: color-mix(in srgb, var(--note) var(--tint), var(--board));
+    background: color-mix(in srgb, var(--note) var(--tint), var(--tint-base));
     border-bottom: 1px solid var(--rule);
     padding-block: 40px 44px;
   }
@@ -129,7 +129,7 @@ const next = d.groups[idx + 1];
     align-items: center;
   }
   .crumbs {
-    font-size: 0.92rem;
+    font-size: var(--text-sm);
     display: flex;
     gap: 8px;
   }
@@ -173,7 +173,7 @@ const next = d.groups[idx + 1];
   .compare {
     width: 100%;
     border-collapse: collapse;
-    font-size: 0.95rem;
+    font-size: var(--text-sm);
     min-width: 720px;
   }
   .compare th,
@@ -198,6 +198,80 @@ const next = d.groups[idx + 1];
   .same {
     margin-top: -0.3em;
   }
+  /* Phones: the name column squeezed "Best when" to a sliver, so each row
+     becomes a small card: the name, then each field with its label. */
+  @media (max-width: 640px) {
+    .table-wrap {
+      overflow: visible;
+      background: none;
+      border: 0;
+    }
+    .compare,
+    .compare tbody,
+    .compare tr,
+    .compare th,
+    .compare td {
+      display: block;
+      min-width: 0;
+    }
+    .compare thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+    }
+    .compare tbody {
+      display: grid;
+      gap: 10px;
+    }
+    .compare tr {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      column-gap: 16px;
+      background: var(--paper);
+      border: 1px solid var(--rule);
+      border-left: 5px solid var(--note-edge, var(--note));
+      border-radius: var(--radius);
+      padding: 12px 14px;
+    }
+    .compare tbody th {
+      white-space: normal;
+      font-size: 1.1rem;
+      padding: 0 0 6px;
+      border: 0;
+    }
+    .compare tbody th,
+    .compare td {
+      grid-column: 1 / -1;
+    }
+    .compare td {
+      padding: 4px 0;
+      border: 0;
+    }
+    /* Time and facilitation are short: side by side. */
+    .compare td.short {
+      grid-column: auto;
+    }
+    .compare td:empty {
+      display: none;
+    }
+    .compare td::before {
+      content: attr(data-label);
+      display: block;
+      font-size: var(--text-xs);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-soft);
+    }
+  }
+  /* Resource type is already shown by its icon and label; a coloured edge in
+     group colours would read as a group. */
+  .learn :global(.res) {
+    border-left-color: var(--rule);
+    border-left-width: 1px;
+  }
   .cards {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
@@ -217,6 +291,6 @@ const next = d.groups[idx + 1];
   .nextgroup .muted {
     color: var(--sticky-ink);
     opacity: 0.8;
-    font-size: 0.88rem;
+    font-size: var(--text-sm);
   }
 </style>

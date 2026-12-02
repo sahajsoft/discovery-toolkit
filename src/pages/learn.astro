@@ -125,6 +125,14 @@ const sections = types
     border-color: var(--ink);
   }
   .small {
-    font-size: 0.9rem;
+    font-size: var(--text-sm);
+  }
+  /* Resource type is already shown by its icon and label. The coloured left
+     edges reused group colours (clay, coral, sky, mint, plum), which made a
+     book look like it belonged to a group, so every card gets the same rule. */
+  .intro :global(.res),
+  .kind-section :global(.res) {
+    border-left-color: var(--rule);
+    border-left-width: 1px;
   }
 </style>

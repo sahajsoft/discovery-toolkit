@@ -35,7 +35,11 @@ const groups = defineCollection({
     question: z.string(),
     /** Position in the list of groups (1 = first). */
     order: z.number(),
-    /** A colour token: one of the names defined in src/styles/tokens.css */
+    /**
+     * A sticky-note colour token from src/styles/global.css. Pick one from the
+     * group's phase family (see "Colours" in CONTENT_GUIDE.md); `paper` is for
+     * groups outside the phases, such as the daily rituals.
+     */
     color: z.enum([
       'sun',
       'coral',
@@ -48,7 +52,7 @@ const groups = defineCollection({
       'olive',
       'clay',
       'slate',
-      'peach',
+      'paper',
     ]),
     /** An icon name from https://lucide.dev/icons, e.g. target, users, lightbulb. */
     icon: z.string(),

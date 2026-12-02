@@ -2,7 +2,7 @@
 title: Warm up, energise and reflect
 question: How do we keep people engaged, learning and on track day after day?
 order: 12
-color: peach
+color: paper
 icon: sparkles
 ---
 
