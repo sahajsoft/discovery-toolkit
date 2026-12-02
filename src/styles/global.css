@@ -72,6 +72,10 @@
 *::after {
   box-sizing: border-box;
 }
+/* Component styles such as `display: flex` must never un-hide an element. */
+[hidden] {
+  display: none !important;
+}
 html {
   -webkit-text-size-adjust: 100%;
   scroll-padding-top: 88px;
