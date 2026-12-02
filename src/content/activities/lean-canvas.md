@@ -34,7 +34,7 @@ template:
   cells:
     - title: Problem
       order: 1
-      hint: Top one to three problems. Below, how people solve them today
+      hint: Top 1–3 problems; below, today's alternatives
       span: 2
       rows: 2
     - title: Solution
@@ -43,7 +43,7 @@ template:
       span: 2
     - title: Unique value proposition
       order: 3
-      hint: One clear line on why you are different. Below, a high-level concept
+      hint: Why you are different; below, high-level concept
       span: 2
       rows: 2
     - title: Unfair advantage
@@ -52,7 +52,7 @@ template:
       span: 2
     - title: Customer segments
       order: 2
-      hint: Who has the problem? Below, who will try it first
+      hint: Who has the problem? Below, early adopters
       span: 2
       rows: 2
     - title: Key metrics

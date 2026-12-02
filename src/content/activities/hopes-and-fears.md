@@ -31,10 +31,10 @@ template:
   caption: Keep this up all week. At the showcase, check which hopes came true and which concerns were dealt with.
   cells:
     - title: Hopes
-      hint: What would make this work a success for you?
+      hint: What would make this a success for you?
       rows: 2
     - title: Concerns
-      hint: What worries you about the work or the workshop?
+      hint: What worries you about the work or workshop?
       rows: 2
   downloads:
     - label: Copy a hopes and fears board in Miro

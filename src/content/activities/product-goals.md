@@ -34,9 +34,9 @@ template:
     - title: Goal 1
       hint: One sentence with a verb and an outcome
     - title: Goal 2
-      hint: e.g. Make online the easiest way to do the weekly shop
+      hint: e.g. Make online the easiest weekly shop
     - title: Goal 3
-      hint: e.g. Halve the phone orders stores pick by hand
+      hint: e.g. Halve hand-picked phone orders
     - title: Notes that say the same thing
       hint: Everyone's stickies for this goal, grouped
       rows: 2

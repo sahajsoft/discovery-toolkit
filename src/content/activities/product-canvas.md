@@ -33,16 +33,16 @@ template:
   caption: Read it left to right as a chain. Each box should follow from the one before it.
   cells:
     - title: Vision
-      hint: Why build it? What positive change should it bring about?
+      hint: Why build it? What change should it bring?
       span: 4
     - title: Target group
-      hint: Which market, and which customers and users, is it for?
+      hint: Which market, customers and users is it for?
     - title: Needs
-      hint: What problem does it solve, or what benefit does it give?
+      hint: Which problem it solves or benefit it gives
     - title: Product
-      hint: What is it, what makes it stand out, can we build it?
+      hint: The product, what sets it apart, feasibility
     - title: Business goals
-      hint: How will it help the company? Which goal matters most?
+      hint: Company benefit; which goal matters most?
   source:
     name: Product Vision Board
     author: Roman Pichler

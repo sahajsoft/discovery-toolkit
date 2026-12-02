@@ -43,7 +43,7 @@ template:
     - title: External system
       hint: e.g. the store stock system
     - title: Software system in scope
-      hint: The one system you are mapping, e.g. today's web shop
+      hint: The system being mapped, e.g. today's web shop
     - title: External system
       hint: e.g. the payment provider
     - title: External system
@@ -51,7 +51,7 @@ template:
     - title: External system
       hint: e.g. van routing
     - title: External system
-      hint: Owned by someone else, but it matters to us
+      hint: Someone else owns it, but it matters
   source:
     name: The C4 model, system context diagram
     author: Simon Brown

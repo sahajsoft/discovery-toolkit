@@ -34,10 +34,10 @@ template:
   caption: Start with the goal at the top, fill the zones around the head, then move inside to what they think and feel.
   cells:
     - title: Who are we empathising with?
-      hint: The person, their situation and their role in it
+      hint: The person, their situation and their role
       span: 2
     - title: What do they need to do?
-      hint: The job or decision, and how we'd know it went well
+      hint: Their task, and what success looks like
       span: 2
     - title: What do they hear?
       hint: What friends, colleagues and others tell them
@@ -51,9 +51,9 @@ template:
     - title: What do they see?
       hint: Their surroundings, and what others around them do
     - title: What do they say?
-      hint: What we heard them say, or imagine them saying
+      hint: What they say, heard or imagined
     - title: What do they do?
-      hint: What they do today, and what we have watched them do
+      hint: What we have seen them do today
       span: 4
   source:
     name: Empathy Map Canvas (2017 update)

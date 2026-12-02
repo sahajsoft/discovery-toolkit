@@ -45,7 +45,7 @@ template:
     - title: Gate and owner
       hint: Automatic, or who must approve to move on
     - title: Waits and pain points
-      hint: How long changes sit here, and what goes wrong
+      hint: How long changes wait here; what goes wrong
   source:
     name: The deployment pipeline, from Continuous Delivery
     author: Jez Humble and David Farley

@@ -34,18 +34,18 @@ template:
   cells:
     - title: Segmented personas
       order: 2
-      hint: Who is this MVP for? Can we test it with a smaller group?
+      hint: Who is it for? Can a smaller group test it?
       rows: 3
     - title: MVP proposal
       order: 1
-      hint: What is this MVP, and what are we trying to learn?
+      hint: What is this MVP, and what will we learn?
     - title: Expected result
       order: 5
       hint: What learning or result do we expect?
       rows: 3
     - title: Features
       order: 4
-      hint: What will we build? Which actions get simpler or better?
+      hint: What will we build? What gets simpler or better?
       rows: 4
     - title: Journeys
       order: 3
@@ -57,7 +57,7 @@ template:
       rows: 3
     - title: Cost and schedule
       order: 7
-      hint: What will it cost, and when can we check the data?
+      hint: What will it cost? When can we check results?
   source:
     name: "Build the MVP Canvas (The Lean Inception)"
     author: Paulo Caroli

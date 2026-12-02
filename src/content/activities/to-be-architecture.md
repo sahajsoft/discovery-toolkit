@@ -58,7 +58,7 @@ template:
       hint: e.g. SMS gateway
       span: 3
     - title: "Level 2: containers inside FreshCart"
-      hint: The apps and data stores that run separately, each with its technology
+      hint: Separately running apps and data stores, with technology
       span: 12
     - title: Container
       hint: e.g. Shopper app [mobile app]

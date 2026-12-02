@@ -49,7 +49,7 @@ template:
     - title: ""
       hint: e.g. Approve substitutions before delivery
     - title: ""
-      hint: e.g. See how close the basket is to £40
+      hint: e.g. See progress to the £40 minimum
     - title: Persona 2
       hint: e.g. Derek, the retired shopper
     - title: ""

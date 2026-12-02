@@ -35,10 +35,10 @@ template:
   caption: One board per persona and goal; walk the steps left to right until the goal is reached, then copy under each step the features it needs, adding any missing ones to the feature wall in a new colour.
   cells:
     - title: Persona and goal
-      hint: e.g. Busy parent wants the weekly shop done in 15 minutes
+      hint: e.g. Busy parent, weekly shop in 15 minutes
       rows: 2
     - title: Starting point
-      hint: What sets it off? e.g. Sunday evening, cupboards bare
+      hint: Trigger, e.g. Sunday evening, cupboards bare
     - title: Step
       hint: e.g. Opens the app
     - title: Step
@@ -48,7 +48,7 @@ template:
     - title: Step
       hint: e.g. Pays
     - title: Goal reached
-      hint: e.g. Text says the van is near; shop arrives
+      hint: e.g. Text says van is near; shop arrives
     - title: Features
       hint: e.g. Sunday reminder
     - title: Features

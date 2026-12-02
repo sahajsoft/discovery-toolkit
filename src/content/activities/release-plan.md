@@ -34,13 +34,13 @@ template:
   steps: [Find products, Build a basket, Pay, Book a slot, Pick and deliver]
   lanes:
     - title: Walking skeleton
-      hint: "End April, the team only: one order end to end"
+      hint: "End April, team only: one order end to end"
     - title: Staff pilot
-      hint: "Late July, 2 stores. Can stores pick without hurting service?"
+      hint: "Late July, 2 stores: picking without hurting service?"
     - title: Release 1 (MVP)
-      hint: "1 November, 8 stores. Will customers reorder within 30 days?"
+      hint: "1 November, 8 stores: reorders within 30 days?"
     - title: Release 2
-      hint: "March 2028, all 42 stores. Does it pay its way?"
+      hint: "March 2028, all 42 stores: does it pay?"
   source:
     name: The New User Story Backlog is a Map
     author: Jeff Patton

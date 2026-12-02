@@ -39,12 +39,20 @@ const alternatives = a.alternatives
 const mentionedBy = d
   .alternativeOf(activity.id)
   .filter((x) => !alternatives.some((alt) => alt.activity.id === x.id));
+const hasAlternatives = alternatives.length > 0 || mentionedBy.length > 0;
 const resources = d.resourcesFor({ activity: activity.id });
 const inGroup = d.activitiesIn(group.id);
+// The decision strip under the header: one column per question that has an answer;
+// the alternatives, with a reason each, get a wider column.
+const decideCols = [
+  'minmax(0, 1fr)',
+  ...(a.skip_when.length > 0 ? ['minmax(0, 1fr)'] : []),
+  ...(hasAlternatives ? ['minmax(0, 1.4fr)'] : []),
+].join(' ');
+// The page reads top to bottom: decide, see the wall, then learn to run it.
 const jumps = [
-  { href: '#how-to-run-it', label: 'Steps' },
-  ...(a.template ? [{ href: '#template', label: 'Template' }] : []),
-  ...(alternatives.length > 0 || mentionedBy.length > 0 ? [{ href: '#alternatives', label: 'Alternatives' }] : []),
+  ...(a.template ? [{ href: '#template', label: 'What it looks like' }] : []),
+  { href: '#how-to-run-it', label: 'How to run it' },
   ...(resources.length > 0 ? [{ href: '#learn-more', label: 'Learn more' }] : []),
 ];
 
@@ -81,28 +89,10 @@ const prev = idx > 0 ? ordered[idx - 1] : undefined;
             <dt><Icon name={UI_ICONS.people} /> Who joins</dt>
             <dd>{a.people.map((p) => PEOPLE_LABEL[p]).join(', ')}</dd>
           </div>
-          {
-            produces.length > 0 && (
-              <div>
-                <dt><Icon name={UI_ICONS.produces} /> Leaves you with</dt>
-                <dd>
-                  {produces.map((o, i) => (
-                    <>
-                      {i > 0 && ', '}
-                      <a href={url(`/outcomes/${o.id}`)}>{o.data.title}</a>
-                    </>
-                  ))}
-                </dd>
-              </div>
-            )
-          }
         </dl>
         <nav class="jumps" aria-label="On this page">
           <span class="muted">Jump to</span>
           {jumps.map((j) => <a href={j.href}>{j.label}</a>)}
-          {a.template && (
-            <a class="btn ghost small" href="#template"><Icon name="layout-template" /> See the template</a>
-          )}
         </nav>
         {
           a.lean_inception && (
@@ -116,75 +106,23 @@ const prev = idx > 0 ? ordered[idx - 1] : undefined;
       </div>
     </header>
 
-    <div class="wrap layout">
-      <aside class="side-top" aria-label="When to use it and what you need">
-        <section class="side-block use">
+    <div class="wrap decide-wrap">
+      <section class="decide" style={`--decide-cols:${decideCols}`} aria-label="Is this the right activity?">
+        <div class="decide-col use">
           <h2><Icon name={UI_ICONS.useWhen} /> Use it when</h2>
           <ul>{a.use_when.map((x) => <li>{x}</li>)}</ul>
-          {
-            a.skip_when.length > 0 && (
-              <>
-                <h3><Icon name={UI_ICONS.skipWhen} /> Skip it when</h3>
-                <ul class="skip">{a.skip_when.map((x) => <li>{x}</li>)}</ul>
-              </>
-            )
-          }
-        </section>
-        {
-          a.materials.length > 0 && (
-            <section class="side-block">
-              <h2><Icon name={UI_ICONS.materials} /> You will need</h2>
-              <ul>{a.materials.map((m) => <li>{m}</li>)}</ul>
-            </section>
-          )
-        }
-      </aside>
-
-      <div class="main">
-        <div class="prose">
-          <Content />
         </div>
-
         {
-          a.template && (
-            <section class="template" id="template">
-              <h2>The template</h2>
-              <p class="muted">Draw this on the wall or a digital whiteboard before the session starts, or print it.</p>
-              <TemplateBoard template={a.template} color={group.data.color} />
-              <div class="tpl-actions">
-                <a class="btn" href={url(`/activities/${activity.id}/template`)}>
-                  <Icon name="printer" /> Print it on A3
-                </a>
-                {a.template.downloads.map((dl) => (
-                  <a class="btn ghost" href={dl.url} rel="noopener" target="_blank">
-                    <Icon name={TOOL_ICON[dl.tool]} /> {dl.label}
-                    <span class="visually-hidden"> (opens in a new tab)</span>
-                    <Icon name="external-link" />
-                  </a>
-                ))}
-              </div>
-              {a.template.source && (
-                <p class="tpl-source">
-                  Template from{' '}
-                  {a.template.source.url ? (
-                    <a href={a.template.source.url} rel="noopener" target="_blank">
-                      {a.template.source.name}
-                      <span class="visually-hidden"> (opens in a new tab)</span>
-                      <Icon name="external-link" />
-                    </a>
-                  ) : <cite>{a.template.source.name}</cite>}
-                  {a.template.source.author && <> by {a.template.source.author}</>}.
-                </p>
-              )}
-            </section>
+          a.skip_when.length > 0 && (
+            <div class="decide-col">
+              <h2><Icon name={UI_ICONS.skipWhen} /> Skip it when</h2>
+              <ul class="skip">{a.skip_when.map((x) => <li>{x}</li>)}</ul>
+            </div>
           )
         }
-      </div>
-
-      <aside class="side-rest">
         {
-          (alternatives.length > 0 || mentionedBy.length > 0) && (
-            <section class="side-block" id="alternatives">
+          hasAlternatives && (
+            <div class="decide-col" id="alternatives">
               <h2><Icon name={UI_ICONS.alternatives} /> Or try instead</h2>
               {alternatives.length > 0 && (
                 <ul class="alts">
@@ -197,18 +135,101 @@ const prev = idx > 0 ? ordered[idx - 1] : undefined;
                 </ul>
               )}
               {mentionedBy.length > 0 && (
-                <>
-                  <h3>Also compared with</h3>
-                  <ul class="also">
-                    {mentionedBy.map((x) => (
-                      <li><a href={url(`/activities/${x.id}`)}>{x.data.title}</a></li>
-                    ))}
-                  </ul>
-                </>
+                <p class="also">
+                  <span class="muted">Also compared with </span>
+                  {mentionedBy.map((x, i) => (
+                    <>
+                      {i > 0 && ', '}
+                      <a href={url(`/activities/${x.id}`)}>{x.data.title}</a>
+                    </>
+                  ))}
+                </p>
               )}
               <p class="compare-all">
                 <a href={url(`/groups/${group.id}#compare`)}>Compare all {inGroup.length} in {group.data.title} →</a>
               </p>
+            </div>
+          )
+        }
+      </section>
+    </div>
+
+    {
+      a.template && (
+        <section class="wrap template" id="template" aria-labelledby="template-title">
+          <div class="tpl-head">
+            <div>
+              <h2 id="template-title">What it looks like</h2>
+              <p class="muted">Draw this on the wall or a digital whiteboard before the session starts, or print it.</p>
+            </div>
+            <div class="tpl-actions">
+              <a class="btn small" href={url(`/activities/${activity.id}/template`)}>
+                <Icon name="printer" /> Print it on A3
+              </a>
+              {a.template.downloads.map((dl) => (
+                <a class="btn small ghost" href={dl.url} rel="noopener" target="_blank">
+                  <Icon name={TOOL_ICON[dl.tool]} /> {dl.label}
+                  <span class="visually-hidden"> (opens in a new tab)</span>
+                  <Icon name="external-link" />
+                </a>
+              ))}
+            </div>
+          </div>
+          <TemplateBoard template={a.template} color={group.data.color} />
+          {a.template.source && (
+            <p class="tpl-source">
+              Template from{' '}
+              {a.template.source.url ? (
+                <a href={a.template.source.url} rel="noopener" target="_blank">
+                  {a.template.source.name}
+                  <span class="visually-hidden"> (opens in a new tab)</span>
+                  <Icon name="external-link" />
+                </a>
+              ) : <cite>{a.template.source.name}</cite>}
+              {a.template.source.author && <> by {a.template.source.author}</>}.
+            </p>
+          )}
+        </section>
+      )
+    }
+
+    <div class="wrap layout">
+      {
+        a.materials.length > 0 && (
+          <aside class="side-top" aria-label="What you will need">
+            <section class="side-block">
+              <h2><Icon name={UI_ICONS.materials} /> You will need</h2>
+              <ul>{a.materials.map((m) => <li>{m}</li>)}</ul>
+            </section>
+          </aside>
+        )
+      }
+
+      <div class="main">
+        <div class="prose">
+          <Content />
+        </div>
+      </div>
+
+      <aside class="side-rest" aria-label="Background and what it leaves you with">
+        {
+          a.origin && (
+            <section class="side-block">
+              <h2><Icon name={UI_ICONS.origin} /> Where it comes from</h2>
+              <p>{a.origin}</p>
+            </section>
+          )
+        }
+
+        {
+          produces.length > 0 && (
+            <section class="side-block">
+              <h2><Icon name={UI_ICONS.produces} /> Leaves you with</h2>
+              <ul class="plain">
+                {produces.map((o) => (
+                  <li><a href={url(`/outcomes/${o.id}`)}>{o.data.title}</a></li>
+                ))}
+              </ul>
             </section>
           )
         }
@@ -240,15 +261,6 @@ const prev = idx > 0 ? ordered[idx - 1] : undefined;
                   builds on what this produces, so run this first.
                 </p>
               )}
-            </section>
-          )
-        }
-
-        {
-          a.origin && (
-            <section class="side-block">
-              <h2><Icon name={UI_ICONS.origin} /> Where it comes from</h2>
-              <p>{a.origin}</p>
             </section>
           )
         }
@@ -298,7 +310,7 @@ const prev = idx > 0 ? ordered[idx - 1] : undefined;
     display: flex;
     gap: 10px;
     align-items: center;
-    font-size: 0.92rem;
+    font-size: var(--text-sm);
     margin-bottom: 18px;
   }
   .crumbs .tag {
@@ -311,8 +323,8 @@ const prev = idx > 0 ? ordered[idx - 1] : undefined;
     color: var(--ink);
   }
   .facts dt :global(.icon),
-  .side-block h2 :global(.icon),
-  .side-block h3 :global(.icon) {
+  .decide h2 :global(.icon),
+  .side-block h2 :global(.icon) {
     color: var(--ink-soft);
     margin-right: 2px;
   }
@@ -343,7 +355,7 @@ const prev = idx > 0 ? ordered[idx - 1] : undefined;
     }
   }
   .aka {
-    font-size: 0.95rem;
+    font-size: var(--text-sm);
   }
   .facts {
     display: flex;
@@ -355,7 +367,7 @@ const prev = idx > 0 ? ordered[idx - 1] : undefined;
     min-width: 120px;
   }
   .facts dt {
-    font-size: 0.875rem;
+    font-size: var(--text-sm);
     color: var(--ink-soft);
   }
   .facts dd {
@@ -381,6 +393,125 @@ const prev = idx > 0 ? ordered[idx - 1] : undefined;
       transform: rotate(-1.5deg);
     }
   }
+  .jumps {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 18px;
+    margin-top: 22px;
+    font-size: var(--text-sm);
+  }
+
+  /* Decision strip: use it, skip it, or pick another. */
+  .decide-wrap {
+    padding-top: 28px;
+  }
+  .decide {
+    display: grid;
+    grid-template-columns: var(--decide-cols);
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-top: 6px solid var(--note);
+    border-radius: var(--radius);
+  }
+  .decide-col {
+    padding: 18px 22px 20px;
+    min-width: 0;
+  }
+  .decide-col + .decide-col {
+    border-left: 1px solid var(--rule);
+  }
+  @media (max-width: 760px) {
+    .decide {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .decide-col + .decide-col {
+      border-left: 0;
+      border-top: 1px solid var(--rule);
+    }
+  }
+  .decide h2,
+  .side-block h2 {
+    font-size: 1.05rem;
+    margin-bottom: 0.6em;
+  }
+  .decide ul,
+  .side-block ul {
+    margin: 0;
+    padding-left: 1.1em;
+  }
+  .decide li,
+  .side-block li {
+    margin-bottom: 0.4em;
+  }
+  .decide p,
+  .side-block p:last-child {
+    margin-bottom: 0;
+  }
+  .skip li::marker {
+    content: '× ';
+  }
+  .alts,
+  .plain {
+    list-style: none;
+    padding: 0 !important;
+  }
+  .alts li {
+    display: grid;
+    gap: 2px;
+    margin-bottom: 0.8em;
+  }
+  .alts a {
+    font-weight: 700;
+  }
+  .alts span,
+  .also {
+    color: var(--ink-soft);
+    font-size: var(--text-sm);
+  }
+  .also {
+    margin-top: 0.8em;
+  }
+  .compare-all {
+    margin-top: 0.8em;
+    font-weight: 700;
+    font-size: var(--text-sm);
+  }
+
+  /* The wall, at the full page width so wide templates have room. */
+  .template {
+    padding-top: 40px;
+  }
+  .tpl-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: 12px 24px;
+    margin-bottom: 18px;
+  }
+  .tpl-head h2 {
+    margin: 0 0 0.25em;
+  }
+  .tpl-head p {
+    margin: 0;
+  }
+  .tpl-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .tpl-source {
+    margin: 10px 0 0;
+    font-size: var(--text-sm);
+    color: var(--ink-soft);
+  }
+  .tpl-source :global(.icon),
+  .btn :global(.icon:last-child) {
+    font-size: 0.9em;
+  }
+
+  /* The method, with the side facts beside it. */
   .layout {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 320px;
@@ -401,7 +532,7 @@ const prev = idx > 0 ? ordered[idx - 1] : undefined;
   .side-rest {
     grid-area: rest;
   }
-  /* On phones the deciding information comes before the long article. */
+  /* On phones what you need comes before the steps; the background after. */
   @media (max-width: 900px) {
     .layout {
       grid-template-columns: minmax(0, 1fr);
@@ -412,49 +543,6 @@ const prev = idx > 0 ? ordered[idx - 1] : undefined;
         'rest';
       row-gap: 28px;
     }
-  }
-  .jumps {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px 18px;
-    margin-top: 22px;
-    font-size: 0.95rem;
-  }
-  .jumps .btn {
-    margin-left: 6px;
-  }
-  #template,
-  #alternatives,
-  #learn-more,
-  .prose :global(#how-to-run-it) {
-    scroll-margin-top: 80px;
-  }
-  .tpl-source :global(.icon),
-  .btn :global(.icon:last-child) {
-    font-size: 0.9em;
-  }
-  .also {
-    list-style: none;
-    padding: 0 !important;
-  }
-  .compare-all {
-    margin: 1em 0 0;
-    font-weight: 700;
-  }
-  .template {
-    margin-top: 48px;
-  }
-  .tpl-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    margin-top: 16px;
-  }
-  .tpl-source {
-    margin-top: 10px;
-    font-size: 0.9rem;
-    color: var(--ink-soft);
   }
   .side-top,
   .side-rest {
@@ -469,48 +557,18 @@ const prev = idx > 0 ? ordered[idx - 1] : undefined;
     border: 1px solid var(--rule);
     border-radius: var(--radius);
     padding: 18px 20px;
-    font-size: 0.97rem;
   }
-  .side-block h2 {
-    font-size: 1.05rem;
-    margin-bottom: 0.6em;
+  /* The first heading of the article sits level with the side rail. */
+  .prose > :global(h2:first-child) {
+    margin-top: 0;
   }
-  .side-block h3 {
-    font-size: 0.98rem;
-    margin: 1em 0 0.5em;
+  #template,
+  #alternatives,
+  #learn-more,
+  .prose :global(#how-to-run-it) {
+    scroll-margin-top: 80px;
   }
-  .side-block ul {
-    margin: 0;
-    padding-left: 1.1em;
-  }
-  .side-block li {
-    margin-bottom: 0.4em;
-  }
-  .side-block p:last-child {
-    margin-bottom: 0;
-  }
-  .use {
-    border-left: 6px solid var(--note);
-  }
-  .skip li::marker {
-    content: '× ';
-  }
-  .alts {
-    list-style: none;
-    padding: 0 !important;
-  }
-  .alts li {
-    display: grid;
-    gap: 2px;
-    margin-bottom: 0.9em;
-  }
-  .alts a {
-    font-weight: 700;
-  }
-  .alts span {
-    color: var(--ink-soft);
-    font-size: 0.93rem;
-  }
+
   .pager {
     display: flex;
     justify-content: space-between;
@@ -535,6 +593,6 @@ const prev = idx > 0 ? ordered[idx - 1] : undefined;
     box-shadow: var(--shadow-note);
   }
   .pg span {
-    font-size: 0.85rem;
+    font-size: var(--text-sm);
   }
 </style>
